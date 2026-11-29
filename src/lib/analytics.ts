@@ -36,7 +36,8 @@ export function initAnalytics(userId: string | null): void {
 export function identify(userId: string | null): void {
   gtag('set', { user_id: userId })
   // GA reports can't show the user id itself; this user property ("Account") can, for "who".
-  gtag('set', 'user_properties', { account: userId })
+  // On sign-out the size goes too, so the next person on this page never carries it.
+  gtag('set', 'user_properties', userId ? { account: userId } : { account: null, watchlist_items: null })
 }
 
 /** The watchlist's size now, kept on the user ("Watchlist size"): GA keeps the latest value per person. */

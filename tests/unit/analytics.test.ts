@@ -32,7 +32,7 @@ describe('analytics', () => {
     expect(calls()[1]).toEqual(['set', 'user_properties', { account: 'u1' }])
     expect(calls()[2]).toEqual(['config', 'G-TEST', { allow_google_signals: false, allow_ad_personalization_signals: false, user_id: 'u1' }])
     expect(calls()[3]).toEqual(['set', { user_id: null }])
-    expect(calls()[4]).toEqual(['set', 'user_properties', { account: null }])
+    expect(calls()[4]).toEqual(['set', 'user_properties', { account: null, watchlist_items: null }])
     expect(events('watchlist_add')).toEqual([{ items: 3 }])
   })
 

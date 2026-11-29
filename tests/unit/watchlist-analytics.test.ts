@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import type { Recommendation } from '@/types/recommendation'
 
 // GA4 (#464): the watchlist reports each real add and remove with the list's
@@ -13,6 +13,7 @@ const rec = (id: string, type: 'movie' | 'tv' = 'movie') =>
   ({ id, title: id, type, year: 2000, poster_url: null, meta: '', rating: 7, match: 0.8, reason: '', where: null, motif: 'spades', palette: ['#000', '#fff'] }) as unknown as Recommendation
 
 beforeEach(() => { localStorage.clear(); track.mockClear(); size.mockClear() })
+afterEach(() => { vi.unstubAllGlobals() })
 
 describe('watchlist analytics', () => {
   it('reports adds with the new size, and the first one as items = 1', () => {
@@ -55,6 +56,5 @@ describe('watchlist analytics', () => {
     vi.stubGlobal('fetch', vi.fn(async () => Response.json({ entries })))
     await hydrateWatchlist('u1')
     expect(size.mock.calls.at(-1)).toEqual([3])
-    vi.unstubAllGlobals()
   })
 })
