@@ -23,6 +23,8 @@ function gtag(..._args: unknown[]): void {
  *  only the stats the privacy page lists. */
 export function initAnalytics(userId: string | null): void {
   gtag('js', new Date())
+  // Set before config, so the first page view already carries it.
+  if (userId) gtag('set', 'user_properties', { account: userId })
   gtag('config', GA_ID, {
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
@@ -33,6 +35,14 @@ export function initAnalytics(userId: string | null): void {
 /** Tags later events with the signed-in user's id (Supabase id, never an email); null on sign-out. */
 export function identify(userId: string | null): void {
   gtag('set', { user_id: userId })
+  // GA reports can't show the user id itself; this user property ("Account") can, for "who".
+  // On sign-out the size goes too, so the next person on this page never carries it.
+  gtag('set', 'user_properties', userId ? { account: userId } : { account: null, watchlist_items: null })
+}
+
+/** The watchlist's size now, kept on the user ("Watchlist size"): GA keeps the latest value per person. */
+export function watchlistSize(items: number): void {
+  gtag('set', 'user_properties', { watchlist_items: items })
 }
 
 export function track(event: string, params: Record<string, string | number | boolean> = {}): void {

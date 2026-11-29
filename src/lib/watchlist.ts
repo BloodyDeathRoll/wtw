@@ -24,7 +24,7 @@
 import type { FeedbackRating, Recommendation } from "@/types/recommendation"
 import type { ExplainData } from "@/lib/explain-cache"
 import { tabsChanged } from "@/lib/fast-tabs"
-import { track } from "@/lib/analytics"
+import { track, watchlistSize } from "@/lib/analytics"
 
 const STORAGE_KEY = "wtw_watchlist"
 
@@ -141,6 +141,7 @@ export function addToWatchlist(rec: Recommendation, explain: ExplainData | null 
   tabsChanged() // v3 F8: a kept page may show it (src/lib/fast-tabs.ts)
   // GA4: `items` is the list's size now; items = 1 is a watchlist being started.
   track("watchlist_add", { items: Math.min(next.length, MAX_ENTRIES), type: rec.type })
+  watchlistSize(Math.min(next.length, MAX_ENTRIES))
   // Re-saved after an unsave: the pending removal is moot (the save will be
   // re-reported), so drop it rather than leave it queued forever.
   const removals = readRemovals()
@@ -159,6 +160,7 @@ export function removeFromWatchlist(id: string) {
   queueChange(id, "delete")
   tabsChanged()
   track("watchlist_remove", { items: list.length - 1 })
+  watchlistSize(list.length - 1)
   // The fingerprint excludes saved titles from the feed, so an unsave has to
   // reach it too — otherwise the title stays hidden forever. Always queued,
   // even for an entry that never synced: an EARLIER save of the same title
@@ -178,6 +180,7 @@ export function restoreToWatchlist(entry: WatchlistEntry) {
   if (list.some((e) => e.rec.id === entry.rec.id)) return
   const next = [...list, entry].sort((a, b) => b.added_at - a.added_at)
   writeList(next.slice(0, MAX_ENTRIES))
+  watchlistSize(Math.min(next.length, MAX_ENTRIES))
   queueChange(entry.rec.id, "upsert")
   const removals = readRemovals()
   if (removals.includes(entry.rec.id)) writeRemovals(removals.filter((id) => id !== entry.rec.id))
@@ -554,8 +557,9 @@ export async function hydrateWatchlist(userId: string): Promise<void> {
     const e = local.get(id)
     if (p.op === "upsert" && e) merged.set(id, e)
   }
-  writeList(
-    [...merged.values()].sort((a, b) => b.added_at - a.added_at).slice(0, MAX_ENTRIES),
-  )
+  const hydrated = [...merged.values()].sort((a, b) => b.added_at - a.added_at).slice(0, MAX_ENTRIES)
+  writeList(hydrated)
+  // GA4: lists made before tracking started get their size on the next load.
+  watchlistSize(hydrated.length)
   window.dispatchEvent(new Event(WATCHLIST_HYDRATED_EVENT))
 }
