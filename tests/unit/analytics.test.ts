@@ -29,9 +29,19 @@ describe('analytics', () => {
     a.identify(null)
     a.track('watchlist_add', { items: 3 })
     expect(Object.prototype.toString.call(window.dataLayer![0])).toBe('[object Arguments]')
-    expect(calls()[1]).toEqual(['config', 'G-TEST', { allow_google_signals: false, allow_ad_personalization_signals: false, user_id: 'u1' }])
-    expect(calls()[2]).toEqual(['set', { user_id: null }])
+    expect(calls()[1]).toEqual(['set', 'user_properties', { account: 'u1' }])
+    expect(calls()[2]).toEqual(['config', 'G-TEST', { allow_google_signals: false, allow_ad_personalization_signals: false, user_id: 'u1' }])
+    expect(calls()[3]).toEqual(['set', { user_id: null }])
+    expect(calls()[4]).toEqual(['set', 'user_properties', { account: null }])
     expect(events('watchlist_add')).toEqual([{ items: 3 }])
+  })
+
+  it('signed out at load: no account property before config; watchlist size is a user property', async () => {
+    const a = await load('G-TEST')
+    a.initAnalytics(null)
+    a.watchlistSize(4)
+    expect(calls().map(c => c[0])).toEqual(['js', 'config', 'set'])
+    expect(calls()[2]).toEqual(['set', 'user_properties', { watchlist_items: 4 }])
   })
 
   it('onboarding: counts runs and times from the first start, then resets', async () => {

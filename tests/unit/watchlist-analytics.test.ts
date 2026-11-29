@@ -5,13 +5,14 @@ import type { Recommendation } from '@/types/recommendation'
 // size after it; a re-save and removing a title that isn't there report nothing.
 
 const track = vi.fn()
-vi.mock('@/lib/analytics', () => ({ track: (...a: unknown[]) => track(...a) }))
-const { addToWatchlist, removeFromWatchlist } = await import('@/lib/watchlist')
+const size = vi.fn()
+vi.mock('@/lib/analytics', () => ({ track: (...a: unknown[]) => track(...a), watchlistSize: (n: number) => size(n) }))
+const { addToWatchlist, removeFromWatchlist, restoreToWatchlist, getWatchlist, hydrateWatchlist } = await import('@/lib/watchlist')
 
 const rec = (id: string, type: 'movie' | 'tv' = 'movie') =>
   ({ id, title: id, type, year: 2000, poster_url: null, meta: '', rating: 7, match: 0.8, reason: '', where: null, motif: 'spades', palette: ['#000', '#fff'] }) as unknown as Recommendation
 
-beforeEach(() => { localStorage.clear(); track.mockClear() })
+beforeEach(() => { localStorage.clear(); track.mockClear(); size.mockClear() })
 
 describe('watchlist analytics', () => {
   it('reports adds with the new size, and the first one as items = 1', () => {
@@ -37,5 +38,23 @@ describe('watchlist analytics', () => {
     removeFromWatchlist('movie:1')
     removeFromWatchlist('movie:9')
     expect(track.mock.calls).toEqual([['watchlist_remove', { items: 1 }]])
+  })
+
+  it('keeps the size user property in step on add, remove and undo', () => {
+    addToWatchlist(rec('movie:1'))
+    addToWatchlist(rec('movie:2'))
+    const gone = getWatchlist().find(e => e.rec.id === 'movie:1')!
+    removeFromWatchlist('movie:1')
+    restoreToWatchlist(gone)
+    restoreToWatchlist(gone) // already back: no change, no report
+    expect(size.mock.calls).toEqual([[1], [2], [1], [2]])
+  })
+
+  it('reports the size after loading the server list, so lists from before tracking count', async () => {
+    const entries = [1, 2, 3].map(i => ({ rec: rec(`movie:${i}`), explain: null, rating: null, added_at: i }))
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ entries })))
+    await hydrateWatchlist('u1')
+    expect(size.mock.calls.at(-1)).toEqual([3])
+    vi.unstubAllGlobals()
   })
 })
