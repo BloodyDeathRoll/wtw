@@ -41,8 +41,8 @@
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.128",
-    "@ai-sdk/groq": "^4.0.84",
-    "@ai-sdk/react": "^4.0.177",
+    "@ai-sdk/groq": "^4.0.86",
+    "@ai-sdk/react": "^4.0.184",
     "@ducanh2912/next-pwa": "^10",
     "@google/genai": "^3.3.0",
     "@supabase/ssr": "^0.12",
