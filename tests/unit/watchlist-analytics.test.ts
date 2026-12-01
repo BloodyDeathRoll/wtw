@@ -57,4 +57,28 @@ describe('watchlist analytics', () => {
     await hydrateWatchlist('u1')
     expect(size.mock.calls.at(-1)).toEqual([3])
   })
+
+  // GA sends a user property only with the next event (measured 2026-12-01: after a load, no
+  // hit carried watchlist_items until one more event), so the size is set first, then an event goes.
+  const sizeThenEvent = () => expect(size.mock.invocationCallOrder.at(-1)!).toBeLessThan(track.mock.invocationCallOrder.at(-1)!)
+
+  it('sends an event after every size change, so GA receives the size', () => {
+    addToWatchlist(rec('movie:1'))
+    sizeThenEvent()
+    addToWatchlist(rec('movie:2'))
+    const gone = getWatchlist().find(e => e.rec.id === 'movie:1')!
+    removeFromWatchlist('movie:1')
+    sizeThenEvent()
+    restoreToWatchlist(gone)
+    sizeThenEvent()
+    expect(track.mock.calls.at(-1)).toEqual(['watchlist_size', { items: 2 }])
+  })
+
+  it('a load sends an event after the size too', async () => {
+    const entries = [1, 2, 3].map(i => ({ rec: rec(`movie:${i}`), explain: null, rating: null, added_at: i }))
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ entries })))
+    await hydrateWatchlist('u1')
+    sizeThenEvent()
+    expect(track.mock.calls.at(-1)).toEqual(['watchlist_size', { items: 3 }])
+  })
 })
