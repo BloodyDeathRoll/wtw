@@ -66,6 +66,7 @@ describe('watchlist analytics', () => {
     addToWatchlist(rec('movie:1'))
     sizeThenEvent()
     addToWatchlist(rec('movie:2'))
+    sizeThenEvent()
     const gone = getWatchlist().find(e => e.rec.id === 'movie:1')!
     removeFromWatchlist('movie:1')
     sizeThenEvent()
