@@ -43,7 +43,7 @@ where every button says exactly what it does.
   same stamps) until you tap Refresh: leave and come back, nothing moves. No endless scroll, no "Find more", no refresh by itself,
   no pull-down (in Chrome on Android a pull reloads the whole page, and an installed app doesn't get it at all). With `YOU.md`
   DEC-2, you also land at the same scroll position. [9-refresh-at-the-end, 10-refresh-at-the-top]
-- **DEC-2 · "Get 20 new picks" in two places.** (Words from v3.1, Eran 2026-12-01, PR #PRNUM; it was "Refresh".)
+- **DEC-2 · "Get 20 new picks" in two places.** (Words from v3.1, Eran 2026-12-01, PR #472; it was "Refresh".)
   - **At the top:** a slim line that counts the picks you haven't acted on, "10 picks left" ("1 pick left" for one), with a
     yellow text link "↻ Get 20 new picks" (the "Why it's a match" yellow). It scrolls away with the list and never covers a card.
   - **At the end, after the last card:** a card in the "Sharper picks" card's look (`nudge`, `nudgeEyebrow`, `nudgeText`).
@@ -61,7 +61,7 @@ where every button says exactly what it does.
   - titles you stopped on and didn't act on start resting (DEC-6);
   - titles you flicked past, or never reached, go back into the pool as if never shown.
   [10-refresh-at-the-top, right]
-- **DEC-4 · ~~What you did stays on the card until Refresh.~~** *Superseded in v3.1 (Eran 2026-12-01, PR #PRNUM): coming
+- **DEC-4 · ~~What you did stays on the card until Refresh.~~** *Superseded in v3.1 (Eran 2026-12-01, PR #472): coming
   back to a list half covered in marks was confusing, and "Refresh" felt risky. Now a card you act on folds into a note and is
   gone once you leave, see DEC-5.* Was: Add to Watchlist turns the button into the yellow "Remove from
   watchlist"; a rating lights its chip and the line says "Saved to Seen" (`SEEN.md` DEC-6 renames "Saved to Ratings"
@@ -70,7 +70,7 @@ where every button says exactly what it does.
 - **DEC-5 · "Hide" replaces the X, and every action folds the card into a note.** A small pill with the eye-off icon and the
   word "Hide" where the X was. It writes `removed_titles` exactly as today (exclusion only, never the taste model); Undo deletes
   the row. Hidden titles are listed, and can be restored, under Seen's "Hidden from For you" chip (`SEEN.md` DEC-8). [2-hide]
-  - **v3.1 (Eran 2026-12-01, PR #PRNUM):** Loved, Liked, Disliked and Add to Watchlist fold the card the same way. Each note has
+  - **v3.1 (Eran 2026-12-01, PR #472):** Loved, Liked, Disliked and Add to Watchlist fold the card the same way. Each note has
     an outline icon on the left (lucide, white, 22px, the Hide pill's stroke) and Undo on the right; the next card moves up:
     - Loved (heart): "Loved. **‹title›** is saved to Seen." Liked (thumbs up) and Disliked (thumbs down) the same.
     - Add to Watchlist (bookmark): "Added. **‹title›** is in your Watchlist."
