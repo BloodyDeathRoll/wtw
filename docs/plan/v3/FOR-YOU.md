@@ -43,27 +43,42 @@ where every button says exactly what it does.
   same stamps) until you tap Refresh: leave and come back, nothing moves. No endless scroll, no "Find more", no refresh by itself,
   no pull-down (in Chrome on Android a pull reloads the whole page, and an installed app doesn't get it at all). With `YOU.md`
   DEC-2, you also land at the same scroll position. [9-refresh-at-the-end, 10-refresh-at-the-top]
-- **DEC-2 · Refresh in two places.**
-  - **At the top:** a slim line "Your 20 picks" with a yellow text link "↻ Refresh" (the "Why it's a match" yellow). It scrolls
-    away with the list and never covers a card.
-  - **At the end, after card 20:** a card in the "Sharper picks" card's look (`nudge`, `nudgeEyebrow`, `nudgeText`). Eyebrow
-    "That's your 20 picks". Text "Want 20 fresh ones? Or tell me what you're in the mood for, and I'll look for it." Buttons: the
-    orange "↻ Refresh" (`watchlistBtnPrimary`), then a dark "Tell me what you want", with the chat icon, which opens the chat.
-  - When the chat is off or out of turns for the day, the end card shows Refresh alone and the text's second sentence goes:
-    the card never offers something that won't answer. [9-refresh-at-the-end, 10-refresh-at-the-top]
+- **DEC-2 · "Get 20 new picks" in two places.** (Words from v3.1, Eran 2026-12-01, PR #PRNUM; it was "Refresh".)
+  - **At the top:** a slim line that counts the picks you haven't acted on, "10 picks left" ("1 pick left" for one), with a
+    yellow text link "↻ Get 20 new picks" (the "Why it's a match" yellow). It scrolls away with the list and never covers a card.
+  - **At the end, after the last card:** a card in the "Sharper picks" card's look (`nudge`, `nudgeEyebrow`, `nudgeText`).
+    Eyebrow "That's the end of your picks". Text "Want 20 new ones? Any you skipped will come back later. Or tell me what you're
+    in the mood for." Buttons: the orange "↻ Get 20 new picks" (`watchlistBtnPrimary`), then a dark "Tell me what you want",
+    with the chat icon, which opens the chat.
+  - **Nothing left** (you acted on every card): For you is the end card alone, at the top, with no top line. Eyebrow "You've
+    been through your 20". Text "Want 20 new ones? Or tell me what you're in the mood for, and I'll look for it." If you act on
+    the last card while you're there, its notes stay above the end card until you leave.
+  - When the chat is off or out of turns for the day, the end card shows the button alone and the text loses its ask ("Want 20
+    new ones? Any you skipped will come back later." / "Want 20 new ones?"): the card never offers something that won't answer.
+    [9-refresh-at-the-end, 10-refresh-at-the-top; for-you-v31/2-you-come-back, 3-the-end, 4-nothing-left]
 - **DEC-3 · What Refresh does.** A new 20, built with every rating made so far. Then:
   - added, rated or hidden titles are gone from For you for good;
   - titles you stopped on and didn't act on start resting (DEC-6);
   - titles you flicked past, or never reached, go back into the pool as if never shown.
   [10-refresh-at-the-top, right]
-- **DEC-4 · What you did stays on the card until Refresh.** Add to Watchlist turns the button into the yellow "Remove from
+- **DEC-4 · ~~What you did stays on the card until Refresh.~~** *Superseded in v3.1 (Eran 2026-12-01, PR #PRNUM): coming
+  back to a list half covered in marks was confusing, and "Refresh" felt risky. Now a card you act on folds into a note and is
+  gone once you leave, see DEC-5.* Was: Add to Watchlist turns the button into the yellow "Remove from
   watchlist"; a rating lights its chip and the line says "Saved to Seen" (`SEEN.md` DEC-6 renames "Saved to Ratings"
   everywhere). Tap again to undo either. A tab hop doesn't remove anything. This replaces the backlog row of 2026-11-06 ("Adding a
   title takes it off right away"). [1-during-a-visit]
-- **DEC-5 · "Hide" replaces the X.** A small pill with the eye-off icon and the word "Hide" where the X was. Tapping it folds the
-  card into a one-line note: "Hidden. You won't see **‹title›** again." / "Your taste isn't changed." with Undo on the right; the
-  next card moves up. It writes `removed_titles` exactly as today (exclusion only, never the taste model); Undo deletes the row.
-  Hidden titles are listed, and can be restored, under Seen's "Hidden from For you" chip (`SEEN.md` DEC-8). [2-hide]
+- **DEC-5 · "Hide" replaces the X, and every action folds the card into a note.** A small pill with the eye-off icon and the
+  word "Hide" where the X was. It writes `removed_titles` exactly as today (exclusion only, never the taste model); Undo deletes
+  the row. Hidden titles are listed, and can be restored, under Seen's "Hidden from For you" chip (`SEEN.md` DEC-8). [2-hide]
+  - **v3.1 (Eran 2026-12-01, PR #PRNUM):** Loved, Liked, Disliked and Add to Watchlist fold the card the same way. Each note has
+    an outline icon on the left (lucide, white, 22px, the Hide pill's stroke) and Undo on the right; the next card moves up:
+    - Loved (heart): "Loved. **‹title›** is saved to Seen." Liked (thumbs up) and Disliked (thumbs down) the same.
+    - Add to Watchlist (bookmark): "Added. **‹title›** is in your Watchlist."
+    - Hide (eye-off): "Hidden. You won't see **‹title›** again." / "Your taste isn't changed."
+  - Undo puts the card back where it was, unmarked, through the same write as before: un-rate, or off the Watchlist.
+  - Notes stay while you're on For you and are gone once you leave and come back: another tab, closing the app, the next day
+    (in the build: the app away for 10 minutes or more). Never on a timer while you look: a note folding by itself would move
+    the list under your thumb. Untouched cards keep their order. [for-you-v31/1-you-act, 5-note-icons (A, outline)]
 - **DEC-6 · Cards you stopped on rest, then retire.**
   - **Stopped on** = at least half the card on screen for at least one second (the IAB line). A fast flick doesn't count, and
     neither do cards below where you stopped.
