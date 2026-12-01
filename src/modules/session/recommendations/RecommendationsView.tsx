@@ -37,11 +37,15 @@ import {
   ChevronRight,
   Check,
   EyeOff,
+  Heart,
   MessageCircle,
   Play,
   RefreshCw,
   Star,
+  ThumbsDown,
+  ThumbsUp,
   X,
+  type LucideIcon,
 } from "lucide-react";
 import styles from "./RecommendationsView.module.css";
 import { FingerprintLoader } from "../components/FingerprintLoader";
@@ -83,7 +87,7 @@ import {
 } from "./watchlist-order";
 import { addToRegretQueue, removeFromRegretQueue } from "@/lib/regret-queue";
 import { fastTabsEnabled, forYouV3Enabled } from "@/lib/flags";
-import { heldTwenty, holdTwenty, isNewTwenty } from "./held-twenty";
+import { heldTwenty, holdTwenty, isNewTwenty, type HeldTwenty } from "./held-twenty";
 import { tabScroller, useTabChoice } from "@/modules/session/tab-place";
 import { shareTitle } from "@/lib/share";
 import { announceHidden, deleteRating, postRating } from "./rate";
@@ -188,6 +192,29 @@ const FOLD_MS = 280;
 /** A row sliding to its new place after a star or a rating, in ms. */
 const REORDER_MS = 320;
 
+/**
+ * v3.1 (FOR-YOU.md DEC-5, superseding DEC-4): on For you a card you act on folds into a note with Undo, in its place.
+ * What the note says you did, and the card's height at the tap (the note folds from it; 0 = no fold).
+ */
+type NoteKind = FeedbackRating | "added" | "hidden";
+interface Note {
+  kind: NoteKind;
+  from: number;
+}
+/**
+ * v3.1: notes last while you're on For you. The app put away this long (in the background overnight, say) counts as
+ * leaving it; a glance elsewhere (a trailer, the share sheet) doesn't. Nothing folds while you're looking.
+ */
+const NOTES_AWAY_MS = 10 * 60_000;
+
+const isRating = (r: WatchlistRating | undefined): r is FeedbackRating => !!r && r !== "removed";
+
+/** v3.1: the cards of a kept 20 nobody has acted on yet: not rated, not on the Watchlist, not hidden. */
+function untouchedOf(t: Pick<HeldTwenty, "recs" | "feedbackGiven" | "hidden">): Recommendation[] {
+  const onWatchlist = new Set(getWatchlist().map((e) => e.rec.id));
+  return t.recs.filter((r) => !isRating(t.feedbackGiven[r.id]) && !onWatchlist.has(r.id) && !(r.id in t.hidden));
+}
+
 const HEADER_TITLE: Record<Mode, string> = {
   recommendations: "For You",
   learning: "Fast Learning",
@@ -290,8 +317,11 @@ export default function RecommendationsView({
 }: Props) {
   // v3 F8 (FAST_TABS): For you's 20 as you left them, kept between tabs (held-twenty.ts): painted at once, no loader.
   const holdOn = mode === "recommendations" && !!user && fastTabsEnabled() && forYouV3Enabled();
+  // v3.1: on For you, rating a card or adding it to the Watchlist folds it into a note, as Hide does; coming back,
+  // only the cards you haven't acted on are there.
+  const foldOn = mode === "recommendations" && forYouV3Enabled();
   const [initialHeld] = useState(() => (holdOn ? heldTwenty(user?.id, contentType) : null));
-  const [recs, setRecs] = useState<Recommendation[]>(() => initialHeld?.recs ?? []);
+  const [recs, setRecs] = useState<Recommendation[]>(() => (initialHeld ? untouchedOf(initialHeld) : []));
   // The list the cards on screen belong to: only that list's 20 are kept (never the old list's cards under a new one).
   const [listOf, setListOf] = useState<ContentType | null>(initialHeld ? contentType : null);
   const contentTypeRef = useRef(contentType);
@@ -326,16 +356,38 @@ export default function RecommendationsView({
   );
   // Cards the X is sliding off the feed (CARD_LEAVE_MS), by rec.id.
   const [leaving, setLeaving] = useState<Set<string>>(new Set());
-  // v3 F3 (FOR-YOU.md DEC-5): cards folded into their "Hidden … Undo" note, by rec.id, with the card's height at the
-  // tap (the note folds from it). The note keeps the card's place for as long as this list is on screen.
-  const [hidden, setHidden] = useState<Record<string, number>>(() => initialHeld?.hidden ?? {});
+  // v3 F3 (FOR-YOU.md DEC-5) and v3.1: cards folded into their note with Undo ("Hidden …", "Loved …", "Added …"), by
+  // rec.id. The note keeps the card's place while you're on For you; leave and come back, and both are gone.
+  const [notes, setNotes] = useState<Record<string, Note>>({});
+  const notesRef = useRef(notes);
+  notesRef.current = notes;
   const setKey = recs.map((r) => r.id).join(",");
   const flushStops = useStoppedOn(
     contentRef,
     mode === "recommendations" && isSet && !refreshing && forYouV3Enabled(),
-    `${setKey}|${Object.keys(hidden).join(",")}`,
+    `${setKey}|${Object.keys(notes).join(",")}`,
     setKey,
   );
+  // v3.1: the app put away a long while (NOTES_AWAY_MS) and opened again is a new visit: the cards you acted on go,
+  // with their notes.
+  useEffect(() => {
+    if (!foldOn) return;
+    let awayAt = 0;
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        awayAt = Date.now();
+        return;
+      }
+      const acted = notesRef.current;
+      if (awayAt && Date.now() - awayAt >= NOTES_AWAY_MS && Object.keys(acted).length) {
+        setRecs((prev) => prev.filter((r) => !(r.id in acted)));
+        setNotes({});
+      }
+      awayAt = 0;
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [foldOn]);
   // When the server's watchlist lands after mount (hydrateWatchlist): the
   // watchlist view re-pages from it; the feed only refreshes its saved marks,
   // since re-paging there would throw away the cards on screen.
@@ -497,7 +549,14 @@ export default function RecommendationsView({
       setIsSet(true);
       setListOf(contentTypeRef.current);
       servedRef.current = data.recommendations.map((r) => r.id);
-      setRecs(keepDone ? data.recommendations : data.recommendations.filter((r) => !onWatchlist.has(r.id)));
+      // v3.1: only the cards you haven't acted on: a rated one (`rated`) or a saved one is gone, not lit.
+      setRecs(
+        foldOn
+          ? data.recommendations.filter((r) => !r.rated && !onWatchlist.has(r.id))
+          : keepDone
+            ? data.recommendations
+            : data.recommendations.filter((r) => !onWatchlist.has(r.id)),
+      );
       // A card rated since the 20 were made comes back with its chip lit (the server says which: `rated`).
       const ratedNow = data.recommendations.filter((r) => r.rated);
       if (ratedNow.length) {
@@ -518,7 +577,7 @@ export default function RecommendationsView({
     const more = data.has_more && data.next_offset < PAGE_FETCH_LIMIT;
     hasMoreRef.current = more;
     setHasMore(more);
-  }, []);
+  }, [foldOn]);
 
   const loadMore = useCallback(async () => {
     if (loadingRef.current || !hasMoreRef.current) return;
@@ -555,7 +614,8 @@ export default function RecommendationsView({
     // another device lights its chip. Any failure leaves the kept 20 on screen.
     const kept = holdOn ? heldTwenty(user?.id, contentType) : null;
     if (kept) {
-      setRecs(kept.recs);
+      // v3.1: as you left them, less the cards you acted on (their notes went when you left).
+      setRecs(untouchedOf(kept));
       setListOf(contentType);
       setIsSet(true);
       setRefreshFailed(false);
@@ -567,7 +627,7 @@ export default function RecommendationsView({
       loadingRef.current = false;
       setSaved(new Set(getWatchlist().map((e) => e.rec.id)));
       setFeedbackGiven(kept.feedbackGiven);
-      setHidden(kept.hidden);
+      setNotes({});
       const refreshes = refreshesRef.current;
       let cancelled = false;
       void (async () => {
@@ -577,7 +637,7 @@ export default function RecommendationsView({
           const data = (await res.json()) as Omit<RecPage, "source">;
           if (cancelled || refreshes !== refreshesRef.current || !data.set) return;
           if (isNewTwenty(kept, data.recommendations)) {
-            setHidden({});
+            setNotes({});
             applyPage(data, true);
             tabScroller()?.scrollTo({ top: 0 });
             return;
@@ -586,6 +646,9 @@ export default function RecommendationsView({
           // What you did on this phone wins over the server's older word.
           if (ratedNow.length) {
             setFeedbackGiven((prev) => ({ ...Object.fromEntries(ratedNow.map((r) => [r.id, r.rated!])), ...prev }));
+            // v3.1: rated on another device: that card goes (one you acted on here keeps its note).
+            const rated = new Set(ratedNow.map((r) => r.id));
+            setRecs((prev) => prev.filter((r) => !rated.has(r.id) || r.id in notesRef.current));
           }
         } catch (e) {
           console.error("[recs] quiet check failed", e);
@@ -597,6 +660,7 @@ export default function RecommendationsView({
     }
     setListOf(null);
     setRecs([]);
+    setNotes({});
     setIsSet(false);
     setRefreshFailed(false);
     setHasMore(true);
@@ -632,10 +696,10 @@ export default function RecommendationsView({
       recs,
       served: servedRef.current,
       feedbackGiven,
-      hidden,
+      hidden: Object.fromEntries(Object.entries(notes).filter(([, n]) => n.kind === "hidden").map(([id]) => [id, 0])),
       tasteVersion: versionRef.current,
     });
-  }, [holdOn, user, isSet, refreshing, listOf, contentType, recs, feedbackGiven, hidden]);
+  }, [holdOn, user, isSet, refreshing, listOf, contentType, recs, feedbackGiven, notes]);
 
   // "Find more": rebuild the fingerprint (feedback so far included) and
   // regenerate recs server-side, then APPEND the fresh batch — existing cards
@@ -663,7 +727,7 @@ export default function RecommendationsView({
 
   // v3 F1 (FOR-YOU.md DEC-2, DEC-3): a new 20, built with every rating so far (the ratings queued here land first),
   // in place of the old. While it's built the list gives way to the first-load state; when it fails, the same 20
-  // come back and the top line says so. Hide's notes last until here (DEC-5).
+  // come back and the top line says so. Any notes still showing go with the old 20.
   async function handleRefresh() {
     if (!onRefresh || refreshing) return;
     refreshesRef.current += 1;
@@ -674,7 +738,7 @@ export default function RecommendationsView({
       await Promise.all([feedbackQueueRef.current, flushStops()]);
       const page = await onRefresh();
       if (page && page.set) {
-        setHidden({});
+        setNotes({});
         applyPage(page);
       } else {
         setRefreshFailed(true);
@@ -726,6 +790,7 @@ export default function RecommendationsView({
     }
 
     const cached = getCachedExplain(rec.id);
+    if (foldOn) fold(rec.id, "added");
     addToWatchlist(rec, cached); // save first — never block the click on a fetch
     setSaved((prev) => new Set(prev).add(rec.id));
     if (cached) return;
@@ -739,11 +804,40 @@ export default function RecommendationsView({
       if (!res.ok) return;
       const data = (await res.json()) as ExplainData;
       setCachedExplain(rec.id, data);
-      addToWatchlist(rec, data);
+      // Only while it's still saved: an Undo (or a removal) before the fetch landed must not put it back.
+      if (getWatchlist().some((e) => e.rec.id === rec.id)) addToWatchlist(rec, data);
     } catch (e) {
       // Best-effort — the entry is already saved, just without a breakdown.
       console.error("[recs] watchlist explain snapshot failed", e);
     }
+  }
+
+  // v3.1: fold a card into its note, from the card's height on screen (measured now, before the note replaces it).
+  function fold(id: string, kind: NoteKind, from?: number) {
+    const el = contentRef.current?.querySelector<HTMLElement>(`[data-rec-id="${id}"]`);
+    const height = from ?? el?.offsetHeight ?? 0;
+    setNotes((prev) => ({ ...prev, [id]: { kind, from: height } }));
+  }
+
+  function unfold(id: string) {
+    setNotes((prev) => {
+      if (!(id in prev)) return prev;
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+  }
+
+  // A note's Undo: the card comes back in place, unmarked, through the same write that made the note's undo before
+  // (FOR-YOU.md DEC-5): un-rate, off the Watchlist, or un-hide.
+  function handleUndo(rec: Recommendation) {
+    const note = notes[rec.id];
+    if (!note) return;
+    if (note.kind === "hidden") handleUnhide(rec);
+    else if (note.kind === "added") {
+      unfold(rec.id);
+      void toggleWatchlist(rec);
+    } else handleUnrate(rec);
   }
 
   // Pull a card out of the rendered list — used when a title genuinely leaves
@@ -861,6 +955,7 @@ export default function RecommendationsView({
     }
 
     setFeedbackGiven((prev) => ({ ...prev, [rec.id]: rating }));
+    if (foldOn) fold(rec.id, rating);
     // Queue the POST (don't block the UI on it): the route folds each rating
     // into the fingerprint incrementally, and those merges must run one at a
     // time. The UI card state was already flipped above.
@@ -877,6 +972,7 @@ export default function RecommendationsView({
             delete next[rec.id];
             return next;
           });
+          unfold(rec.id);
           setError("That rating didn't save — try again.");
         }
       } catch (e) {
@@ -886,6 +982,7 @@ export default function RecommendationsView({
           delete next[rec.id];
           return next;
         });
+        unfold(rec.id);
         setError("That rating didn't save — try again.");
       }
     });
@@ -898,17 +995,20 @@ export default function RecommendationsView({
   // back and the user is told.
   function handleUnrate(rec: Recommendation) {
     const previous = feedbackGiven[rec.id];
-    if (!previous || previous === "removed") return;
+    if (!isRating(previous)) return;
     const tmdb_id = tmdbIdOf(rec.id);
     setFeedbackGiven((prev) => {
       const next = { ...prev };
       delete next[rec.id];
       return next;
     });
+    unfold(rec.id);
     setWatchlistRating(rec.id, null);
     removeFromRegretQueue(tmdb_id, rec.type);
+    const folded = rec.id in notes;
     const restore = () => {
       setFeedbackGiven((prev) => ({ ...prev, [rec.id]: previous }));
+      if (folded) fold(rec.id, previous, 0);
       setWatchlistRating(rec.id, previous);
       if (mode === "watchlist" && (previous === "loved" || previous === "liked")) {
         addToRegretQueue(tmdb_id, rec.title, rec.type);
@@ -952,23 +1052,14 @@ export default function RecommendationsView({
   // X and nothing more: removed_titles is an exclusion list, never the taste model. The screen follows the server:
   // a write that fails puts back what was there.
   function handleHide(rec: Recommendation, cardHeight: number) {
-    if (rec.id in hidden) return;
-    setHidden((prev) => ({ ...prev, [rec.id]: cardHeight }));
-    persistHidden(rec, true, () => unhideLocally(rec.id));
+    if (rec.id in notes) return;
+    fold(rec.id, "hidden", cardHeight);
+    persistHidden(rec, true, () => unfold(rec.id));
   }
 
   function handleUnhide(rec: Recommendation) {
-    unhideLocally(rec.id);
-    persistHidden(rec, false, () => setHidden((prev) => ({ ...prev, [rec.id]: 0 })));
-  }
-
-  function unhideLocally(id: string) {
-    setHidden((prev) => {
-      if (!(id in prev)) return prev;
-      const next = { ...prev };
-      delete next[id];
-      return next;
-    });
+    unfold(rec.id);
+    persistHidden(rec, false, () => fold(rec.id, "hidden", 0));
   }
 
   // The X's and Hide's write, and Undo's: one row in removed_titles (POST
@@ -1092,9 +1183,9 @@ export default function RecommendationsView({
           onUnrate={handleUnrate}
           onRemove={forYouV3Enabled() ? undefined : handleRemove}
           leaving={leaving}
-          hidden={hidden}
+          notes={notes}
           onHide={forYouV3Enabled() ? handleHide : undefined}
-          onUnhide={handleUnhide}
+          onUndo={handleUndo}
           onWhy={setDetail}
           onShare={(r) => void shareTitle(r, sharerName)}
           onFindMore={onFindMore ? handleFindMore : undefined}
@@ -1132,9 +1223,9 @@ function Feed({
   onUnrate,
   onRemove,
   leaving,
-  hidden,
+  notes,
   onHide,
-  onUnhide,
+  onUndo,
   onWhy,
   onShare,
   onFindMore,
@@ -1158,11 +1249,11 @@ function Feed({
   /** The X beside "Add to Watchlist" — the feed only; absent on the Watchlist. */
   onRemove?: (rec: Recommendation) => void;
   leaving: Set<string>;
-  /** Cards folded into their "Hidden … Undo" note (v3 F3), with the card's height at the tap. */
-  hidden: Record<string, number>;
+  /** Cards folded into their note with Undo (v3 F3, v3.1): what you did, and the card's height at the tap. */
+  notes: Record<string, Note>;
   /** Hide in the X's place (v3 F3, FOR_YOU_V3); the X when absent. */
   onHide?: (rec: Recommendation, cardHeight: number) => void;
-  onUnhide: (rec: Recommendation) => void;
+  onUndo: (rec: Recommendation) => void;
   onWhy: (rec: Recommendation) => void;
   onShare: (rec: Recommendation) => void;
   onFindMore?: () => void;
@@ -1238,13 +1329,18 @@ function Feed({
     );
   }
 
+  // v3.1: the cards still to act on. None left: no top line, and the end card says you've been through them.
+  const left = recs.filter((r) => !(r.id in notes)).length;
+
   return (
     <div key="list" ref={listRef} className={styles.list} {...TAB_SCROLL}>
-      {isSet && onRefresh && <SetTopLine failed={refreshFailed} onRefresh={onRefresh} />}
+      {isSet && onRefresh && (left > 0 || refreshFailed) && (
+        <SetTopLine failed={refreshFailed} left={left} onRefresh={onRefresh} />
+      )}
       {recs.map((rec, i) => (
         <Fragment key={rec.id}>
-          {rec.id in hidden ? (
-            <HiddenNote rec={rec} fromHeight={hidden[rec.id]} onUndo={onUnhide} />
+          {rec.id in notes ? (
+            <ActionNote rec={rec} note={notes[rec.id]} onUndo={onUndo} />
           ) : (
             <FeedCard
               rec={rec}
@@ -1265,7 +1361,7 @@ function Feed({
           {onCalibrate && (i + 1) % NUDGE_EVERY === 0 && <CalibrateNudge onClick={onCalibrate} />}
         </Fragment>
       ))}
-      {isSet && onRefresh && !loading && <SetEndCard onRefresh={onRefresh} onTalk={onTalk} />}
+      {isSet && onRefresh && !loading && <SetEndCard through={left === 0} onRefresh={onRefresh} onTalk={onTalk} />}
       <div ref={sentinelRef} className={`${styles.sentinel} ${showCredit ? styles.sentinelCredit : ""}`}>
         {refreshing && !isSet && (
           // Just the fingerprint: the user asked for more and knows why
@@ -1295,9 +1391,10 @@ function Feed({
 }
 
 // v3 F1 (FOR-YOU.md DEC-2, docs/prototypes/for-you-v3/10-refresh-at-the-top.jpg): the 20's top line. The list's
-// first row, so it scrolls away with the cards and never covers one. After a failed Refresh its words say so
-// (docs/prototypes/for-you-v3/f1/3-refresh-failed.jpg) and Refresh stays beside them to try again.
-function SetTopLine({ failed, onRefresh }: { failed: boolean; onRefresh: () => void }) {
+// first row, so it scrolls away with the cards and never covers one. v3.1 (docs/prototypes/for-you-v31/2-you-come-back.jpg):
+// it counts the cards still to act on. After a failed Refresh its words say so
+// (docs/prototypes/for-you-v3/f1/3-refresh-failed.jpg) and the button stays beside them to try again.
+function SetTopLine({ failed, left, onRefresh }: { failed: boolean; left: number; onRefresh: () => void }) {
   return (
     <div className={styles.setTop}>
       {failed ? (
@@ -1305,32 +1402,37 @@ function SetTopLine({ failed, onRefresh }: { failed: boolean; onRefresh: () => v
           Couldn&rsquo;t refresh right now
         </span>
       ) : (
-        <span className={styles.setTopLabel}>Your 20 picks</span>
+        <span className={styles.setTopLabel}>{left === 1 ? "1 pick left" : `${left} picks left`}</span>
       )}
       <button type="button" className={styles.setTopRefresh} onClick={onRefresh}>
         <RefreshCw size={16} strokeWidth={2.2} aria-hidden />
-        Refresh
+        Get 20 new picks
       </button>
     </div>
   );
 }
 
-// v3 F1 (FOR-YOU.md DEC-2, docs/prototypes/for-you-v3/9-refresh-at-the-end.jpg): after the last of the 20, in the
-// "Sharper picks" card's look. With the chat off or out of turns today it never offers what won't answer: Refresh
-// alone, and the text's first sentence alone (docs/prototypes/for-you-v3/f1/1-end-card-without-chat.jpg).
-function SetEndCard({ onRefresh, onTalk }: { onRefresh: () => void; onTalk?: () => void }) {
+// v3 F1 (FOR-YOU.md DEC-2), words from v3.1 (docs/prototypes/for-you-v31/3-the-end.jpg, 4-nothing-left.jpg): after the
+// last of the 20, in the "Sharper picks" card's look; `through` once every card has been acted on (then it's all
+// there is). With the chat off or out of turns today it never offers what won't answer: the button alone, and the
+// text without the ask.
+function SetEndCard({ through, onRefresh, onTalk }: { through: boolean; onRefresh: () => void; onTalk?: () => void }) {
+  const eyebrow = through ? "You\u2019ve been through your 20" : "That\u2019s the end of your picks";
+  const text = through
+    ? onTalk
+      ? "Want 20 new ones? Or tell me what you\u2019re in the mood for, and I\u2019ll look for it."
+      : "Want 20 new ones?"
+    : onTalk
+      ? "Want 20 new ones? Any you skipped will come back later. Or tell me what you\u2019re in the mood for."
+      : "Want 20 new ones? Any you skipped will come back later.";
   return (
-    <div className={`${styles.card} ${styles.nudge}`} role="group" aria-label="That’s your 20 picks">
-      <span className={styles.nudgeEyebrow}>That&rsquo;s your 20 picks</span>
-      <p className={styles.nudgeText}>
-        {onTalk
-          ? "Want 20 fresh ones? Or tell me what you\u2019re in the mood for, and I\u2019ll look for it."
-          : "Want 20 fresh ones?"}
-      </p>
+    <div className={`${styles.card} ${styles.nudge}`} role="group" aria-label={eyebrow}>
+      <span className={styles.nudgeEyebrow}>{eyebrow}</span>
+      <p className={styles.nudgeText}>{text}</p>
       <div className={styles.setEndBtns}>
         <button type="button" className={`${styles.watchlistBtn} ${styles.watchlistBtnPrimary}`} onClick={onRefresh}>
           <RefreshCw size={18} strokeWidth={2} aria-hidden />
-          Refresh
+          Get 20 new picks
         </button>
         {onTalk && (
           <button type="button" className={styles.setEndChat} onClick={onTalk}>
@@ -1556,21 +1658,32 @@ function FeedCard({
   );
 }
 
+/** v3.1 (docs/prototypes/for-you-v31/5-note-icons.jpg, A): each note's outline icon, the stroke of the Hide pill. */
+const NOTE_ICON: Record<NoteKind, LucideIcon> = {
+  loved: Heart,
+  liked: ThumbsUp,
+  disliked: ThumbsDown,
+  added: Bookmark,
+  hidden: EyeOff,
+};
+const RATED_WORD: Record<FeedbackRating, string> = { loved: "Loved", liked: "Liked", disliked: "Disliked" };
+
 /**
- * v3 F3 (FOR-YOU.md DEC-5, docs/prototypes/for-you-v3/2-hide.jpg): what's left where a hidden card was, in the
- * Watchlist's note look. It folds from the card's height to its own, so the next card moves up, and keeps the card's
- * place in the list. Undo brings the card back.
+ * v3 F3 (FOR-YOU.md DEC-5, docs/prototypes/for-you-v3/2-hide.jpg) and v3.1 (docs/prototypes/for-you-v31/1-you-act.jpg):
+ * what's left where a card you acted on was, in the Watchlist's note look. It folds from the card's height to its
+ * own, so the next card moves up, and keeps the card's place in the list. Undo brings the card back.
  */
-function HiddenNote({
+function ActionNote({
   rec,
-  fromHeight,
+  note,
   onUndo,
 }: {
   rec: Recommendation;
-  /** The card's height at the tap; 0 shows the note without the fold (a failed Undo putting it back). */
-  fromHeight: number;
+  /** What you did, and the card's height at the tap; 0 shows the note without the fold (a failed Undo putting it back). */
+  note: Note;
   onUndo: (rec: Recommendation) => void;
 }) {
+  const fromHeight = note.from;
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
@@ -1592,12 +1705,26 @@ function HiddenNote({
     };
   }, [fromHeight]);
 
+  const Icon = NOTE_ICON[note.kind];
   return (
     <div ref={ref} className={`${styles.note} ${styles.hiddenNote}`} role="status">
+      <Icon className={styles.noteIcon} size={22} strokeWidth={1.8} aria-hidden />
       <p>
-        Hidden. You won&rsquo;t see <b>{rec.title}</b> again.
-        <br />
-        <span>Your taste isn&rsquo;t changed.</span>
+        {note.kind === "hidden" ? (
+          <>
+            Hidden. You won&rsquo;t see <b>{rec.title}</b> again.
+            <br />
+            <span>Your taste isn&rsquo;t changed.</span>
+          </>
+        ) : note.kind === "added" ? (
+          <>
+            Added. <b>{rec.title}</b> is in your Watchlist.
+          </>
+        ) : (
+          <>
+            {RATED_WORD[note.kind]}. <b>{rec.title}</b> is saved to Seen.
+          </>
+        )}
       </p>
       <button type="button" onClick={() => onUndo(rec)}>Undo</button>
     </div>
