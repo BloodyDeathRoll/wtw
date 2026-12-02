@@ -44,6 +44,27 @@ Each was decided or learned the hard way. **Do not re-litigate from first princi
 - **Groq gpt-oss/qwen are reasoning models and break `generateObject`** (empty `content`). Non-reasoning structured output and embeddings run on Gemini (`gemini-3.1-flash-lite`, `gemini-embedding-001`) since 2026-11-26: Mistral's Free mode dropped API access (402 on any key). Gemini Flash (not Flash-Lite) free is ~20 req/**day**. (`docs/INTEGRATION.md` §0)
 - **Never commit `.env.local`.**
 
+## Bugs: "bug: …" means file it
+When a teammate says **"bug: …"**, "this is a bug", or pastes a friend's feedback note and calls it a bug, file it as a GitHub issue on `BloodyDeathRoll/wtw`. Don't fix it in the same breath unless asked. Agreed by the team on 2026-12-02.
+
+1. **Check it isn't by design first.** Compare it with the key product decisions below, `docs/plan/` and the issue that shipped the behaviour. If it matches a decision, still file it, but label it `by-design?` and quote where it was decided. **Only Eran closes a report as by design**, or turns it into a design change.
+2. **Write it in the Bug form's four parts:** what happened · what should happen · where (screen, steps) · phone and browser. Use the reporter's words, and attach a screenshot if there is one. **No names, emails or other personal details:** the repo is public.
+3. **Labels:** `bug` plus one severity:
+   - `blocks-use`: can't sign in, a screen won't load, data lost. Fixed the same day.
+   - `wrong`: something shows or does the wrong thing. Fixed this week.
+   - `polish`: looks off or reads awkwardly. Fixed in a batch.
+   
+   Add `ui-signoff` when the fix will change what users see or read: Eran approves the JPEGs before it merges.
+4. **Owner (assignee + `A1`/`A2`/`A3`), by where the bug shows up first:**
+   - Shahar (`BloodyDeathRoll`, A1): every screen except For you (Watchlist, Seen, Search, You, sign-in, the tab bar).
+   - Alon (`booster212`, A2): what the app picks and says (which titles show up, the Why text, match %) and the servers (limits, crons, emails).
+   - Eran (`eran-manor`, A3): how For you looks and works, onboarding, and the taste profile.
+   
+   One owner per bug; they pull the other in if the cause is on the other side.
+5. **Reply in two lines:** the issue link, its severity and its owner. A fix's PR says `Fixes #N`, so the bug closes when it merges.
+
+Eran's coordinator chat reviews every new bug in its check-ins and adds it to the board (WTW v3, `eran-manor/projects/1`).
+
 ## Do not touch
 These decisions are made. Do not refactor, rename, or redesign without team agreement.
 - `src/types/dna.ts` field names and types
