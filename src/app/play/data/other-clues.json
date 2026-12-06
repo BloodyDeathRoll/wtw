@@ -3319,5 +3319,329 @@
    "text": "I'm the goofiest detective in the precinct, and my new captain might be a robot.",
    "src": "tmdb"
   }
+ ],
+ "movie:510": [
+  {
+   "who": "The girlfriend",
+   "text": "My boyfriend drove off with a busload of men from the hospital, picked me up, and took us all out fishing on a boat that wasn't ours.",
+   "src": "film"
+  },
+  {
+   "who": "The patient who stutters",
+   "text": "I'm terrified of what the head nurse will tell my mother. One night my friends threw a party on the ward, and a girl stayed with me.",
+   "src": "film"
+  },
+  {
+   "who": "A patient",
+   "text": "I'm here voluntarily, like most of the men on this ward. The new man couldn't believe we could walk out whenever we wanted.",
+   "src": "film"
+  },
+  {
+   "who": "The head nurse",
+   "text": "I run my ward by the rules. When the new man got the patients to vote to watch the World Series, I said the vote didn't count.",
+   "src": "film"
+  },
+  {
+   "who": "The tall patient",
+   "text": "Everyone thought I was deaf and couldn't speak. In the end I lifted the heavy water fountain my friend never could, threw it through the window and ran.",
+   "src": "film"
+  }
+ ],
+ "movie:621": [
+  {
+   "who": "The DJ",
+   "text": "I hosted a national TV dance contest live from a high school gym, and spent the night flirting with one of the Pink Ladies.",
+   "src": "film"
+  },
+  {
+   "who": "The angel",
+   "text": "I came down to a girl who'd dropped out of beauty school and sang that she should go back to high school.",
+   "src": "film"
+  },
+  {
+   "who": "The tough Pink Lady",
+   "text": "I thought I was pregnant, and soon the whole school knew. I sang that there are worse things I could do.",
+   "src": "film"
+  },
+  {
+   "who": "The car owner",
+   "text": "I bought an old car and the guys fixed it up into a hot rod. Then I got knocked out right before the big race at Thunder Road, so my best friend drove it.",
+   "src": "film"
+  },
+  {
+   "who": "The girl from Australia",
+   "text": "I met a boy on the beach over the summer. At his school he acted like he barely knew me, so on the last day I showed up in black leather.",
+   "src": "film"
+  }
+ ],
+ "movie:562": [
+  {
+   "who": "The limo driver",
+   "text": "I drove a cop from the airport to his wife's office Christmas party, then waited in the garage. I missed most of the trouble upstairs.",
+   "src": "film"
+  },
+  {
+   "who": "The TV reporter",
+   "text": "I put a hostage's children on live television. When it was over, she punched me in the face.",
+   "src": "film"
+  },
+  {
+   "who": "The executive",
+   "text": "I thought I could talk my way out of it, so I told the thieves I could get my co-worker's husband to hand back what he took. Their leader shot me.",
+   "src": "film"
+  },
+  {
+   "who": "The cop outside",
+   "text": "I was buying Twinkies when I got sent to check on an office building. A dead body landed on my car.",
+   "src": "film"
+  },
+  {
+   "who": "The thief",
+   "text": "My men and I took over Nakatomi Plaza on Christmas Eve to steal millions in bearer bonds. One barefoot New York cop ruined everything.",
+   "src": "film"
+  }
+ ],
+ "movie:2108": [
+  {
+   "who": "The janitor",
+   "text": "I clean the school. I told the kids stuck in Saturday detention that I'm the eyes and ears of this institution.",
+   "src": "film"
+  },
+  {
+   "who": "The assistant principal",
+   "text": "I kept five students in the library for a whole Saturday and told them to write me an essay on who they think they are.",
+   "src": "film"
+  },
+  {
+   "who": "The brain",
+   "text": "I got detention because a flare gun went off in my locker.",
+   "src": "film"
+  },
+  {
+   "who": "The quiet girl",
+   "text": "I hardly said a word for most of the day. I came to detention because I had nothing better to do, and the popular girl gave me a makeover.",
+   "src": "film"
+  },
+  {
+   "who": "The rebel",
+   "text": "I spent the day picking fights with everyone in the library. At the end I walked across the football field with my fist in the air.",
+   "src": "film"
+  }
+ ],
+ "movie:235": [
+  {
+   "who": "The junkyard owner",
+   "text": "I set my dog Chopper on four boys who were cutting through my junkyard.",
+   "src": "film"
+  },
+  {
+   "who": "The local hoodlum",
+   "text": "My gang wanted to find the dead boy first and be the heroes. Four kids with a gun got there before us.",
+   "src": "film"
+  },
+  {
+   "who": "The chubby kid",
+   "text": "I found out where the body was while I was digging under my porch for my lost pennies and heard my brother talking about it.",
+   "src": "film"
+  },
+  {
+   "who": "The tough kid",
+   "text": "Everybody in town expects me to turn out like my family. I gave the stolen milk money back to the teacher, and she bought a new skirt with it.",
+   "src": "film"
+  },
+  {
+   "who": "The writer",
+   "text": "When I was twelve, my three friends and I followed the railroad tracks to see a dead body. We barely outran a train on the bridge.",
+   "src": "film"
+  }
+ ],
+ "movie:88": [
+  {
+   "who": "The resort owner",
+   "text": "I run a family resort in the Catskills. Every summer ends with a show, and that year one of my instructors broke my rule about guests' daughters.",
+   "src": "film"
+  },
+  {
+   "who": "The waiter",
+   "text": "I'm a medical student waiting tables for the summer. I got one of the resort's performers pregnant and wouldn't help her.",
+   "src": "film"
+  },
+  {
+   "who": "The performer",
+   "text": "I was pregnant and couldn't perform in our big show at another hotel, so a guest's daughter learned my part in about a week.",
+   "src": "film"
+  },
+  {
+   "who": "The father",
+   "text": "I'm a doctor. On our family vacation I saved one of the resort's staff after a botched operation, then found out my daughter was sneaking out with one of the instructors.",
+   "src": "film"
+  },
+  {
+   "who": "The sister",
+   "text": "My kid sister spent the summer sneaking off with the resort's instructor. At the end-of-summer show I sang a hula song, then he walked up to our family's table and took her on stage for the last number.",
+   "src": "film"
+  }
+ ],
+ "movie:207": [
+  {
+   "who": "The headmaster",
+   "text": "My boarding school stands on four pillars: tradition, honour, discipline and excellence.",
+   "src": "film"
+  },
+  {
+   "who": "The class rebel",
+   "text": "I wrote an article in the school paper demanding girls be let into the school, then faked a phone call from God in front of the whole assembly.",
+   "src": "film"
+  },
+  {
+   "who": "The boy who wanted to act",
+   "text": "My father forbade it, but I played Puck in the school play anyway.",
+   "src": "film"
+  },
+  {
+   "who": "The shy roommate",
+   "text": "On the day our teacher was fired, I was the first to stand up on my desk and say 'O Captain! My Captain!'",
+   "src": "film"
+  },
+  {
+   "who": "The English teacher",
+   "text": "I had my students rip the introduction out of their textbook, and I told them to seize the day.",
+   "src": "film"
+  }
+ ],
+ "movie:9377": [
+  {
+   "who": "The parking attendant",
+   "text": "Three teenagers left a red Ferrari with me in the city. My friend and I took it for a joyride.",
+   "src": "film"
+  },
+  {
+   "who": "The dean of students",
+   "text": "I spent the whole day trying to prove one student was faking sick. I ended up riding home on a school bus.",
+   "src": "film"
+  },
+  {
+   "who": "The sister",
+   "text": "Everyone in town thought my brother was seriously ill, and I knew he was faking. At the police station, a guy told me to stop worrying about him.",
+   "src": "film"
+  },
+  {
+   "who": "The best friend",
+   "text": "My friend talked me into taking my father's prized Ferrari so we could skip school. At the end I kicked it, and it rolled out through the garage window.",
+   "src": "film"
+  },
+  {
+   "who": "The economics teacher",
+   "text": "I took the roll call in a monotone and waited for an answer that never came.",
+   "src": "film"
+  }
+ ],
+ "movie:6977": [
+  {
+   "who": "The gas station owner",
+   "text": "A stranger asked me to call a coin toss and wouldn't tell me what I was betting.",
+   "src": "film"
+  },
+  {
+   "who": "The bounty hunter",
+   "text": "I was hired to get back a satchel of drug money. I knew the killer who was after it, and he found me first.",
+   "src": "film"
+  },
+  {
+   "who": "The wife",
+   "text": "My husband sent me to my mother's while he ran with the money. At the end, a man flipped a coin for my life, and I wouldn't call it.",
+   "src": "film"
+  },
+  {
+   "who": "The sheriff",
+   "text": "I was close to retiring when I started following a trail of bodies across West Texas. I never caught up with the man who left them.",
+   "src": "film"
+  },
+  {
+   "who": "The hunter",
+   "text": "I was out hunting antelope in the desert and found a shot-up drug deal, a truck full of drugs and a case full of money.",
+   "src": "film"
+  }
+ ],
+ "movie:14": [
+  {
+   "who": "The real estate king",
+   "text": "A rival agent and I had an affair, until her husband caught us at the fast-food drive-thru where he'd just started working.",
+   "src": "film"
+  },
+  {
+   "who": "The Marine colonel",
+   "text": "I'm a retired Marine. I thought my neighbour was seducing my son.",
+   "src": "film"
+  },
+  {
+   "who": "The boy next door",
+   "text": "I film everything. The best thing I ever filmed was a plastic bag dancing in the wind.",
+   "src": "film"
+  },
+  {
+   "who": "The cheerleader",
+   "text": "My best friend's father saw me dance at a basketball game. After he overheard me say he'd be hot with some muscle, he started working out.",
+   "src": "film"
+  },
+  {
+   "who": "The daughter",
+   "text": "My father quit his job, flipped burgers, bought the car he'd always wanted and started lifting weights to impress my friend.",
+   "src": "film"
+  }
+ ],
+ "movie:284052": [
+  {
+   "who": "The ER surgeon",
+   "text": "My ex was a brilliant, arrogant neurosurgeon until a car crash wrecked his hands.",
+   "src": "film"
+  },
+  {
+   "who": "The librarian",
+   "text": "I guard the books at Kamar-Taj. A new student kept trying to make me laugh.",
+   "src": "film"
+  },
+  {
+   "who": "The fallen sorcerer",
+   "text": "I tore pages out of a forbidden book so I could bring the Dark Dimension to Earth.",
+   "src": "film"
+  },
+  {
+   "who": "The teacher",
+   "text": "I teach the mystic arts in Kathmandu. I took in a surgeon who'd come looking for a cure for his hands.",
+   "src": "film"
+  },
+  {
+   "who": "The ruler of the Dark Dimension",
+   "text": "A man trapped us both in a loop of time. Every time I killed him, he came back and said: I've come to bargain.",
+   "src": "film"
+  }
+ ],
+ "movie:411": [
+  {
+   "who": "The professor",
+   "text": "Four children were sent from London to stay in my big country house during the war.",
+   "src": "film"
+  },
+  {
+   "who": "Father Christmas",
+   "text": "I came back as the long winter started to melt, and gave the children gifts: a sword, a bow, a dagger and a healing cordial.",
+   "src": "film"
+  },
+  {
+   "who": "The beaver",
+   "text": "My wife and I took three of the children into our dam and told them about an old prophecy, then got them out through a tunnel ahead of the wolves.",
+   "src": "film"
+  },
+  {
+   "who": "The faun",
+   "text": "A little girl came out of a cupboard in a spare room into my snowy wood. I was supposed to hand her over to the Queen, but I couldn't.",
+   "src": "film"
+  },
+  {
+   "who": "The great king",
+   "text": "I gave my life on the Stone Table in place of a boy who betrayed his family, and then I came back.",
+   "src": "film"
+  }
  ]
 }

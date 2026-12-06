@@ -11007,5 +11007,15 @@
   "humor": null,
   "confirmed": [],
   "audience": 2
+ },
+ "movie:9377": {
+  "tone": 4,
+  "energy": 0,
+  "pace": 1,
+  "dark": -4,
+  "complex": -3,
+  "fantastic": -2,
+  "humor": 2,
+  "confirmed": []
  }
 }

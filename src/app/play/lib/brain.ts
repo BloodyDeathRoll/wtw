@@ -72,6 +72,8 @@ export interface PlayState {
   served?: Record<string, string[]>
   /** Per game: best score so far ("personal best"). */
   gameBest?: Record<string, number>
+  /** The Other Side of the Story: best score per edition played (lib/editions.ts). */
+  editions?: Record<string, number>
   /** Cast Call: rounds started and when each face was last on screen (lib/cast.ts decides repeats). */
   cast?: CastHistory
   /** Line-up: the same, per poster (lib/lineup.ts). */
