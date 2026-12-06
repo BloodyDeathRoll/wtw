@@ -1190,7 +1190,8 @@
 .wtw-play .cast-over p{margin:0;font-size:17px;color:#e8e8ea}
 .wtw-play .screen.game-screen .cast-over .cta{position:absolute;left:16px;right:16px;bottom:22px;width:auto}
 .wtw-play .cast > .gone{visibility:hidden}
-.wtw-play .cast-flash{position:absolute;inset:0;z-index:8;pointer-events:none;background:var(--low);animation:cast-flash .5s ease-out both}
+/* opacity 0 at rest: with reduce motion the fade doesn't run, and the flash would stay a solid red wall over Time's up (2026-12-07) */
+.wtw-play .cast-flash{position:absolute;inset:0;z-index:8;pointer-events:none;background:var(--low);opacity:0;animation:cast-flash .5s ease-out both}
 
 /* end screen: score + best tiles, the counts as a line, the round's faces, a faded wall of its posters */
 .wtw-play .cast-wall{position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none;

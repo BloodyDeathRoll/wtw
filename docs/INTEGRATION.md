@@ -306,6 +306,10 @@ Found, not fixed (report only): chat-extracted signals duplicate per session (`m
 - DNA Writer reads from two tables: `messages` (user role) + `recommendation_feedback`.
 - "Skip calibration" maturity heuristic is `>= 10 total signals` — `MATURE_THRESHOLD` in `src/lib/welcome.ts`. Tunable.
 
+### 2026-12-07 — Fix: Cast Call and Line-up's Time's up was a solid red screen on reduce-motion phones (`fix/cast-end-screen`)
+- **What:** seen on a friend's phone (new account). The buzzer's red flash only fades by animation; with the phone set to reduce motion the animation is off, so the flash stayed at full red over Time's up and its "See my score" button. Since Cast Call shipped (#153). Fix: the flash rests at opacity 0. Before/after: `docs/prototypes/cast-five/bug-red-screen/`.
+- **Checked:** both games played to Time's up with reduce motion on and off; the score screen comes up every time.
+
 ### 2026-12-06 — Cast Call and Line-up: 5 in 90 seconds, time bonus at 16 right (`feat/cast-five-in-90`)
 - **What (Eran):** both games deal 5 faces / posters a round on a 90-second clock (was 7 in 60: friends he expected to clear it barely reached 4). The "every 2 seconds left is a point" bonus now needs all five finished with 16+ of 20 right; random tapping reaches that ~1 time in 19,000. Old bests in both games are cleared once (rules version 3). Shorter card/intro wording (the old Cast Call one cut off Start at 375×667); bigger faces and 3-over-2 posters on the end screen; the score line wraps by whole pieces. Details: `docs/taste-games-handoff.md` ("2026-12-06 changes"); mock-ups `docs/prototypes/cast-five/`.
 - **Checked:** game tests pass (86); type-check clean apart from `@ai-sdk/google` missing from the shared local install (not this change). Both games played for real at 412×772, 375×667 and 375×812: a finish with 16+, a finish under 16, and Time's up.
