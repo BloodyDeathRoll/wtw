@@ -37,6 +37,7 @@
     "build-six-chains": "node --env-file=.env.local --import tsx scripts/build-six-chains.mts",
     "build-cast-call": "node --env-file=.env.local --conditions=react-server --import tsx scripts/build-cast-call.mts",
     "build-line-up": "node --env-file=.env.local --conditions=react-server --import tsx scripts/build-line-up.mts",
+    "build-higher-or-lower": "node --env-file=.env.local --conditions=react-server --import tsx scripts/build-higher-or-lower.mts",
     "build-genres16": "node --env-file=.env.local --conditions=react-server --import tsx scripts/build-genres16.mts"
   },
   "dependencies": {

@@ -1261,3 +1261,190 @@
 @keyframes cast-flash{from{opacity:.45}to{opacity:0}}
 @keyframes cast-throb{0%,100%{filter:drop-shadow(0 0 4px rgba(255,59,48,.6))}50%{filter:drop-shadow(0 0 14px rgba(255,59,48,1))}}
 @keyframes cast-drift{from{transform:rotate(-9deg) translateY(0)}to{transform:rotate(-9deg) translateY(-120px)}}
+
+/* ── The Other Side of the Story: editions (components/editions.tsx, Eran 2026-12-06) ──
+   Covers are lettering and colour only. --w is the cover's width; everything inside scales with it. */
+.wtw-play .cv{--w:200px;position:relative;width:var(--w);aspect-ratio:3/4;border-radius:calc(var(--w)*.05);overflow:hidden;flex:none;
+  font-size:calc(var(--w)/10);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  box-shadow:0 .5em 1.4em rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.08);color:#fff;line-height:1;font-family:Inter,sans-serif}
+.wtw-play .cv .v{font:700 .66em/1 Inter,sans-serif;letter-spacing:.1em;margin-top:.5em;opacity:.92}
+.wtw-play .cv > *{position:relative;z-index:1}
+.wtw-play .cv::before,.wtw-play .cv::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none}
+.wtw-play .cv.grain::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.22;mix-blend-mode:overlay}
+/* A set's second, third… volume: the same design in its own colour. */
+.wtw-play .cv.vol2{filter:hue-rotate(150deg)} .wtw-play .cv.vol3{filter:hue-rotate(55deg)} .wtw-play .cv.vol4{filter:hue-rotate(110deg)}
+
+/* The 70s: warm stripes, a groovy face */
+.wtw-play .cv-70s{background:#f3e2bf;color:#4a2208}
+.wtw-play .cv-70s::before{top:auto;height:46%;background:linear-gradient(180deg,#e8762b 0 22%,#f3e2bf 22% 28%,#c8461f 28% 50%,#f3e2bf 50% 56%,#8a3a13 56% 78%,#f3e2bf 78% 84%,#e9a826 84%)}
+.wtw-play .cv-70s .t{font:400 2.3em/1 var(--font-shrikhand),serif;color:#c8461f;text-shadow:.05em .05em 0 #4a2208;margin-top:-1.6em}
+.wtw-play .cv-70s .e{font:700 .42em/1 Inter;letter-spacing:.32em;margin-top:.5em;color:#4a2208}
+.wtw-play .cv-70s .v{color:#4a2208}
+
+/* The 80s: neon on a sunset grid */
+.wtw-play .cv-80s{background:linear-gradient(180deg,#12021f 0%,#2b0640 48%,#ff3d8b 49.5%,#2a0a3a 51%,#0d0118 100%)}
+.wtw-play .cv-80s::before{top:51%;background:repeating-linear-gradient(90deg,rgba(255,61,139,.55) 0 1px,transparent 1px 14%),repeating-linear-gradient(180deg,rgba(255,61,139,.55) 0 1px,transparent 1px 18%);
+  transform:perspective(3em) rotateX(38deg);transform-origin:top;opacity:.9}
+.wtw-play .cv-80s .sun{position:absolute;left:50%;top:24%;width:3.6em;height:3.6em;margin-left:-1.8em;border-radius:50%;z-index:0;opacity:.95;
+  background:repeating-linear-gradient(180deg,#ffd23d 0 .32em,transparent .32em .42em),linear-gradient(#ffd23d,#ff3d8b)}
+.wtw-play .cv-80s .t{font:400 2.5em/1 var(--font-monoton),sans-serif;color:#7df9ff;text-shadow:0 0 .12em #7df9ff,0 0 .4em #00c8ff,0 0 .9em rgba(255,61,139,.55);margin-top:.2em}
+.wtw-play .cv-80s .e{font:400 .8em/1 var(--poster);letter-spacing:.3em;color:#ffb3d4;margin-top:.25em}
+
+/* The 90s: teal, confetti shapes, chunky letters */
+.wtw-play .cv-90s{background:#19bfb7}
+.wtw-play .cv-90s::before{background:
+  radial-gradient(circle at 18% 20%,#ff4f9a 0 .32em,transparent .34em),radial-gradient(circle at 84% 78%,#ffe14d 0 .45em,transparent .47em),
+  linear-gradient(45deg,transparent 46%,#6b2bd6 46% 54%,transparent 54%) 78% 14%/1.6em 1.6em no-repeat,
+  repeating-linear-gradient(-45deg,transparent 0 .18em,rgba(255,255,255,.22) .18em .3em) 12% 82%/2.2em 1.4em no-repeat}
+.wtw-play .cv-90s .t{font:400 2.4em/1 var(--font-bungee),sans-serif;color:#ffe14d;text-shadow:.07em .07em 0 #6b2bd6}
+.wtw-play .cv-90s .e{font:700 .42em/1 Inter;letter-spacing:.32em;margin-top:.5em;color:#123b3a}
+.wtw-play .cv-90s .v{color:#123b3a}
+
+/* Great Directors: a clapperboard's stripes on cinema red */
+.wtw-play .cv-directors{background:radial-gradient(110% 80% at 50% 40%,#8a1620 0%,#4a080e 60%,#1e0306 100%)}
+.wtw-play .cv-directors::before{inset:9% 9% auto;height:1.05em;border-radius:.12em;background:repeating-linear-gradient(-55deg,#f4efe6 0 .45em,#141414 .45em .9em)}
+.wtw-play .cv-directors .e{font:700 .5em/1 Inter;letter-spacing:.4em;color:#f1d9a6;margin-bottom:.35em}
+.wtw-play .cv-directors .t{font:italic 600 1.5em/1 var(--font-playfair),serif;color:#fff4e0}
+
+/* Award winners: emerald and gold, art deco */
+.wtw-play .cv-oscar{background:radial-gradient(110% 80% at 50% 40%,#0f5a45 0%,#073326 60%,#031a13 100%)}
+.wtw-play .cv-oscar::before{background:repeating-conic-gradient(from -60deg at 50% 100%,rgba(232,196,104,.38) 0 2deg,transparent 2deg 12deg);-webkit-mask:linear-gradient(to top,#000,transparent 80%);mask:linear-gradient(to top,#000,transparent 80%)}
+.wtw-play .cv-oscar .t{font:400 1.3em/1.05 var(--font-limelight),serif;background:linear-gradient(180deg,#fff1c2,#d4af55 55%,#9a7425);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wtw-play .cv-oscar .rule{width:3.6em;height:1px;background:#d4af55;margin:.55em 0;opacity:.8}
+
+/* Animated: bright, round */
+.wtw-play .cv-anim{background:linear-gradient(170deg,#ffb238,#ff6f91 60%,#c86bfa)}
+.wtw-play .cv-anim::before{background:radial-gradient(circle at 18% 22%,rgba(255,255,255,.35) 0 1.1em,transparent 1.15em),radial-gradient(circle at 85% 78%,rgba(255,255,255,.25) 0 1.6em,transparent 1.65em),radial-gradient(circle at 82% 18%,rgba(255,255,255,.2) 0 .5em,transparent .55em)}
+.wtw-play .cv-anim .t{font:700 1.9em/.95 var(--font-fredoka),sans-serif;color:#fff;text-shadow:.07em .07em 0 #7a2bd6}
+
+/* Superheroes: a comic-book burst */
+.wtw-play .cv-heroes{background:#e2231a}
+.wtw-play .cv-heroes::before{background:repeating-conic-gradient(from 0deg at 50% 50%,#ffd400 0 7deg,transparent 7deg 18deg);-webkit-mask:radial-gradient(circle at 50% 50%,#000 0 30%,transparent 72%);mask:radial-gradient(circle at 50% 50%,#000 0 30%,transparent 72%)}
+.wtw-play .cv-heroes::after{background:radial-gradient(circle,rgba(0,0,0,.28) 22%,transparent 24%) 0 0/.42em .42em;-webkit-mask:linear-gradient(to bottom,transparent 40%,#000);mask:linear-gradient(to bottom,transparent 40%,#000)}
+.wtw-play .cv-heroes .t{font:400 1.75em/.95 var(--font-bangers),sans-serif;letter-spacing:.04em;color:#fff;-webkit-text-stroke:.035em #111;text-shadow:.07em .07em 0 #1a3fd1;transform:rotate(-6deg);padding:0 .3em;hyphens:manual}
+.wtw-play .cv-heroes .v{margin-top:.95em;color:#fff;text-shadow:0 .08em .2em rgba(0,0,0,.55)}
+
+/* Magic & fantasy: a night sky, a crescent moon, gold letters */
+.wtw-play .cv-magic{background:linear-gradient(180deg,#2a0d4f,#120424)}
+.wtw-play .cv-magic::before{background-image:radial-gradient(1px 1px at 14% 20%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 70% 12%,#ffe9a8 50%,transparent),radial-gradient(1px 1px at 38% 74%,#fff 50%,transparent),radial-gradient(1px 1px at 86% 60%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 24% 88%,#ffe9a8 50%,transparent),radial-gradient(1px 1px at 58% 34%,#fff 50%,transparent)}
+.wtw-play .cv-magic .moon{position:absolute;top:13%;right:16%;width:1.5em;height:1.5em;border-radius:50%;box-shadow:-.32em .16em 0 0 #ffe9a8;transform:rotate(-20deg)}
+.wtw-play .cv-magic .t{font:700 1.15em/1.15 var(--font-cinzel),serif;background:linear-gradient(180deg,#fff3c4,#e2b64e 60%,#a8781f);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* Sci-fi: a teal planet's edge under the stars */
+.wtw-play .cv-scifi{background:radial-gradient(140% 60% at 50% 118%,#3ff0d8 0%,#0e8aa0 26%,#0a3552 52%,#061322 100%)}
+.wtw-play .cv-scifi::before{background-image:radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent),radial-gradient(1px 1px at 72% 12%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 40% 30%,#fff 50%,transparent),radial-gradient(1px 1px at 88% 40%,#fff 50%,transparent),radial-gradient(1px 1px at 22% 66%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 78% 64%,#cfc4ff 50%,transparent),radial-gradient(1px 1px at 8% 80%,#fff 50%,transparent),radial-gradient(1px 1px at 92% 74%,#fff 50%,transparent),radial-gradient(1px 1px at 52% 8%,#fff 50%,transparent)}
+.wtw-play .cv-scifi .t{font:400 1.7em/1 var(--poster);letter-spacing:.16em;color:#efeaff;text-shadow:0 0 .4em rgba(63,240,216,.9)}
+
+/* Thrillers: a manila case file */
+.wtw-play .cv-thriller{background:linear-gradient(170deg,#e2c084,#c29a5a 70%,#a47b3f)}
+.wtw-play .cv-thriller .t{font:400 1.45em/1.05 var(--font-special-elite),monospace;color:#2a1c0c}
+.wtw-play .cv-thriller .stamp{font:700 .5em/1 Inter;letter-spacing:.18em;color:#c5231b;border:.14em solid #c5231b;padding:.35em .6em;border-radius:.2em;transform:rotate(-8deg);margin-bottom:.9em;opacity:.9}
+.wtw-play .cv-thriller .v{color:#2a1c0c}
+
+/* Comedy: yellow, loud, a little crooked */
+.wtw-play .cv-comedy{background:#ffd23d;color:#151515}
+.wtw-play .cv-comedy::before{background:repeating-conic-gradient(from 0deg at 50% 46%,rgba(255,255,255,.28) 0 10deg,transparent 10deg 20deg)}
+.wtw-play .cv-comedy .t{font:400 1.5em/.9 var(--font-bowlby),sans-serif;transform:rotate(-5deg);color:#151515}
+
+/* Love stories: rose, a big soft heart, a script face */
+.wtw-play .cv-love{background:linear-gradient(160deg,#ff9bbb,#e0245e 70%,#a8143f)}
+.wtw-play .cv-love .ht{position:absolute;top:50%;left:50%;transform:translate(-50%,-54%);font-size:6.2em;line-height:1;color:rgba(255,255,255,.17);z-index:0}
+.wtw-play .cv-love .t{font:400 1.55em/1.1 var(--font-pacifico),cursive;color:#fff;text-shadow:0 .05em .2em rgba(120,0,40,.45)}
+
+/* Sitcoms: a speech bubble on purple */
+.wtw-play .cv-sitcom{background:linear-gradient(170deg,#7b4ef0,#4a22b8)}
+.wtw-play .cv-sitcom .bub{position:relative;background:#ffd23d;border-radius:.9em;padding:.45em .6em .5em}
+.wtw-play .cv-sitcom .bub::after{content:"";position:absolute;left:24%;bottom:-.5em;border:.3em solid transparent;border-top:.4em solid #ffd23d;border-left-width:.1em}
+.wtw-play .cv-sitcom .t{font:400 1.35em/1 var(--font-righteous),sans-serif;color:#2a145e}
+.wtw-play .cv-sitcom .e{font:700 .42em/1 Inter;letter-spacing:.3em;margin-top:1.1em;color:#e6dbff}
+
+/* Crime series: police tape across the night */
+.wtw-play .cv-crimetv{background:radial-gradient(100% 70% at 50% 50%,#1b2a44,#0a111e)}
+.wtw-play .cv-crimetv .t{font:400 1.7em/.95 var(--poster);letter-spacing:.08em;color:#fff}
+.wtw-play .cv-crimetv .tape{position:absolute;left:-20%;right:-20%;background:#ffd400;color:#111;font:800 .36em/1 Inter;letter-spacing:.12em;padding:.4em 0;white-space:nowrap;overflow:hidden;text-align:center}
+.wtw-play .cv-crimetv .tape.a{top:15%;transform:rotate(-12deg)}
+.wtw-play .cv-crimetv .tape.b{bottom:15%;transform:rotate(9deg)}
+
+/* Series: a TV set, scan lines */
+.wtw-play .cv-series{background:linear-gradient(160deg,#0f2c5c,#06142c 70%)}
+.wtw-play .cv-series .tv{width:6.6em;height:4.6em;border-radius:.7em;border:.18em solid #8fc1ff;display:grid;place-items:center;
+  background:repeating-linear-gradient(180deg,rgba(143,193,255,.13) 0 2px,transparent 2px 4px),radial-gradient(#1d4a8f,#0a1f42);box-shadow:0 0 .7em rgba(110,170,255,.45)}
+.wtw-play .cv-series .t{font:400 1.75em/1 var(--poster);letter-spacing:.06em;color:#e7f1ff;text-shadow:0 0 .25em rgba(143,193,255,.9)}
+.wtw-play .cv-series .legs{width:3em;height:.6em;border-bottom:.15em solid #8fc1ff;border-left:.15em solid transparent;border-right:.15em solid transparent;margin-top:.2em;opacity:.8}
+
+/* The Games tab card's line */
+.wtw-play .gcard .pips .ed em{font-style:normal;color:#d9d9de}
+/* The line under the game's name: a tiny cover and the edition's name */
+.wtw-play .edline{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
+.wtw-play .edline .cv{box-shadow:none;border-radius:3px}
+/* The title card: the cover, big, for a moment */
+.wtw-play .tcard{flex:1;display:grid;place-items:center;position:relative;padding:0 0 36px;border:0;background:none;color:inherit;cursor:pointer;container-type:size;min-height:0;width:100%}
+.wtw-play .tcard .cv{--w:min(100cqw - 56px,360px,(100cqh - 40px)*.75);box-shadow:0 20px 60px rgba(0,0,0,.7);animation:tcIn .55s cubic-bezier(.2,.8,.2,1) both}
+.wtw-play .tcard .glow{position:absolute;width:min(380px,90%);height:min(500px,70%);filter:blur(70px);opacity:.55;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-58%);aspect-ratio:auto}
+.wtw-play .tcard .glow::before,.wtw-play .tcard .glow::after{display:none}
+.wtw-play .tcard.out{animation:tcOut .33s ease-in forwards}
+@keyframes tcIn{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+@keyframes tcOut{to{opacity:0;transform:scale(1.04)}}
+/* The end of an edition: everything from the edition's name to the facts, centred; "Next up" sits on the button */
+.wtw-play .other-over{gap:10px;padding-top:0}
+.wtw-play .other-over .mid{flex:1;width:100%;container-type:inline-size;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:0}
+.wtw-play .other-over .mid .glevel{margin:0 0 -4px !important}
+.wtw-play .other-over .bigscore{font-size:min(64px,14.9cqw);white-space:nowrap}
+.wtw-play .other-over .learned-box ul{margin-top:0}
+.wtw-play .other-over > .cta{margin-top:0;max-width:none}
+.wtw-play .round{display:flex;gap:8px;width:100%;justify-content:center}
+.wtw-play .round div{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--gold);min-width:0;flex:0 1 62px}
+.wtw-play .round img,.wtw-play .round .noimg{width:100%;max-width:62px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;display:block;box-shadow:0 4px 12px rgba(0,0,0,.5);background:#222}
+.wtw-play .round .miss{color:var(--muted);font-weight:500}
+.wtw-play .round .miss img{opacity:.5}
+.wtw-play .nextup{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--line-strong);border-radius:14px;padding:8px 12px;text-align:left;background:rgba(255,255,255,.03);color:inherit;font:inherit;cursor:pointer}
+.wtw-play .nextup .nx{flex:1;min-width:0}
+.wtw-play .nextup small{display:block;font-size:12.5px;color:var(--muted);letter-spacing:.06em}
+.wtw-play .nextup b{display:block;font-size:16px}
+.wtw-play .nextup .all{display:flex;align-items:center;gap:2px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+/* The grid: every edition as a cover. Played ones in black and white, dimmed. */
+.wtw-play .edshelf{flex:1;position:relative;min-height:0;display:flex;flex-direction:column}
+.wtw-play .edscroll{flex:1;min-height:0;overflow:auto;padding:6px 22px 110px;scrollbar-width:none}
+.wtw-play .edscroll::-webkit-scrollbar{display:none}
+.wtw-play .edsec{font-size:13px;letter-spacing:.08em;color:var(--muted);margin:6px 2px 10px;font-weight:600;text-align:left}
+.wtw-play .edgrid + .edsec{margin-top:22px}
+.wtw-play .edgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 12px}
+.wtw-play .edgrid .it{display:flex;flex-direction:column;align-items:stretch;gap:7px;font-size:13px;color:#cfcfd4;border:0;background:none;padding:0;cursor:pointer;font-family:inherit}
+.wtw-play .edgrid .cw{display:block;container-type:inline-size;border-radius:5%/3.75%}
+.wtw-play .edgrid .cw .cv{--w:100cqw}
+.wtw-play .edgrid .sc{min-height:1em;text-align:center}
+.wtw-play .edgrid .it.played .cv{filter:grayscale(1) brightness(.5) contrast(1.05)}
+.wtw-play .edgrid .it.sel .cw{box-shadow:0 0 0 2.5px var(--gold),0 0 18px color-mix(in srgb,var(--gold) 55%,transparent)}
+.wtw-play .edshelf > .cta{position:absolute;left:22px;bottom:26px;width:calc(100% - 44px) !important;max-width:none;margin:0;z-index:5}
+/* ── Higher or Lower: the trail (Eran, 2026-12-06; docs/prototypes/higher-or-lower, option A) ──
+   The count on the left, one 2:3 slot per answer the level needs. A right answer's poster lands
+   in its slot; the gold-ringed slot is the next one; the last shows the goal; ✕ where a run broke. */
+.wtw-play .hl-trail{display:flex;align-items:center;gap:12px;width:100%}
+.wtw-play .hl-count{display:flex;flex-direction:column;align-items:center;min-width:44px}
+.wtw-play .hl-count b{font-family:var(--poster);font-size:44px;line-height:.9;color:#3ddc97;font-weight:400}
+.wtw-play .hl-count span{font-size:11px;font-weight:700;letter-spacing:.08em;color:#a8a8ad;white-space:nowrap}
+.wtw-play .hl-count.zero b{color:#fff}
+.wtw-play .hl-slots{flex:1;display:flex;gap:5px;justify-content:flex-start}
+.wtw-play .hl-slots i{position:relative;flex:1;max-width:46px;aspect-ratio:2/3;border-radius:5px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2);background:rgba(255,255,255,.04);overflow:hidden}
+.wtw-play .hl-slots i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wtw-play .hl-slots i.on{box-shadow:0 0 0 2px #3ddc97}
+.wtw-play .hl-slots i.new{box-shadow:0 0 0 2px #3ddc97,0 0 16px rgba(61,220,151,.7);transform:scale(1.12);animation:hl-land .5s cubic-bezier(.2,.9,.3,1.25) both}
+.wtw-play .hl-slots i.next{box-shadow:inset 0 0 0 2px var(--gold)}
+.wtw-play .hl-slots i.miss{box-shadow:inset 0 0 0 2px #e8a35a;background:rgba(232,163,90,.12)}
+.wtw-play .hl-slots i.miss::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;color:#e8a35a;font-weight:800;font-size:15px}
+.wtw-play .hl-slots i.goal::after{content:attr(data-n);position:absolute;inset:0;display:grid;place-items:center;font-family:var(--poster);font-size:17px;color:rgba(255,255,255,.45)}
+.wtw-play .hl-slots.full i{box-shadow:0 0 0 2px var(--gold),0 0 12px var(--gold-glow);transition:box-shadow .4s}
+.wtw-play .verdict-tag.big{font-size:20px;padding:9px 20px}
+@keyframes hl-land{0%{transform:translateY(-18px) scale(.5);opacity:0}60%{transform:scale(1.22);opacity:1}100%{transform:scale(1.12)}}
+/* Long titles on a small phone (gameplay.tsx, useHiloFit): 14px names, then both posters shrink to --hl-w,
+   centred, with the ribbon and share button kept on the poster's corners. */
+.wtw-play .hilo .duel.tight .nm{font-size:14px}
+.wtw-play .hilo .duel.fit .poster{width:var(--hl-w);margin:0 auto}
+.wtw-play .hilo .duel.fit .nm{text-align:center}
+.wtw-play .hilo .duel.fit .side > .rib{right:calc((100cqw - var(--hl-w)) / 2 + 8px)}
+.wtw-play .hilo .duel.fit .side > .shc{top:calc(var(--hl-w) * 1.5 - 46px);right:calc((100cqw - var(--hl-w)) / 2 + 8px)}
+/* The intro's level list keeps three rows around yours; this line says how many follow. */
+.wtw-play .lvl-list .more{border:0;justify-content:center;color:var(--dim);font-size:13px}
+/* A game with more than five levels (Higher or Lower, 15): thinner pips in the lobby. */
+.wtw-play .pips.many{gap:2px}
+.wtw-play .pips.many i{width:7px}

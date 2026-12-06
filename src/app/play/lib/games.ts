@@ -11,8 +11,8 @@
  *     in their own words, hardest first (data/other-clues.json; real details
  *     from the film, not only TMDB's plot — Eran 2026-10-19, no big twists).
  *     Guess early, score more; the reveal asks how it was, like the feed card.
- *   - Higher or Lower: which of two has the higher TMDB rating (or came out
- *     first)? Keep a streak going.
+ *   - Higher or Lower: which of two is rated higher, came out first, runs
+ *     longer, made more…? Keep a streak going. 15 levels, lib/hilo.ts.
  *
  * Every item served is remembered per game (`PlayState.served`) and never
  * served again, so a season step stays fresh even after the player has played
@@ -20,13 +20,14 @@
  */
 import { isBlocked, type PlayState, type Title } from './brain'
 import type { BlindCover, GameTitle, SideClue } from './scales'
+import { HILO_LEVELS, hiloLabel } from './hilo'
 
 export type GameKind = 'blind' | 'other' | 'hilo'
 
 // ── Levels ─────────────────────────────────────────────────────────
 
 export interface GameLevel {
-  label: string; size: number; kind?: 'movie' | 'tv'; deep?: boolean; mode?: 'rating' | 'year'
+  label: string; size: number; kind?: 'movie' | 'tv'; deep?: boolean
   /** Blind Taste Test: which kind of cover the level hides (`BlindCover.level`). */
   cover?: BlindCover['level']
   /** Deal from the whole pool, famous and lesser-known alike. */
@@ -50,14 +51,8 @@ export const LEVELS: Record<GameKind, GameLevel[]> = {
     { label: 'Deep cuts', size: 4, deep: true },
     { label: '5 stories', size: 5, deep: true },
   ],
-  // Higher or Lower: `size` is the streak that clears the level.
-  hilo: [
-    { label: 'Ratings · 5 in a row', size: 5, mode: 'rating' },
-    { label: 'Ratings · 8 in a row', size: 8, mode: 'rating' },
-    { label: 'Which came first? · 6 in a row', size: 6, mode: 'year' },
-    { label: 'Series ratings · 6 in a row', size: 6, mode: 'rating', kind: 'tv' },
-    { label: 'Ratings · 10 in a row', size: 10, mode: 'rating', deep: true },
-  ],
+  // Higher or Lower: `size` is the streak that clears the level; the rest is in lib/hilo.ts.
+  hilo: HILO_LEVELS.map(l => ({ label: hiloLabel(l), size: l.size })),
 }
 
 // ── Served items: never twice ─────────────────────────────────────────
@@ -207,15 +202,3 @@ export function titleSearch(T: Title[], query: string, exclude: string[] = [], n
 
 /** Points for a right answer after `clue` clues (1-based): 5, 4, 3, 2, 1. */
 export const otherPoints = (clue: number) => Math.max(1, 6 - clue)
-
-// ── Higher or Lower ───────────────────────────────────────────────────
-
-export const hiloValue = (t: Title, mode: 'rating' | 'year') => (mode === 'year' ? t.year ?? 0 : t.rating)
-
-/** The next challenger for `current`: unserved, and never a near-tie (a fair question). */
-export function hiloNext(S: PlayState, T: Title[], lv: GameLevel, current: Title | null, rand = Math.random): Title | null {
-  const mode = lv.mode ?? 'rating'
-  const gap = mode === 'year' ? 3 : 0.3
-  const pool = byFame(poolFor(S, T, 'hilo', lv), lv, rand, S)
-  return pool.find(t => t.id !== current?.id && (!current || Math.abs(hiloValue(t, mode) - hiloValue(current, mode)) >= gap)) ?? null
-}
