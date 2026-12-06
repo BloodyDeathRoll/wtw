@@ -96,6 +96,8 @@ export interface OtherRun {
   points: number
   last: { correct: boolean; points: number } | null
   knewEarly: number                 // named by clue 2
+  /** Points per story, in order (0 = missed), for the end screen's posters. */
+  res: number[]
 }
 
 /**
@@ -112,12 +114,15 @@ export interface HiloRun {
 
 export interface GameRun {
   id: GameId
-  phase: 'intro' | 'play' | 'over'
+  /** 'title': an edition's cover before its first story; 'editions': the grid of every edition. */
+  phase: 'intro' | 'title' | 'play' | 'over' | 'editions'
   k0: number
   /** Played as a season step (level 1, closes like a block) rather than from Games. */
   inPath?: boolean
   /** The level being played (0-based). */
   level?: number
+  /** The Other Side of the Story: the edition being played (lib/editions.ts). */
+  edition?: string
   bet?: BetRun
   mind?: MindRun
   blind?: BlindRun
@@ -230,6 +235,12 @@ export interface Ctl {
   otherClue(): void
   /** Next story, with a rating when they've seen it. */
   otherNext(r?: 'loved' | 'liked' | 'disliked'): void
+  /** The Other Side of the Story: play an edition (its cover first). */
+  otherEdition(key: string): void
+  /** The edition's cover has shown: on to the first story. */
+  otherTitleDone(): void
+  /** Open the grid of every edition. */
+  otherEditions(): void
   hiloPick(guess: 'higher' | 'lower'): void
   hiloNext(): void
   openUnlock(id: UnlockId): void

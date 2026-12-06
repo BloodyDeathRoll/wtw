@@ -12,6 +12,8 @@ import { SixPlay } from './six'
 import { CastPlay } from './cast'
 import { RULES_EVENT } from '../lib/cast'
 import { SeasonBar } from './season'
+import { EditionLine, EditionShelf, EditionTitle, OtherOver, ShelfLine, lobbyLine } from './editions'
+import { editionByKey } from '../lib/editions'
 import { navTabsEnabled } from '@/lib/flags'
 
 interface GameDef {
@@ -42,8 +44,9 @@ export const GAMES: (GameDef & { id: GameId | string })[] = [
     levels: LEVELS.blind.map(l => l.label),
     teach: 'What they like in a story, and what puts them off before they read a word.' },
   { id: 'other', name: 'The Other Side of the Story', kind: 'season', icon: 'O', line: VenetianMask, acc: '#ff5fa2', blurb: 'Famous stories, told only by their side characters.',
-    rules: ['Each clue is the story told by one of its side characters, in their own words.', 'Type your guess any time: clue 1 is worth 5 points, clue 5 is worth 1.', 'From clue 4, pick from four options instead. A wrong guess unlocks the next clue.', 'Stuck? Ask for the next clue, or give up on the last one to see the answer.', 'Seen it? Tell me how it was, and it counts toward your taste.'],
-    levels: LEVELS.other.map(l => l.label),
+    rules: ['Each edition is five stories on one theme.', 'Each clue is the story told by one of its side characters, in their own words.', 'Type your guess any time: clue 1 is worth 5 points, clue 5 is worth 1.', 'From clue 4, pick from four options instead. A wrong guess unlocks the next clue.', 'Stuck? Ask for the next clue, or give up on the last one to see the answer.', 'Seen it? Tell me how it was, and it counts toward your taste.'],
+    // Editions, not levels (Eran, 2026-12-06): lib/editions.ts. The season step still plays LEVELS.other[0].
+    levels: [],
     teach: 'Recognition = seen it; recognising early = knows it well. Rating it on the reveal teaches your taste.' },
   { id: 'hilo', name: 'Higher or Lower', kind: 'season', icon: '↕', line: ArrowUpDown, acc: '#ffd23d', blurb: 'Which one has the higher rating? Keep the streak alive.',
     rules: ['Two titles. Which one has the higher TMDB rating?', 'Right: the winner stays and a new challenger arrives.', 'One wrong answer ends the run.', 'Reach the level\'s streak to clear it.'],
@@ -142,7 +145,8 @@ export function GamesLobby({ ctl }: { ctl: Ctl }) {
             <span style={{ minWidth: 0 }}>
               <b>{d.name}{d.kind === 'test' && <span className="gkind">I GUESS YOU</span>}</b>
               <span className="d">{d.blurb}</span>
-              {!d.soon && !d.levels.length && (
+              {d.id === 'other' && <span className="pips"><span className="ed">{lobbyLine(ctl)}</span></span>}
+              {!d.soon && !d.levels.length && d.id !== 'other' && (
                 <span className="pips"><span>{gp.plays
                   ? d.id === 'cast' || d.id === 'lineup'
                     ? `${gp.plays} ${gp.plays === 1 ? 'round' : 'rounds'} played${best ? ` · best ${best}` : ''}`
@@ -189,7 +193,16 @@ function GameTop({ ctl, d, title }: { ctl: Ctl; d: GameDef; title?: React.ReactN
         <div className={`gtitle${title ? ' live' : ''}`}>{title ?? d.name}</div>
         <button className="hb r" onClick={() => setRules(true)} aria-label="How to play">{Icon.q}</button>
       </div>
-      {d.id === 'cast' || d.id === 'lineup'
+      {d.id === 'other'
+        // The Other Side: the edition while playing, the count on the grid; the cover and the end screen carry their own.
+        ? (() => {
+            const g = ctl.ui.game
+            const e = editionByKey(g?.edition)
+            if (g?.phase === 'editions') return <div className="glevel"><ShelfLine ctl={ctl} /></div>
+            if (g?.phase === 'play' && e) return <div className="glevel"><EditionLine e={e} /></div>
+            return null
+          })()
+        : d.id === 'cast' || d.id === 'lineup'
         // Cast Call and Line-up draw their own line in play ("FACE 3 OF 7 · SCORE 7"); the intro shows the best.
         ? ctl.ui.game?.phase === 'intro' && <div className="glevel">{ctl.S.gameBest?.[d.id] ? <>BEST <b>{ctl.S.gameBest[d.id]}</b></> : 'NEW'}</div>
         : d.levels.length
@@ -222,6 +235,12 @@ export function GameScreen({ ctl }: { ctl: Ctl }) {
         <button className="cta" onClick={ctl.beginGame}>{d.levels.length ? `Start level ${Math.min(5, lv + 1)}` : 'Start'}</button>
       </div>
     )
+  } else if (g.id === 'other' && g.phase === 'title' && g.edition) {
+    body = <EditionTitle ctl={ctl} />
+  } else if (g.id === 'other' && g.phase === 'editions') {
+    body = <EditionShelf ctl={ctl} />
+  } else if (g.id === 'other' && g.phase === 'over' && g.edition && g.summary && g.other) {
+    body = <OtherOver ctl={ctl} />
   } else if (g.phase === 'over' && g.summary) {
     const sm = g.summary
     const acc = accuracy(ctl.S)

@@ -1,0 +1,4610 @@
+/*!******************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[2]!../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[3]!./src/modules/session/components/WTWApp.module.css ***!
+  \******************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/* Ported from the design handoff (project/index.html \3c style>).
+   Class names map 1:1 onto the prototype so the JSX reads close to source. */
+
+/* The shell is pinned to the viewport box itself (fixed, inset 0) — NOT
+   sized with a viewport unit. No vh / dvh / svh / lvh anywhere in the shell.
+
+   History, so this isn't re-litigated:
+   - 2026-08-29: 100vh is the LARGE viewport on mobile (includes the strip
+     under the browser chrome), so the shell overshot the screen. Moved to
+     100dvh.
+   - 2026-10-16: measured on the user's Android phone, installed app
+     (Chrome 155, standalone): innerHeight 750, a fresh 100dvh probe 750.6 —
+     but the shell, laid out with 100dvh at launch, was 806.8 tall. Chrome
+     resolves the unit before the navigation bar appears and never re-lays
+     the existing shell out, so the input bar sat 56px under the nav bar.
+     (Safe-area insets read 0 there, so #119's inset padding couldn't help.)
+   A fixed box with inset 0 is sized by the layout viewport, which Chrome
+   does keep current (innerHeight / clientHeight were right). Enforced by
+   tests/unit/no-viewport-units.test.ts. */
+.WTWApp_page__1SfoB {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  color: var(--wtw-fg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Keep the app clear of the status and navigation bars (viewportFit:
+     "cover" in layout.tsx). Zero where the browser already insets the page. */
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* ─── Mobile app surface ─── */
+.WTWApp_app__6AWuV {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  /* The page's height minus its safe-area padding. */
+  height: 100%;
+  max-height: 100%;
+  background: #000;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+}
+@media (min-width: 480px) {
+  .WTWApp_app__6AWuV {
+    height: min(900px, calc(100% - 32px));
+    border-radius: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow:
+      0 40px 100px rgba(0, 0, 0, 0.7),
+      0 0 0 1px rgba(255, 255, 255, 0.04);
+  }
+}
+
+/* Gemini-style bottom gradient — black → amber */
+.WTWApp_app__6AWuV::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      120% 60% at 50% 115%,
+      rgba(var(--wtw-rgb), 0.65) 0%,
+      rgba(var(--wtw-rgb), 0.22) 35%,
+      transparent 70%
+    ),
+    linear-gradient(180deg, #000 50%, rgba(var(--wtw-rgb), 0.12) 100%);
+  z-index: 0;
+}
+
+/* Figma background — blurred gold + electric-blue orbs, layered over the
+   gradient at 50% opacity. Particle canvas sits above this. */
+.WTWApp_app__6AWuV::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("/wtw-bg.svg") center bottom / cover no-repeat;
+  opacity: 0.5;
+  z-index: 0;
+}
+
+.WTWApp_canvas__js3Ga {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* The tab bar's height (TabBar.module.css), for the scrollers to leave room under their last item. */
+.WTWApp_withTabs__p_XMu {
+  --tabbar-space: 56px;
+}
+.WTWApp_appInner__BkCiN {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.WTWApp_shell__W6MVP {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ─── Top bar ─── */
+/* NOT positioned, deliberately. AppMenu renders its drawer overlay
+   (position: absolute; inset: 0) as a sibling of the hamburger, so whatever
+   ancestor is positioned becomes the overlay's box. That has to be .shell —
+   the full app — not this ~56px header row. Nothing here needs a containing
+   block: .brandMenu anchors to .brand, which is relative itself. Same reason
+   the per-view .header rules stay unpositioned. */
+.WTWApp_topbar__VTgyI {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  /* Figma container-padding 40 → 16px; vertical trims the 40px hit areas'
+     extra 5px so the row is the design's 62px. */
+  padding: 11px 16px;
+  flex-shrink: 0;
+}
+.WTWApp_iconbtn__xOHjG {
+  /* 30px glyph (Figma 72) in a 40px hit area; the slots pull the extra 5px
+     back out so the glyph itself sits on the 16px gutter. */
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+  border-radius: 12px;
+  position: relative;
+  transition: background 0.15s ease;
+}
+.WTWApp_iconbtn__xOHjG:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+/* Invisible right-edge spacer so the centered brand stays centered after we
+   removed the right-side new-chat icon. Matches the avatar button's footprint. */
+.WTWApp_topbarSpacer__Pq3ZY {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+.WTWApp_brand__7jp5z {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Left slot — back arrow or message icon. Grid lays it out; left-justify. */
+.WTWApp_topbarSlot__H6Zpa {
+  justify-self: start;
+  margin-left: -5px;
+}
+
+/* ─── User menu (right-anchored hamburger) ─── */
+.WTWApp_userMenuWrap__UfOp3 {
+  position: relative;
+  justify-self: end;
+}
+.WTWApp_hamburgerBtn__o5wQd {
+  /* Same 30-in-40 sizing as .iconbtn. Not raised above the drawer any more:
+     the drawer now fills the app and carries its own round close button. */
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.WTWApp_hamburgerBtn__o5wQd:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.WTWApp_hamburgerBtn__o5wQd:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(var(--wtw-rgb), 0.5);
+}
+/* Hamburger drawer — overlay covers the whole shell and blurs everything
+   behind it. The panel sits at the top, full-bleed, flat (no border, no
+   rounding, no shadow). */
+.WTWApp_userMenuOverlay__IbG1f {
+  /* Sized by the nearest positioned ancestor — must be .shell (see .topbar). */
+  position: absolute;
+  inset: 0;
+  z-index: 19;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(28px) saturate(120%);
+  -webkit-backdrop-filter: blur(28px) saturate(120%);
+  animation: WTWApp_fadeIn__Il4cK 0.18s var(--ease-out) both;
+}
+.WTWApp_userMenuPanel__0J6Ac {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  padding: 0 0 16px;
+  /* Figma dark-100 @ 80%, full-screen. */
+  background: rgba(14, 13, 11, 0.8);
+  animation: WTWApp_panelDown__x2rlV 0.18s var(--ease-out) both;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+}
+@keyframes WTWApp_panelDown__x2rlV {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--enter-y)));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes WTWApp_fadeIn__Il4cK {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.WTWApp_userMenuAvatar__aAv63 {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #fff;
+}
+.WTWApp_userMenuAvatarInitial__QZu_R {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #fff;
+  color: #161614;
+  font-size: 14px;
+  font-weight: 600;
+}
+.WTWApp_userMenuHeaderText__IvNnY {
+  min-width: 0;
+  flex: 1;
+}
+.WTWApp_userMenuTrail__eJ282 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6.5px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 16px;
+  font-weight: 400;
+}
+.WTWApp_userMenuSubHeader__5hioD {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 16px;
+}
+.WTWApp_userMenuSubTitle__yPhi3 {
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: #fff;
+}
+.WTWApp_userMenuBackBtn__SGDJy {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 16px;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.WTWApp_userMenuBackBtn__SGDJy:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.WTWApp_userMenuItemActive__9uwJH {
+  background: rgba(var(--wtw-rgb), 0.12);
+  color: var(--wtw-fg);
+}
+.WTWApp_userMenuItemActive__9uwJH:hover {
+  background: rgba(var(--wtw-rgb), 0.18);
+}
+
+/* ─── Voice row (in the Set Voice sub-view) ─── */
+.WTWApp_voiceRow__aU_il {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 16px 0 0;
+  border-radius: 999px;
+  transition: background 0.12s ease;
+}
+@media (hover: hover) {
+  .WTWApp_voiceRow__aU_il:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+}
+.WTWApp_voiceRowActive__xGA_B {
+  /* Figma white-10%: the selected voice is a full rounded pill. */
+  background: rgba(255, 255, 255, 0.1);
+}
+@media (hover: hover) {
+  .WTWApp_voiceRowActive__xGA_B:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+}
+.WTWApp_voiceSelect__O75nx {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 10px 32px;
+  background: transparent;
+  border: 0;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  white-space: nowrap;
+  border-radius: 999px;
+}
+.WTWApp_voiceName__hv20f {
+  font-size: 20px;
+  font-weight: 400;
+  color: #fff;
+}
+.WTWApp_voiceDesc___X8Tw {
+  font-size: 16px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.7);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.WTWApp_voicePlay__wTQ4C {
+  /* Figma: 24 padding + 40 icon → 36.5px dark circle, blue play glyph. */
+  width: 36.5px;
+  height: 36.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #161614;
+  border: 0;
+  border-radius: 50%;
+  color: #1460ec;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.12s ease;
+}
+.WTWApp_voicePlay__wTQ4C:hover:not(:disabled) {
+  background: #232320;
+}
+.WTWApp_voicePlay__wTQ4C:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ─── Brand selector dropdown ─── */
+.WTWApp_brandMenu__TAeBP {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 140px;
+  padding: 6px;
+  background: rgba(14, 14, 16, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--wtw-border-strong);
+  border-radius: 12px;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.04);
+  /* Custom keyframes preserve translateX(-50%) in both states — a plain
+     fadeUp animation would overwrite the centering transform. */
+  animation: WTWApp_brandMenuIn__Nj326 0.16s var(--ease-out) both;
+  z-index: 10;
+}
+@keyframes WTWApp_brandMenuIn__Nj326 {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+.WTWApp_brandMenuItem__Wq1Oc {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  color: var(--wtw-fg);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.WTWApp_brandMenuItem__Wq1Oc:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.WTWApp_brandMenuItemActive__bMWqM {
+  background: rgba(var(--wtw-rgb), 0.12);
+  color: var(--wtw-fg);
+}
+.WTWApp_brandMenuItemActive__bMWqM:hover {
+  background: rgba(var(--wtw-rgb), 0.18);
+}
+
+/* Legacy: kept in case anything else still references it (was the old left-side avatar). */
+.WTWApp_userMenuWrap__UfOp3.WTWApp_legacy__NO3zP {
+  position: relative;
+}
+.WTWApp_avatarBtn__wo1eA {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.WTWApp_avatarBtn__wo1eA:hover {
+  transform: translateY(-1px);
+}
+.WTWApp_avatarBtn__wo1eA:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(var(--wtw-rgb), 0.5);
+}
+.WTWApp_avatarImg__NBBdQ {
+  display: block;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #1a1a1c center / cover no-repeat;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 0 8px rgba(var(--wtw-rgb), 0.25);
+}
+.WTWApp_avatarInitial__VrXSA {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(var(--wtw-rgb), 0.18);
+  color: var(--wtw-fg);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow:
+    0 0 0 1px rgba(var(--wtw-rgb), 0.35),
+    0 0 8px rgba(var(--wtw-rgb), 0.2);
+}
+.WTWApp_userMenu__LBdVE {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 220px;
+  padding: 6px;
+  background: rgba(14, 14, 16, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--wtw-border-strong);
+  border-radius: 12px;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.04);
+  animation: WTWApp_fadeUp__3N653 0.16s var(--ease-out) both;
+  z-index: 10;
+}
+.WTWApp_userMenuHeader__8ChOJ {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 16px;
+}
+.WTWApp_userMenuName__pZ5HF {
+  font-size: 16px;
+  font-weight: 400;
+  color: #fff;
+  line-height: 1.2;
+}
+.WTWApp_userMenuEmail__pk2DB {
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.7);
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.WTWApp_userMenuItem__deAwQ {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  color: #fff;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
+  padding: 16px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.WTWApp_userMenuItem__deAwQ:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.WTWApp_brandModel__fXEza {
+  display: inline-flex;
+  align-items: center;
+  gap: 3.5px;
+  background: transparent;
+  border: 0;
+  color: #fff;
+  font: inherit;
+  /* Figma default-menus 48 → 20px. */
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
+  padding: 4px 4px 4px 0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.WTWApp_brandModel__fXEza:hover {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* ─── Scroll region ─── */
+.WTWApp_scroll__SQNvb {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.08) transparent;
+}
+.WTWApp_scroll__SQNvb::-webkit-scrollbar {
+  width: 4px;
+}
+.WTWApp_scroll__SQNvb::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+}
+
+/* ─── Welcome / Onboard ─── */
+.WTWApp_welcome__SEoCl {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 100%;
+  padding: 24px 28px 32px;
+  gap: 14px;
+}
+.WTWApp_welcomeLogoRow__2hmoC {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 4px;
+  animation: WTWApp_fadeUp__3N653 0.6s var(--ease-out) both;
+}
+.WTWApp_welcomeLogo__wAcE7 {
+  width: 40px;
+  height: 40px;
+  display: block;
+}
+.WTWApp_welcomeLogoName__UZl_s {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--wtw-fg);
+  line-height: 1;
+}
+
+.WTWApp_onboardPlayBtn__retLO {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: #161614;
+  border: 0;
+  border-radius: 50%;
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+  animation: WTWApp_fadeUp__3N653 0.5s 0.1s var(--ease-out) both;
+}
+.WTWApp_onboardPlayBtn__retLO:hover {
+  color: #fff;
+  background: #232320;
+}
+.WTWApp_onboardPlayBtn__retLO:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(var(--wtw-rgb), 0.5);
+}
+
+.WTWApp_heroTitle__xPBVX {
+  margin: 0;
+  color: var(--wtw-fg);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  max-width: 380px;
+  text-wrap: balance;
+  animation: WTWApp_fadeUp__3N653 0.7s 0.1s var(--ease-out) both;
+}
+
+.WTWApp_onboardHint__aWxtu {
+  margin: 0;
+  color: var(--wtw-fg);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  max-width: 340px;
+  text-wrap: pretty;
+  animation: WTWApp_fadeUp__3N653 0.7s 0.15s var(--ease-out) both;
+}
+.WTWApp_calibratedLine__d7UYZ {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--wtw-fg-muted);
+  font-size: 12.5px;
+  letter-spacing: -0.005em;
+  animation: WTWApp_fadeUp__3N653 0.6s 0.1s var(--ease-out) both;
+  max-width: 320px;
+  text-align: center;
+  line-height: 1.45;
+}
+.WTWApp_calibratedLine__d7UYZ em {
+  font-style: normal;
+  color: var(--wtw-fg);
+  font-weight: 500;
+}
+.WTWApp_calibratedDot__awjhJ {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wtw-green);
+  box-shadow: 0 0 8px var(--wtw-green-glow);
+  flex-shrink: 0;
+}
+.WTWApp_chips__SCW6a {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 340px;
+  margin-top: 14px;
+}
+.WTWApp_chip__zt_K1 {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--wtw-border);
+  color: var(--wtw-fg);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: left;
+  padding: 12px 16px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  opacity: 0;
+  animation: WTWApp_fadeUp__3N653 0.6s var(--ease-out) both;
+}
+.WTWApp_chip__zt_K1:hover {
+  background: rgba(var(--wtw-rgb), 0.06);
+  border-color: rgba(var(--wtw-rgb), 0.25);
+  transform: translateY(-1px);
+}
+
+/* ─── Google sign-in button (login screen) ─── */
+.WTWApp_googleBtn__IW67s {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px 22px;
+  background: #ffffff;
+  color: #1f1f1f;
+  border: 0;
+  border-radius: var(--wtw-radius-pill);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  box-shadow:
+    0 4px 18px rgba(0, 0, 0, 0.35),
+    0 0 0 1px rgba(0, 0, 0, 0.06);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    opacity 0.15s ease;
+  animation: WTWApp_fadeUp__3N653 0.7s 0.25s var(--ease-out) both;
+}
+.WTWApp_googleBtn__IW67s:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow:
+    0 6px 22px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+.WTWApp_googleBtn__IW67s:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+@keyframes WTWApp_fadeUp__3N653 {
+  from {
+    opacity: 0;
+    transform: translateY(var(--enter-y));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ─── Messages ─── */
+.WTWApp_messages__wawxg {
+  display: flex;
+  flex-direction: column;
+  gap: 5.5px;
+  padding: 0;
+}
+.WTWApp_msgRow__dvMfh {
+  display: flex;
+  gap: 16px;
+  animation: WTWApp_fadeUp__3N653 0.35s var(--ease-out) both;
+}
+.WTWApp_msgRowRight__4Y_JU {
+  justify-content: flex-end;
+  padding: 16px 16px 16px 26.5px;
+}
+.WTWApp_msgRowLeft__yozDf {
+  justify-content: flex-start;
+  align-items: flex-start;
+  padding: 16px 26.5px 16px 16px;
+}
+
+.WTWApp_bubbleUser__jdx4P {
+  max-width: 100%;
+  background: #161614;
+  color: #fff;
+  padding: 6.5px 16px;
+  /* Figma: 50 → 21px on every corner but the bottom-right (the "tail"). */
+  border-radius: 21px 21px 0 21px;
+  font-size: 23px;
+  line-height: 1.2;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.WTWApp_aiMark__ZzioT {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #161614;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.WTWApp_aiMark__ZzioT img,
+.WTWApp_aiMark__ZzioT svg {
+  width: 35px;
+  height: 35px;
+  max-width: none;
+}
+.WTWApp_aiBody__jswQ4 {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.WTWApp_aiIntro__yH6Ax,
+.WTWApp_aiOutro__yIgb_ {
+  font-size: 23px;
+  line-height: 1.2;
+  color: #fff;
+  /* Assistant copy is authored with deliberate line breaks (the first-run
+     intro); `pre-line` honours them while still wrapping long lines. */
+  white-space: pre-line;
+}
+.WTWApp_aiOutro__yIgb_ {
+  color: var(--wtw-fg-muted);
+}
+
+/* ─── Typing dots ─── */
+.WTWApp_typing__BVxK9 {
+  display: inline-flex;
+  gap: 5px;
+  padding: 10px 4px;
+}
+.WTWApp_typing__BVxK9 span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wtw-green);
+  opacity: 0.4;
+  animation: WTWApp_typingPulse__55jYN 1.2s infinite ease-in-out;
+}
+.WTWApp_typing__BVxK9 span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.WTWApp_typing__BVxK9 span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes WTWApp_typingPulse__55jYN {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.1);
+    box-shadow: 0 0 8px var(--wtw-green-glow);
+  }
+}
+
+/* ─── Recommend pill bar (between messages and InputBar) ─── */
+.WTWApp_recommendBar__g1vDT {
+  display: flex;
+  justify-content: center;
+  padding: 16px 16px 0;
+  flex-shrink: 0;
+}
+
+/* ─── Home destinations bar (Picks · Watchlist · Games), pinned to the bottom ─── */
+.WTWApp_homeNavBar__b39QQ {
+  display: flex;
+  justify-content: center;
+  padding: 16px 16px 24px;
+  flex-shrink: 0;
+}
+.WTWApp_homeNavBar__b39QQ .WTWApp_circleRow__latY6 {
+  gap: 36px;
+}
+
+/* ─── 48-hour regret check-in ─── */
+.WTWApp_regretBar__9_Uxz {
+  padding: 0 14px 10px;
+  flex-shrink: 0;
+}
+
+/* ─── Home destinations: Recommendations + Watchlist ─── */
+.WTWApp_circleRow__latY6 {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 16px;
+}
+.WTWApp_circleItem__XV76z {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6.5px;
+}
+.WTWApp_circleLabel__Ja_Cl {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.7);
+}
+.WTWApp_circleBtn__YgCOG {
+  /* Figma: 40 padding + 64 icon = 144 → 60px. */
+  position: relative;
+  width: 60px;
+  height: 60px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.2s ease;
+  animation: WTWApp_fadeUp__3N653 0.3s var(--ease-out) both;
+}
+.WTWApp_circleBtn__YgCOG:hover {
+  transform: translateY(-2px);
+}
+/* Recommendations keeps the blue gradient + glow of the pill it replaces, so
+   the primary action still reads as the primary action. */
+.WTWApp_circleBtnRecs__ckFEc {
+  background: radial-gradient(circle 55px at 26% 13%, #1460ec 0%, #1e3cf5 50%, #2718ff 100%);
+  filter: drop-shadow(0 0 15px #1460ec);
+}
+.WTWApp_circleBtnRecs__ckFEc:hover {
+  filter: drop-shadow(0 0 20px #1460ec);
+}
+/* Watchlist: yellows. Games: oranges (2026-10-20 — one family per button). */
+.WTWApp_circleBtnWatchlist__QCAtZ {
+  background: radial-gradient(circle 55px at 26% 13%, #ffe14d 0%, #ffc400 50%, #f0a800 100%);
+  color: #1d1600;
+  filter: drop-shadow(0 0 15px #ffc400);
+}
+.WTWApp_circleBtnWatchlist__QCAtZ:hover {
+  filter: drop-shadow(0 0 20px #ffc400);
+}
+.WTWApp_circleBtnGames__EBi5A {
+  background: radial-gradient(circle 55px at 26% 13%, #ffa900 0%, #ff7700 50%, #ff4400 100%);
+  filter: drop-shadow(0 0 15px #ff7700);
+}
+.WTWApp_circleBtnGames__EBi5A:hover {
+  filter: drop-shadow(0 0 20px #ff7700);
+}
+.WTWApp_circleBadge__JTwxC {
+  position: absolute;
+  top: 0;
+  right: -0.5px;
+  min-width: 23px;
+  height: 23px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #fff;
+  color: #161614;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ─── Inline chat error ─── */
+.WTWApp_chatError__Ov4Ow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 16px 0 62px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--wtw-border);
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.7);
+}
+.WTWApp_chatErrorBtn__RC3zR {
+  background: transparent;
+  border: 1px solid var(--wtw-border);
+  color: var(--wtw-fg);
+  font-size: 13px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.WTWApp_chatErrorBtn__RC3zR:hover {
+  background: rgba(var(--wtw-rgb), 0.06);
+  border-color: rgba(var(--wtw-rgb), 0.25);
+}
+
+/* ─── Recommendation cards ─── */
+.WTWApp_recs___mWLO {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.WTWApp_rec__La76l {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--wtw-radius-card);
+  background: rgba(20, 20, 22, 0.65);
+  border: 1px solid var(--wtw-border);
+  transition: all 0.18s ease;
+}
+.WTWApp_rec__La76l:hover {
+  border-color: rgba(var(--wtw-rgb), 0.2);
+  background: rgba(22, 22, 24, 0.85);
+}
+.WTWApp_recExp__8vDB2 {
+  background: linear-gradient(180deg, rgba(28, 28, 32, 0.9), rgba(18, 18, 20, 0.7));
+  border-color: rgba(var(--wtw-rgb), 0.18);
+}
+.WTWApp_recBody__rCBBL {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.WTWApp_recHead__PX6s7 {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.WTWApp_recTitle__PCfeu {
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--wtw-fg);
+  line-height: 1.2;
+}
+.WTWApp_recMatch__qs03Z {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--wtw-green);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.WTWApp_matchDot__9Bcw5 {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wtw-green);
+  box-shadow: 0 0 6px var(--wtw-green-glow);
+}
+.WTWApp_recMeta__AXvH3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--wtw-fg-muted);
+}
+.WTWApp_recDot__9q8rF {
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--wtw-fg-dim);
+}
+.WTWApp_recWhy__pcLHW {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 4px;
+  padding: 8px 10px;
+  background: rgba(var(--wtw-rgb), 0.04);
+  border-left: 2px solid rgba(var(--wtw-rgb), 0.5);
+  border-radius: 0 8px 8px 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--wtw-fg);
+}
+.WTWApp_whyEyebrow__5d3Ih {
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  color: var(--wtw-green);
+  font-weight: 600;
+}
+.WTWApp_recActions__SA6HN {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 6px;
+}
+.WTWApp_btnWatch__H2C4j {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--wtw-green);
+  color: #f2f2f2;
+  border: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  padding: 9px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: 0 0 18px rgba(var(--wtw-rgb), 0.18);
+}
+.WTWApp_btnWatch__H2C4j:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 22px rgba(var(--wtw-rgb), 0.3);
+}
+.WTWApp_btnGhost__1ekTU {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--wtw-border);
+  border-radius: 9px;
+  color: var(--wtw-fg-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.WTWApp_btnGhost__1ekTU:hover {
+  color: var(--wtw-fg);
+  border-color: var(--wtw-border-strong);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* ─── Input bar ─── */
+.WTWApp_inputbarWrap__03jp7 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6.5px;
+  padding: 16px;
+  flex-shrink: 0;
+}
+.WTWApp_inputHint__mn4HT {
+  margin: 0;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.7);
+}
+.WTWApp_inputbar__eaWbS {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* Figma: container-padding-small 24 → 10px, container-padding-larger 64 → 26.5px. */
+  padding: 10px 26.5px;
+  background: #161614;
+  border: 0;
+  border-radius: 999px;
+  transition: box-shadow 0.18s ease;
+}
+.WTWApp_inputbar__eaWbS:focus-within {
+  box-shadow: 0 0 0 3px rgba(255, 169, 0, 0.12);
+}
+.WTWApp_inputfield__ReB2U {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.2;
+  padding: 0;
+}
+.WTWApp_inputfield__ReB2U::placeholder {
+  color: rgba(255, 255, 255, 0.7);
+}
+.WTWApp_liveBtn__LCPpA {
+  /* Figma: 24 padding + 60 glyph = 108 → 45px brand-yellow disc. */
+  width: 45px;
+  height: 45px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffa900;
+  color: #fff;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  flex-shrink: 0;
+  animation: WTWApp_pulseRing__iuPqi 2.6s ease-in-out infinite;
+}
+.WTWApp_liveBtn__LCPpA:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 22px rgba(255, 169, 0, 0.5);
+}
+@keyframes WTWApp_pulseRing__iuPqi {
+  0%,
+  100% {
+    box-shadow: 0 0 10px rgba(255, 169, 0, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 18px rgba(255, 169, 0, 0.45);
+  }
+}
+
+/* ─── Poster tile ─── */
+.WTWApp_poster__qWlpG {
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+.WTWApp_posterTitle__aMESq {
+  position: absolute;
+  left: var(--p-pad);
+  right: var(--p-pad);
+  bottom: var(--p-pad);
+  font-size: var(--p-font);
+  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.WTWApp_posterYear__uXRqO {
+  position: absolute;
+  left: var(--p-pad);
+  top: var(--p-pad);
+  opacity: 0.55;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.WTWApp_posterMotif__0uaYI {
+  position: absolute;
+  inset: 0;
+  opacity: 0.18;
+}
+
+/* Right-hand topbar cluster: share, then the hamburger. Replaces the bare
+   AppMenu that used to occupy this grid cell on its own. */
+.WTWApp_topbarRight__I4Q8t {
+  display: inline-flex;
+  align-items: center;
+  /* Figma icon-spacing 40 → 16px between glyphs; the 40px hit areas carry
+     5px of air each side, hence 6px here and the -5px edge pull. */
+  gap: 6px;
+  margin-right: -5px;
+  justify-self: end;
+}
+
+/* ─── Home hero (redesign) ───
+   Own classes, not .welcome/.onboardHint: LoginScreen still renders those. */
+.WTWApp_homeHero__lU2fL {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 100%;
+  gap: 5.5px;
+}
+.WTWApp_homeLogoRow__GhY2p {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  animation: WTWApp_fadeUp__3N653 0.6s var(--ease-out) both;
+}
+/* logo_vector.svg's glyph is 318×283 inside a 600 square: at 64px the glyph
+   is ~34×30 (Figma 72 → 30px tall). Negative margins trim the empty canvas
+   so the 16px gap is measured from the glyph itself. */
+.WTWApp_homeLogo__m_wg6 {
+  width: 64px;
+  height: 64px;
+  margin: -17px -15px;
+  display: block;
+}
+.WTWApp_homeLogoName__Iypvy {
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: #fff;
+}
+.WTWApp_homeQuestion__x2PRm {
+  margin: 0;
+  padding: 16px;
+  color: #fff;
+  /* Figma default-texts 56 → 23px. */
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-wrap: pretty;
+  animation: WTWApp_fadeUp__3N653 0.7s 0.15s var(--ease-out) both;
+}
+
+/* Round close button inside the drawer (Figma: 24 padding + 40 icon → 36.5px). */
+.WTWApp_userMenuClose__cRTmw {
+  width: 36.5px;
+  height: 36.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  background: #161614;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.WTWApp_userMenuClose__cRTmw:hover {
+  background: #232320;
+}
+.WTWApp_userMenuClose__cRTmw:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(255, 169, 0, 0.5);
+}
+/* Rows of the Set Voice sub-view sit in a 16px gutter, 6.5px apart. */
+.WTWApp_voiceList__uScnE {
+  display: flex;
+  flex-direction: column;
+  gap: 6.5px;
+  padding: 0 16px;
+}
+
+/*!*****************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[2]!../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[3]!./src/modules/session/components/FingerprintLoader.module.css ***!
+  \*****************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/* Fingerprint loader (Android swirl style) — from public/fingerprint-loader.html.
+   Theming: --fp-color / --fp-size are set inline by the component. */
+
+.FingerprintLoader_loader__tOoUI {
+  width: var(--fp-size, 48px);
+  height: var(--fp-size, 48px);
+  display: inline-block;
+}
+
+.FingerprintLoader_loader__tOoUI svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Faint static print underneath = the "track" */
+.FingerprintLoader_track__MrP5J path {
+  fill: none;
+  stroke: var(--fp-color, #ffffff);
+  stroke-opacity: 0.14;
+  stroke-width: 4.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Animated strokes drawing on top */
+.FingerprintLoader_live__nHBx5 path {
+  fill: none;
+  stroke: var(--fp-color, #ffffff);
+  stroke-width: 4.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: FingerprintLoader_fp-draw__anWRF 2.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+/* Stagger: outer arc, bottom sweep, then the spiral coils in */
+.FingerprintLoader_live__nHBx5 path:nth-child(1) { animation-delay: 0s; }
+.FingerprintLoader_live__nHBx5 path:nth-child(2) { animation-delay: 0.12s; }
+.FingerprintLoader_live__nHBx5 path:nth-child(3) { animation-delay: 0.2s; }
+
+@keyframes FingerprintLoader_fp-draw__anWRF {
+  0%       { stroke-dashoffset: 1; opacity: 0; }
+  8%       { opacity: 1; }
+  55%      { stroke-dashoffset: 0; opacity: 1; }
+  78%      { stroke-dashoffset: 0; opacity: 1; }
+  95%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+/* Accessibility: no motion -> show the full print, gently pulsing */
+@media (prefers-reduced-motion: reduce) {
+  .FingerprintLoader_live__nHBx5 path {
+    animation: FingerprintLoader_fp-pulse__e_gJP 2s ease-in-out infinite;
+    stroke-dashoffset: 0;
+  }
+  @keyframes FingerprintLoader_fp-pulse__e_gJP {
+    0%, 100% { opacity: 0.35; }
+    50%      { opacity: 1; }
+  }
+}
+
+/*!************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[2]!../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[3]!./src/app/components/RouteLoading.module.css ***!
+  \************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+.RouteLoading_content__mDmK0 {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  color: #fff;
+}
+/* Matches the "Reading your taste" title (WTWApp.module.css). */
+.RouteLoading_label__t6Dho {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.7);
+  text-align: center;
+}
+/* Covers the current screen; AppShell inside fills it. */
+.RouteLoading_overlay__kWtPf {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+}
+
+/*!******************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[2]!../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[3]!./src/app/components/TabBar.module.css ***!
+  \******************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/* The bottom tab bar (TabBar.tsx). Measured against Spotify, YouTube and Instagram on Eran's Android
+   (docs/prototypes/nav/5-bar-95-vs-90.jpg): 52px above the phone's own gesture strip, 24px icons, 11px labels.
+   Plus 4px of room above the icons (Eran 2026-11-15: the For you star nearly touched the bar's top edge), so 56px
+   in all; --tabbar-space (WTWApp.module.css .withTabs) matches it. */
+.TabBar_bar__oU1F5 {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  box-sizing: border-box;
+  height: 56px;
+  display: flex;
+  padding: 4px 4px 0;
+  background: rgba(8, 8, 10, 0.9);
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.07);
+  transition: transform 0.18s ease;
+}
+.TabBar_away__v98v3 {
+  transform: translateY(100%);
+  pointer-events: none;
+}
+
+.TabBar_tab__Tv_5p {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #8e8e93;
+  font: 500 11px/13px var(--font-inter, Inter), system-ui, sans-serif;
+  letter-spacing: 0.01em;
+  -webkit-tap-highlight-color: transparent;
+}
+.TabBar_on__86eun {
+  color: #fff;
+}
+
+.TabBar_icon__4icMa {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+
+.TabBar_avatar__mnkcz {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  object-fit: cover;
+  background: #3a3a3e;
+  color: #fff;
+  font: 600 11.5px/1 var(--font-inter, Inter), system-ui, sans-serif;
+}
+.TabBar_on__86eun .TabBar_avatar__mnkcz {
+  box-shadow: 0 0 0 1.5px #08080a, 0 0 0 3px #fff;
+}
+
+/* The saved count, the home screen's white badge (.circleBadge) at the bar's size. */
+.TabBar_badge__SOZDj {
+  position: absolute;
+  top: -5px;
+  left: 15px;
+  min-width: 17px;
+  height: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4.5px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: #fff;
+  color: #161614;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 0 0 1.5px #08080a;
+}
+
+/*!****************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[2]!../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[3]!./src/modules/session/voice/VoiceMode.module.css ***!
+  \****************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/* VoiceMode — full takeover of the AppShell inner area while live voice is on.
+   Renders absolutely-positioned over the existing topbar/scroll/input area
+   (the WTWApp swaps these out — see WTWApp.tsx).
+
+   Layout:
+     • .aurora — animated radial-gradient background, fades in with AI audio
+     • .aiText — assistant transcript, top of screen, large readable
+     • .transcript / .aiLine / .meBlock — VoiceMode's in-flow transcript
+     • .voiceBottom / .controlsRow — VoiceMode's pill + mute / wave / exit
+     • .controls — IntroVoice's absolute bottom row
+*/
+
+.VoiceMode_voice__8DTCj {
+  position: relative;
+  /* Own stacking context so the aurora (z-index -1) sits behind every
+     in-flow child — the top bar included — without positioning them. */
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: transparent;
+  color: var(--wtw-fg);
+}
+
+/* ─── Aurora background ─── */
+/* Layered radial gradients that hue-rotate over time. Sits above the page's
+   amber floor and bg.svg (which live on .app::before/::after) but below all
+   the foreground content. Opacity is driven by the JS aiLevel signal so the
+   field stays calm during listening and blooms during AI speech. */
+.VoiceMode_aurora__vSo3R {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  transition: opacity 0.2s ease-out;
+  background:
+    radial-gradient(60% 50% at 25% 30%, rgba(39, 24, 255, 0.55), transparent 70%),
+    radial-gradient(50% 45% at 80% 70%, rgba(180, 138, 55, 0.45), transparent 70%),
+    radial-gradient(70% 60% at 50% 100%, rgba(212, 155, 58, 0.4), transparent 65%);
+  filter: blur(40px);
+  animation: VoiceMode_auroraShift__BMKeG 14s ease-in-out infinite alternate;
+}
+
+@keyframes VoiceMode_auroraShift__BMKeG {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+    filter: blur(40px) hue-rotate(0deg);
+  }
+  50% {
+    transform: scale(1.08) translate3d(-3%, 1%, 0);
+    filter: blur(48px) hue-rotate(45deg);
+  }
+  100% {
+    transform: scale(1.05) translate3d(2%, -2%, 0);
+    filter: blur(40px) hue-rotate(-25deg);
+  }
+}
+
+/* ─── Streaming AI text (top) ─── */
+.VoiceMode_aiText__6ntjs {
+  position: relative;
+  z-index: 2;
+  /* top padding clears the back button (top 16 + 40h ≈ 56) with breathing room */
+  padding: 72px 28px 0;
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--wtw-fg);
+  /* Allow the text region to grow but stop before it touches the pill */
+  max-height: 55%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+  text-wrap: pretty;
+}
+
+/* ─── Status / error overlays ─── */
+.VoiceMode_statusOverlay__rOwP_,
+.VoiceMode_errorOverlay__VUjNY {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--wtw-fg-muted);
+  font-size: 15px;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+}
+.VoiceMode_statusDot__piRTx {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--wtw-green);
+  box-shadow: 0 0 12px var(--wtw-green-glow);
+  animation: VoiceMode_dotPulse__r1hXJ 1.4s ease-in-out infinite;
+}
+.VoiceMode_errorText__3iJOZ {
+  max-width: 280px;
+  text-align: center;
+  color: var(--wtw-fg);
+}
+.VoiceMode_errorBtn__UyHKw {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--wtw-fg);
+  border: 1px solid var(--wtw-border-strong);
+  padding: 10px 18px;
+  border-radius: var(--wtw-radius-pill);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.VoiceMode_errorBtn__UyHKw:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+@keyframes VoiceMode_dotPulse__r1hXJ {
+  0%, 100% { transform: scale(0.85); opacity: 0.6; }
+  50%      { transform: scale(1.15); opacity: 1; }
+}
+
+/* ─── Bottom controls ─── */
+.VoiceMode_controls__Yma_I {
+  position: absolute;
+  bottom: 22px;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 0 20px;
+}
+
+/* ─── Back arrow (top-left, mirrors TopBar's back) ─── */
+.VoiceMode_backBtn__sVp7r {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 4;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 20, 22, 0.7);
+  border: 1px solid var(--wtw-border);
+  border-radius: 50%;
+  color: var(--wtw-fg);
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition:
+    background 0.15s ease,
+    transform 0.12s ease;
+}
+.VoiceMode_backBtn__sVp7r:hover {
+  background: rgba(28, 28, 32, 0.85);
+  transform: translateY(-1px);
+}
+
+.VoiceMode_controlBtn__yDbqq {
+  /* Figma: 24 padding + 72 icon = 120 → 50px dark-50 disc. */
+  width: 50px;
+  height: 50px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #161614;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    transform 0.12s ease,
+    color 0.15s ease;
+  flex-shrink: 0;
+}
+.VoiceMode_controlBtn__yDbqq:hover {
+  background: #232320;
+  transform: translateY(-1px);
+}
+.VoiceMode_controlBtn__yDbqq.VoiceMode_controlMuted__NCvLB {
+  color: rgba(255, 80, 80, 0.95);
+  background: rgba(40, 14, 14, 0.7);
+  border-color: rgba(255, 80, 80, 0.3);
+}
+
+/* ─── Wave visualiser (centre) — line only, no chrome ─── */
+.VoiceMode_wave___xbrS {
+  position: relative;
+  width: 220px;
+  height: 56px;
+}
+.VoiceMode_waveCanvas__T5hUG {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.VoiceMode_wavePause__wgKhZ {
+  /* Figma: 24 padding + 40 icon = 88 → 36.5px dark-50 disc. */
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 36.5px;
+  height: 36.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #161614;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.12s ease;
+  animation: VoiceMode_pauseIn__qFrFd 0.18s var(--ease-out) both;
+}
+.VoiceMode_wavePause__wgKhZ:hover {
+  background: #232320;
+  transform: translate(-50%, -50%) scale(1.04);
+}
+@keyframes VoiceMode_pauseIn__qFrFd {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* ─── Legacy pill (kept temporarily; safe to delete once happy) ─── */
+.VoiceMode_pill__t9Jfb {
+  position: relative;
+  width: 160px;
+  height: 56px;
+  border-radius: 32px;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(8, 12, 28, 0.95) 0%, rgba(40, 70, 180, 0.55) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 0 30px rgba(39, 24, 255, 0.35);
+  transform-origin: center;
+  transition: transform 0.06s linear;
+  flex-shrink: 0;
+}
+.VoiceMode_pillGlow__vs_3E {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 90% at 50% 130%, rgba(160, 200, 255, 0.9), transparent 70%),
+    radial-gradient(40% 60% at 50% 110%, rgba(255, 255, 255, 0.6), transparent 80%);
+  filter: blur(6px);
+  animation: VoiceMode_pillDrift__oXkt7 6s ease-in-out infinite alternate;
+}
+
+@keyframes VoiceMode_pillDrift__oXkt7 {
+  0% { transform: translate(-4%, 0) scale(1.0); }
+  100% { transform: translate(4%, -2%) scale(1.05); }
+}
+
+/* ─── Intro-only: the "or just type" escape hatch ───
+   The first-run surface has to accept either answer, so it carries a slim
+   field under the controls. VoiceMode proper has no equivalent — a live
+   session is speech by definition. */
+.VoiceMode_introTypeRow__MO0mV {
+  /* Pinned, like .controls — the surface is absolutely positioned throughout,
+     so a flow-positioned row lands under the caption instead of the chrome. */
+  position: absolute;
+  bottom: 92px;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px;
+}
+.VoiceMode_introTypeField__deIqg {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--wtw-fg);
+  font: inherit;
+  font-size: 14.5px;
+  outline: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.VoiceMode_introTypeField__deIqg::placeholder {
+  color: var(--wtw-fg-muted);
+}
+.VoiceMode_introTypeField__deIqg:focus {
+  border-color: rgba(var(--wtw-rgb), 0.55);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+/* Primary action on the intro surface — the same amber-on-white treatment as
+   the chat's live button, so "talk to it" looks like the same affordance in
+   both places. */
+.VoiceMode_controlBtnPrimary__jA59W {
+  background: var(--wtw-green);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 0 18px var(--wtw-green-soft);
+}
+.VoiceMode_controlBtnPrimary__jA59W:hover {
+  background: var(--wtw-green);
+  box-shadow: 0 4px 22px var(--wtw-green-glow);
+}
+
+/* "Click to begin" — the intro can't autoplay without a gesture, so this is
+   the gesture. Disappears the instant the recording starts. */
+.VoiceMode_introStart__Zv2_K {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  padding: 14px 28px;
+  border-radius: 999px;
+  border: 1px solid var(--wtw-border);
+  background: rgba(20, 20, 22, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--wtw-fg);
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+  animation: VoiceMode_introStartPulse__vCpJz 2.4s ease-in-out infinite;
+}
+.VoiceMode_introStart__Zv2_K:hover {
+  background: rgba(28, 28, 32, 0.85);
+}
+@keyframes VoiceMode_introStartPulse__vCpJz {
+  0%, 100% { box-shadow: 0 0 14px var(--wtw-green-soft); }
+  50% { box-shadow: 0 0 26px var(--wtw-green-glow); }
+}
+
+/* ─── Redesign layout (Figma 22:949) — VoiceMode only ───
+   In-flow column under the top bar. IntroVoice keeps the absolute .aiText /
+   .controls layout above. Design px ÷ 2.4: container-padding 40 → 16px,
+   container-padding-larger 64 → 26.5px, default-texts 56 → 23px,
+   default-labels 40 → 16px. */
+.VoiceMode_transcript__bFmz8 {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5.5px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+}
+.VoiceMode_aiLine__CbMmx {
+  padding: 16px 26.5px 16px 16px;
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: #fff;
+  text-wrap: pretty;
+}
+.VoiceMode_meBlock__W4bv7 {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 16px 16px 16px 26.5px;
+  animation: VoiceMode_meIn__0ddAx 0.2s var(--ease-out);
+}
+.VoiceMode_meLabel__mE_ZP {
+  font-size: 16px;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.7);
+}
+.VoiceMode_meText__lnmkR {
+  margin: 0;
+  font-size: 23px;
+  line-height: 1.2;
+  color: #fff;
+  text-align: right;
+}
+@keyframes VoiceMode_meIn__0ddAx {
+  from { opacity: 0; transform: translateY(var(--enter-y)); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.VoiceMode_voiceBottom__tKuJ_ {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 16px 26px;
+  gap: 16px;
+}
+.VoiceMode_controlsRow__BkCQ_ {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 26.5px;
+}
+.VoiceMode_controlsRow__BkCQ_ .VoiceMode_wave___xbrS {
+  flex: 1;
+  width: auto;
+  height: 35.5px;
+}
+
+/* ─── Games intro: one CTA into the taste games (2026-10-20) ─── */
+.VoiceMode_introPlayRow__NtuKr {
+  /* Pinned above the waveform, where the typing row sits in the chat intro. */
+  position: absolute;
+  bottom: 92px;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  padding: 0 16px;
+}
+.VoiceMode_introPlayBtn__LhJli {
+  width: 100%;
+  height: 56px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ffa900 0%, #ff7700 50%, #ff4400 100%);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 0 22px rgba(255, 119, 0, 0.45);
+}
+
+/*!************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[2]!../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[3]!./src/modules/session/recommendations/RecommendationsView.module.css ***!
+  \************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/* Recommendations / watchlist surface.
+   Figma redesign 2026-10 (nodes 28:2900 card view, 28:2770 max view — since removed,
+   28:3288 why-this-pick, 29:3716 / 29:4262 watchlist). Design frames are
+   945px wide = phone at ~2.4x; every design px here is ÷2.4. */
+
+.RecommendationsView_view__yfT9N {
+  /* Local design tokens (not global — keep the redesign scoped). */
+  --rv-white-70: rgba(255, 255, 255, 0.7);
+  --rv-white-10: rgba(255, 255, 255, 0.1);
+  --rv-dark-50: #161614;
+  --rv-yellow: #ffa900;
+  --rv-yellow-20: rgba(255, 169, 0, 0.2);
+  --rv-blue: #1460ec;
+  --rv-blue-20: rgba(20, 96, 236, 0.2);
+  --rv-orange: #ff4400;
+
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ─── Sub-header (back / title / menu) ─── */
+.RecommendationsView_header__CEAir {
+  display: grid;
+  /* Symmetric outer tracks so the middle is TRULY centred, matching the home
+     screen's topbar. With `40px 1fr auto` the right group (toggle + menu,
+     78px) outweighed the 40px back button and pushed the title 19px left —
+     measured 2026-08-29, and it applied to the plain title too. */
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 10px 16px;
+  flex-shrink: 0;
+}
+.RecommendationsView_headerBtn__0CTz4 {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.RecommendationsView_headerBtn__0CTz4:first-child {
+  justify-self: start;
+}
+/* Under the tab bar: the back arrow's slot, holding the chat bubble (or nothing). */
+.RecommendationsView_headerLeft__83udn {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-width: 36px;
+}
+/* The app menu is anchored at the far right on every screen. */
+.RecommendationsView_headerRight__S623f {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: end;
+}
+.RecommendationsView_headerBtn__0CTz4:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+/* The header title doubles as the Movies/Series picker (2026-08-29), styled
+   to match the home screen's. NOT positioned on .header itself — the app
+   menu's drawer overlay must still resolve past it (see
+   tests/unit/drawer-containing-block.test.ts); the anchor is this wrapper,
+   which is a sibling of the overlay, not an ancestor. */
+.RecommendationsView_typePicker__CTiBn {
+  position: relative;
+  justify-self: center;
+  display: inline-flex;
+}
+.RecommendationsView_typePickerBtn__D9sZP {
+  display: inline-flex;
+  align-items: center;
+  gap: 3.5px;
+  padding: 4px 8px;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  font-size: 20px;
+  font-weight: 400;
+  color: #fff;
+  cursor: pointer;
+}
+.RecommendationsView_typePickerBtn__D9sZP:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.RecommendationsView_typeMenu__BKGrR {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  min-width: 140px;
+  padding: 6px;
+  background: rgba(14, 14, 16, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--wtw-border-strong);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+}
+.RecommendationsView_typeMenuItem__R7qvj {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 16px;
+  color: var(--rv-white-70);
+  cursor: pointer;
+}
+.RecommendationsView_typeMenuItem__R7qvj:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+.RecommendationsView_typeMenuItemActive__726or {
+  color: #fff;
+  background: var(--rv-yellow-20);
+}
+
+.RecommendationsView_headerTitle__LjHRf {
+  justify-self: center;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 400;
+  color: #fff;
+  white-space: nowrap;
+}
+
+/* Wraps the feed. Unpositioned on purpose — the Why
+   overlay and the app drawer resolve to .shell, past this box. */
+.RecommendationsView_content__hCtZo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  transition: opacity 0.15s ease;
+}
+/* ─── Feed ─── */
+.RecommendationsView_list__5VyGw {
+  flex: 1;
+  overflow-y: auto;
+  /* No bottom padding: the trailing .sentinel owns the space below the last
+     card so the "Find more" gaps stay symmetric (list padding-bottom would be
+     partly clipped by the frame and skew the bottom gap smaller). */
+  padding: 6px 16px var(--tabbar-space, 0px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+}
+
+.RecommendationsView_sentinel__54jYZ {
+  /* Margin (not padding) so the space below "Find more" isn't clipped by the
+     list's overflow. With the list's 16px row gap above, margin-top 16 makes a
+     32px top gap to match the 32px bottom margin. */
+  margin: 16px 0 32px;
+  text-align: center;
+  min-height: 40px;
+  /* A flex item of the scrolling list: without this it shrank to its 40px
+     min-height, what's taller in it ("Find more" is 46px, then the JustWatch
+     credit) spilled out, and the scroll stopped before its 32px margin, so the
+     last line sat under the tab bar (v3 L1, measured at 375px). */
+  flex-shrink: 0;
+}
+/* The end line with the JustWatch credit in it (#427, docs/prototypes/justwatch-427/): it fills what's left of a
+   short list, so the credit (margin-top: auto) sits at the very bottom, 16px above the tab bar. */
+.RecommendationsView_sentinelCredit__rZ2U3 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-grow: 1;
+  margin-bottom: 16px;
+}
+/* Find more in progress: the fingerprint alone, no captions. */
+.RecommendationsView_findMoreLoading__9qM6U {
+  display: flex;
+  justify-content: center;
+  /* Extra bottom padding: the state is auto-scrolled to the bottom edge, so
+     this lifts the loader clear of the frame. */
+  padding: 8px 16px 56px;
+}
+.RecommendationsView_initialLoading__3zGUc {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5.5px;
+  padding: 16px;
+}
+.RecommendationsView_initialLoading__3zGUc > :last-child {
+  margin-top: 10px;
+}
+.RecommendationsView_loadingEyebrow__zv520 {
+  font-size: 20px;
+  color: var(--rv-white-70);
+}
+.RecommendationsView_loadingTitle__LTW2_ {
+  font-size: 23px;
+  color: #fff;
+  text-align: center;
+}
+
+.RecommendationsView_findMoreBtn__ei0A4 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 500;
+  padding: 10px 26.5px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.RecommendationsView_findMoreBtn__ei0A4:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+/* Empty list (watchlist with nothing saved yet). */
+.RecommendationsView_emptyState__he9I2 {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 32px 24px;
+  text-align: center;
+}
+
+.RecommendationsView_muted__GIMJ0 {
+  color: var(--rv-white-70);
+  font-size: 13.5px;
+}
+.RecommendationsView_error__fA5ae {
+  color: #ff8b8b;
+  font-size: 13.5px;
+}
+
+/* ─── Feed card — Figma "Card" 33:427 ─── */
+.RecommendationsView_card__DdByg {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 30px 16px 16px;
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 16.5px;
+  animation: RecommendationsView_cardIn__VGowJ 0.25s var(--ease-out) both;
+}
+/* ─── Feed card: the poster is the top half (layout C, 2026-10-26) ─── */
+.RecommendationsView_heroCard__RFoXr {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #141416;
+}
+.RecommendationsView_hero__QrZZY {
+  position: relative;
+  /* 343 × 400 on a 375px phone; scales with the card's width. */
+  aspect-ratio: 6 / 7;
+  overflow: hidden;
+}
+/* Scoped by .hero: .poster (position: relative) comes later in this file. */
+.RecommendationsView_hero__QrZZY .RecommendationsView_poster_hero__O2Wit {
+  position: absolute;
+  inset: 0;
+}
+/* Faces and the poster's own art sit high; keep them in frame. */
+.RecommendationsView_poster_hero__O2Wit .RecommendationsView_posterImg__lAwJS {
+  object-position: center 15%;
+}
+.RecommendationsView_heroShade__MM2ma {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.35) 0%,
+    rgba(0, 0, 0, 0) 22%,
+    rgba(0, 0, 0, 0) 45%,
+    rgba(20, 20, 22, 0.92) 85%,
+    #141416 100%
+  );
+}
+.RecommendationsView_whereBadge__ydIrR {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 110px);
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 13px;
+  color: #fff;
+  white-space: nowrap;
+}
+.RecommendationsView_whereBadge__ydIrR span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* v3 F7: "Not your usual, on purpose" over a stretch pick's title
+   (docs/prototypes/for-you-v3/f7). Nothing new: .trailerCircle's outline and
+   glass on .whereBadge's shape and text. */
+.RecommendationsView_stretchLabel__xX4W4 {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  margin-bottom: 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 13px;
+  color: #fff;
+  white-space: nowrap;
+}
+.RecommendationsView_heroRing__SScCi {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+.RecommendationsView_heroFoot__1ISSR {
+  position: absolute;
+  left: 20px;
+  right: 16px;
+  bottom: 14px;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.RecommendationsView_heroTitle__1GJS0 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+.RecommendationsView_trailerCircle__UXOqh {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  padding: 0 0 0 2px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.RecommendationsView_trailerCircle__UXOqh:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+/* Share (same circle) stacked on the trailer, so the title keeps its width. */
+.RecommendationsView_heroCircles__ClSnM {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.RecommendationsView_heroBody__ICPAO {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 20px 22px;
+}
+.RecommendationsView_heroReason__CFybt {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 15.5px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.88);
+  cursor: pointer;
+}
+.RecommendationsView_heroReason__CFybt.RecommendationsView_heroReasonWhole__Os2GA {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+/* A Watchlist card's fresh "why" line is on its way: two quiet lines the
+   height of .heroReason's (15.5px × 1.45), so nothing jumps when it lands. */
+.RecommendationsView_heroReasonPending__as4sN {
+  display: flex;
+  flex-direction: column;
+  gap: 8.5px;
+  padding: 4px 0;
+}
+.RecommendationsView_heroReasonPending__as4sN span {
+  display: block;
+  height: 14px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.09);
+  animation: RecommendationsView_reasonPulse__0glyo 1.3s ease-in-out infinite;
+}
+.RecommendationsView_heroReasonPending__as4sN span:nth-child(2) { width: 70%; }
+@keyframes RecommendationsView_reasonPulse__0glyo {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .RecommendationsView_heroReasonPending__as4sN span { animation: none; }
+}
+.RecommendationsView_heroReason__CFybt em {
+  color: #fff;
+}
+/* "Why it's a match ›" — a link, not a button (it reads as "more of the text
+   above"); the padding makes it a full finger-height target. */
+.RecommendationsView_whyLink__LfcCz {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 14px;
+  padding: 10px 0;
+  background: transparent;
+  border: 0;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--rv-yellow);
+  cursor: pointer;
+}
+.RecommendationsView_heroBody__ICPAO .RecommendationsView_feedbackAcked__xIuDB {
+  margin-top: 28px;
+}
+.RecommendationsView_seenIt__THVWy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 28px;
+}
+.RecommendationsView_seenItPrompt__UQDgi {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.5);
+}
+.RecommendationsView_seenItRow__Ae5TK {
+  display: flex;
+  gap: 6px;
+}
+.RecommendationsView_seenChip__59DI6 {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rv-white-10);
+  color: var(--rv-white-70);
+  font-family: inherit;
+  font-size: 13.5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.RecommendationsView_seenChip__59DI6:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+/* Emojis at full strength: the chip's 70% text colour would fade them too. */
+.RecommendationsView_chipEmoji__K5yFn {
+  color: #fff;
+}
+/* A rated chip: lit in the card's gold; tapping it again clears the rating. */
+.RecommendationsView_seenChipOn__fMK7h,
+.RecommendationsView_seenChipOn__fMK7h:hover {
+  background: var(--rv-yellow-20);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1.5px var(--rv-yellow);
+  /* Lights up on the tap only — a card that loads already rated just shows it. */
+  transition: background-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+}
+.RecommendationsView_seenChip__59DI6:active {
+  transform: scale(0.96);
+}
+/* "Saved to Seen" — takes the prompt's place once rated. */
+.RecommendationsView_seenItSaved__wrG_p {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--rv-white-70);
+}
+.RecommendationsView_seenItSaved__wrG_p svg {
+  color: var(--rv-yellow);
+}
+/* "Want it?" — Add to Watchlist with the X ("not for me") beside it. */
+.RecommendationsView_wantRow__P4GXI {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.RecommendationsView_wantRow__P4GXI .RecommendationsView_watchlistBtnPrimary__I7l5_ {
+  width: auto;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.RecommendationsView_wantX__rfJ5R {
+  flex: 0 0 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--rv-white-10);
+  color: var(--rv-white-70);
+  cursor: pointer;
+}
+.RecommendationsView_wantX__rfJ5R:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+/* v3 F3: "Hide" where the X was, the eye-off icon and the word (FOR-YOU.md DEC-5,
+   docs/prototypes/for-you-v3/2-hide.jpg). The X's colours, the button's height. */
+.RecommendationsView_wantHide__e1dam {
+  flex: 0 0 auto;
+  height: 50px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rv-white-10);
+  color: var(--rv-white-70);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+}
+.RecommendationsView_wantHide__e1dam:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+/* The X was tapped: 0.5s sliding away, then 0.25s for the gap to close
+   (CARD_LEAVE_MS = 750 in RecommendationsView.tsx). FeedCard drives max-height
+   and margin from the measured height. */
+.RecommendationsView_cardLeaving__RqXWF {
+  pointer-events: none;
+  animation: RecommendationsView_cardOut__BcEoq 0.5s cubic-bezier(0.4, 0, 1, 1) forwards;
+  transition: max-height 0.25s var(--ease-out) 0.5s, margin-bottom 0.25s var(--ease-out) 0.5s;
+}
+@keyframes RecommendationsView_cardOut__BcEoq {
+  to { transform: translateX(-110%) rotate(-4deg); opacity: 0; }
+}
+
+.RecommendationsView_cardTitleBlock__Qoytn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.RecommendationsView_cardTitle__xC9d1 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: #fff;
+}
+.RecommendationsView_cardMeta__sQO2n {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 13.5px;
+  color: var(--rv-white-70);
+}
+.RecommendationsView_metaRating__ZVQlW {
+  display: inline-flex;
+  align-items: center;
+  gap: 6.5px;
+}
+.RecommendationsView_metaStar__83nYj {
+  color: var(--rv-yellow);
+  fill: var(--rv-yellow);
+  stroke: none;
+  flex-shrink: 0;
+}
+
+/* Match ring badge: gold ring + glow around a dark radial disc. 58px with
+   smaller figures so "79%" has air inside the ring (Eran, 2026-10-26). */
+.RecommendationsView_matchRing__Fcvxf {
+  flex-shrink: 0;
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #f4b940;
+  border-radius: 50%;
+  box-shadow: 0 0 13.5px var(--rv-yellow);
+}
+.RecommendationsView_matchRingInner__UHJ9C {
+  width: 54px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 1.5px solid #111016;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 65% 94%,
+    #0c0b11 0%,
+    #1e1e1e 57%,
+    #2c2c2c 100%
+  );
+  color: #fff;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.RecommendationsView_matchRingPct__Xwnoc {
+  font-size: 17px;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.RecommendationsView_matchRingSign__FxdLA {
+  margin-left: 1px;
+  font-size: 10.5px;
+  opacity: 0.85;
+}
+
+/* Rows 2–3: provider | trailer, then Why | watchlist */
+.RecommendationsView_ctaBlock__dzoNs {
+  display: flex;
+  flex-direction: column;
+  gap: 6.5px;
+}
+.RecommendationsView_providerRow__YcZGM {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 50px;
+  padding: 6.5px 0;
+}
+/* Streaming service — brand icon + name. Hidden when unknown. */
+.RecommendationsView_wherePill__vk_SU {
+  display: inline-flex;
+  align-items: center;
+  gap: 6.5px;
+  min-width: 0;
+  font-size: 13.5px;
+  color: var(--rv-white-70);
+}
+.RecommendationsView_whereIcon__Dc2c_ {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+/* "Play Trailer ▶" pill — right-aligned even with no provider beside it. */
+.RecommendationsView_playBtn__chqYP {
+  margin-left: auto;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6.5px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rv-blue-20);
+  color: #fff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.RecommendationsView_playIcon__N8iIQ {
+  color: var(--rv-blue);
+}
+.RecommendationsView_playBtn__chqYP:hover:not(:disabled) {
+  background: rgba(20, 96, 236, 0.32);
+}
+.RecommendationsView_playBtn__chqYP:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.RecommendationsView_ctaRow__qW_wQ {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+}
+/* "🤔 Why ?" pill — sized to its text; the watchlist CTA takes the rest. */
+.RecommendationsView_whyPill__xaRAM {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6.5px;
+  padding: 10px 16px;
+  background: var(--rv-white-10);
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.RecommendationsView_whyPill__xaRAM:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+.RecommendationsView_watchlistBtn__6qCAw {
+  /* Grows into the leftover space but never shrinks below its label — the
+     pill across from it yields first, so "Remove from watchlist" can't clip. */
+  flex: 1 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6.5px;
+  padding: 10px 16px;
+  background: var(--rv-yellow-20);
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.RecommendationsView_watchlistBtn__6qCAw svg {
+  flex-shrink: 0;
+}
+.RecommendationsView_watchlistBtn__6qCAw:hover {
+  background: rgba(255, 169, 0, 0.32);
+}
+/* Saved — solid fill so the "on" state is unmistakable and reads as a
+   toggle the user can tap again to undo. */
+.RecommendationsView_watchlistBtnSaved__jpjoA,
+.RecommendationsView_watchlistBtnSaved__jpjoA:hover {
+  background: var(--rv-yellow);
+  color: var(--rv-dark-50);
+}
+/* The feed card's watchlist CTA: full width in the app's orange gradient
+   (the games' primary). Saved keeps the solid yellow above. */
+.RecommendationsView_watchlistBtnPrimary__I7l5_:not(.RecommendationsView_watchlistBtnSaved__jpjoA) {
+  background: linear-gradient(90deg, #ffa900 0%, #ff7a00 55%, #ff4400 100%);
+}
+.RecommendationsView_watchlistBtnPrimary__I7l5_:not(.RecommendationsView_watchlistBtnSaved__jpjoA):hover {
+  background: linear-gradient(90deg, #ffb31f 0%, #ff8a1f 55%, #ff5a1f 100%);
+}
+.RecommendationsView_watchlistBtnPrimary__I7l5_ {
+  width: 100%;
+  height: 50px;
+  font-weight: 700;
+}
+
+.RecommendationsView_reasonEyebrow__qiJjG {
+  font-size: 13.5px;
+  line-height: normal;
+  color: var(--rv-white-70);
+}
+
+@keyframes RecommendationsView_cardIn__VGowJ {
+  from {
+    opacity: 0;
+    transform: translateY(var(--enter-y));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ─── Feedback row: Loved / Liked / Disliked / Remove ─── */
+.RecommendationsView_feedback__QX7FW {
+  display: flex;
+  gap: 6.5px;
+}
+.RecommendationsView_reactionBtn__fTIYw {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 0;
+  background: var(--rv-white-10);
+  color: var(--rv-white-70);
+  padding: 10px 4px;
+  border-radius: 6.5px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+.RecommendationsView_reactionBtn__fTIYw:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  transform: translateY(-1px);
+}
+.RecommendationsView_reactionEmoji__JB7d5 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  font-size: 16px;
+  line-height: 1;
+}
+.RecommendationsView_reactionLabel__Cy1EU {
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+/* "Remove" — suppression, warmer hover. */
+.RecommendationsView_removeBtn__qJZ33:hover {
+  background: rgba(255, 68, 0, 0.16);
+  color: var(--rv-orange);
+}
+.RecommendationsView_feedbackAcked__xIuDB {
+  padding: 12px;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--rv-white-70);
+  animation: RecommendationsView_cardIn__VGowJ 0.18s var(--ease-out) both;
+}
+
+/* ─── Poster tile (motif fallback or real image) ─── */
+.RecommendationsView_poster__uUx8y {
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.RecommendationsView_posterImg__lAwJS {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transition: opacity 200ms var(--ease-out);
+}
+.RecommendationsView_posterImgLoaded__jossU {
+  opacity: 1;
+}
+.RecommendationsView_posterMotif__6P_o7 {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0.65;
+}
+/* ─── "Why it's a match": a sheet over the card (confined to the phone frame).
+   Mocks: docs/prototypes/why-match. ─── */
+.RecommendationsView_whyLayer__WN_Tn {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  /* the feed's tokens live on .view; the sheet's ★ and text need them too */
+  --rv-white-70: rgba(255, 255, 255, 0.7);
+  --rv-yellow: #ffa900;
+}
+/* The page underneath goes dark */
+.RecommendationsView_whyScrim__G9ZfJ {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  animation: RecommendationsView_whyFadeIn__YPlqc 0.25s var(--ease-out) both;
+}
+/* Solid dark, no poster behind it: nothing busy shows through */
+.RecommendationsView_whySheet__m6G2Y {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 44px;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--rv-dark-50, #161614);
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -10px 34px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  transition: transform 0.25s var(--ease-drawer);
+  animation: RecommendationsView_whySheetUp__0m70C 0.32s var(--ease-drawer) both;
+}
+@keyframes RecommendationsView_whySheetUp__0m70C {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+/* Leaving: slide back down while the dark layer fades */
+.RecommendationsView_whyClosing__AOvzx .RecommendationsView_whySheet__m6G2Y {
+  animation: RecommendationsView_whySheetDown__QwAAJ 0.22s var(--ease-out) both;
+}
+.RecommendationsView_whyClosing__AOvzx .RecommendationsView_whyScrim__G9ZfJ {
+  animation: RecommendationsView_whyFadeOut__HQ34c 0.22s var(--ease-out) both;
+}
+@keyframes RecommendationsView_whySheetDown__QwAAJ {
+  from { transform: translateY(0); }
+  to   { transform: translateY(100%); }
+}
+@keyframes RecommendationsView_whyFadeOut__HQ34c {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .RecommendationsView_whySheet__m6G2Y,
+  .RecommendationsView_whyClosing__AOvzx .RecommendationsView_whySheet__m6G2Y {
+    animation: none;
+  }
+}
+.RecommendationsView_whyGrab__SJcww {
+  flex: none;
+  width: 36px;
+  height: 4px;
+  margin: 8px auto 0;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.28);
+}
+/* Title + meta, with the X at the right */
+.RecommendationsView_whySheetHead__qHdmc {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 10px 12px 20px;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.15s ease;
+}
+.RecommendationsView_whySheetHeadScrolled__HQKlr {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+.RecommendationsView_whySheetHead__qHdmc .RecommendationsView_cardTitleBlock__Qoytn {
+  padding-top: 8px;
+}
+/* The content scrolls inside the sheet */
+.RecommendationsView_whySheetBody__Dw_3d {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 10px 20px 40px;
+}
+/* Old games-side picks sheet (src/app/play/components/Picks.tsx) — nothing
+   opens it anymore; kept until that screen is removed. */
+.RecommendationsView_whyOverlay__SXQ52 {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  background: var(--rv-dark-50);
+  overflow: hidden;
+  animation: RecommendationsView_whyFadeIn__YPlqc 0.2s var(--ease-out) both;
+}
+@keyframes RecommendationsView_whyFadeIn__YPlqc {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+/* Poster background, faded to 20% — stays put while .heroScroll scrolls. */
+.RecommendationsView_heroBg__uuwXU {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.2;
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.RecommendationsView_heroScrim__kJbPW {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(14, 13, 11, 0) 22.7%,
+    var(--rv-dark-50) 100%
+  );
+}
+/* Back arrow — top-left of the hero content. */
+.RecommendationsView_heroScroll__fRNGq {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 10px 16px 56px;
+}
+.RecommendationsView_heroInner__irgmu {
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  animation: RecommendationsView_whySheetIn__M6_S_ 0.3s var(--ease-drawer) both;
+}
+.RecommendationsView_heroData__poNrU {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.RecommendationsView_heroRingRow__RrhBM {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -6px;
+}
+.RecommendationsView_heroTitle__1GJS0 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #fff;
+}
+/* The detail has no Why pill, so the watchlist CTA spans its row. */
+.RecommendationsView_heroData__poNrU .RecommendationsView_watchlistBtn__6qCAw {
+  flex: 1 1 auto;
+}
+.RecommendationsView_heroFingerprint__sGGZ_ {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  background: rgba(22, 22, 20, 0.7);
+  border-radius: 16.5px;
+  font-size: 16px;
+  line-height: 1.3;
+  color: #fff;
+}
+/* Reactions over the faded poster — white-10% on a dark-70% base. */
+.RecommendationsView_heroData__poNrU .RecommendationsView_reactionBtn__fTIYw {
+  background:
+    linear-gradient(var(--rv-white-10), var(--rv-white-10)),
+    rgba(22, 22, 20, 0.7);
+}
+@keyframes RecommendationsView_whySheetIn__M6_S_ {
+  from { opacity: 0; transform: translateY(var(--enter-y)); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+/* "Reading your taste" + fingerprint, centred in the overlay (Figma 28:3112). */
+.RecommendationsView_whyLoading__3RKu8 {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  text-align: center;
+}
+.RecommendationsView_whyError__TX_g9 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+  padding: 36px 24px;
+  border-radius: 16.5px;
+  background: rgba(22, 22, 20, 0.7);
+  text-align: center;
+}
+
+/* ─── Calibration nudge (players who skipped the taste games) ─── */
+.RecommendationsView_nudge__Remeg {
+  align-items: flex-start;
+  padding: 20px 16px;
+  background: linear-gradient(135deg, rgba(255, 119, 0, 0.18), rgba(39, 24, 255, 0.14));
+  border: 1px solid rgba(255, 169, 0, 0.35);
+}
+.RecommendationsView_nudgeEyebrow__9jIi8 {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffa900;
+}
+.RecommendationsView_nudgeText__w7Q7G {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: #fff;
+}
+/* ─── v3 F1: the 20, with Refresh (FOR-YOU.md DEC-1–2; docs/prototypes/for-you-v3/9-refresh-at-the-end.jpg,
+   10-refresh-at-the-top.jpg). Values as the approved mocks drew them. ─── */
+/* "Your 20 picks · ↻ Refresh": the list's first row, so it scrolls away with it. */
+.RecommendationsView_setTop__uA1SW {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  padding: 0 4px 0 6px;
+  margin-bottom: -4px;
+}
+.RecommendationsView_setTopLabel__u1sGv {
+  color: var(--rv-white-70);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1;
+}
+/* Refresh failed: today's error colour (.error). */
+.RecommendationsView_setTopLabelError__YiVlC {
+  color: #ff8b8b;
+}
+/* The "Why it's a match" yellow, as a text link. */
+.RecommendationsView_setTopRefresh__ppMIV {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--rv-yellow);
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+/* The end card's two buttons, stacked. */
+.RecommendationsView_setEndBtns__y5jFu {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+/* "Tell me what you want": the dark pill (Hide's background), full width, the primary's height. */
+.RecommendationsView_setEndChat__kyZJx {
+  height: 50px;
+  width: 100%;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rv-white-10);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+}
+.RecommendationsView_setEndChat__kyZJx:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* The Watchlist's end card (DEC-9): 14px clear of the last row, as in 10-end. */
+.RecommendationsView_endCard__QQqgX {
+  margin-top: 14px;
+}
+
+/* ─── Watchlist v3 (docs/plan/v3/WATCHLIST.md, mocks docs/prototypes/watchlist-v3) ─── */
+
+/* Filter chips: the card's own Seen-it chips, one scrolling row (DEC-3). */
+.RecommendationsView_chips__7z1OH {
+  display: flex;
+  gap: 6px;
+  padding: 4px 16px 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+.RecommendationsView_chips__7z1OH::-webkit-scrollbar {
+  display: none;
+}
+.RecommendationsView_filterChip__MVqKN {
+  flex: none;
+  padding: 0 14px;
+}
+.RecommendationsView_filterChip__MVqKN b {
+  font-weight: 600;
+  color: #fff;
+  margin-left: 5px;
+}
+
+/* Rows: one per title, a hairline between them, no card gap (DEC-1). */
+.RecommendationsView_listRows__w6_XM {
+  gap: 0;
+  padding-top: 0;
+}
+/* A filter change re-orders with a short fade, not a cut (DEC-12). */
+.RecommendationsView_listFade__rl4zm {
+  display: flex;
+  flex-direction: column;
+  animation: RecommendationsView_listIn__AkLKF 0.22s var(--ease-out) both;
+}
+@keyframes RecommendationsView_listIn__AkLKF {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+/* Holds a row, or the "Removed … Undo" note in its place; its height folds
+   from the one to the other (WatchlistRow sets it). */
+.RecommendationsView_rowWrap__Tr8PF {
+  flex-shrink: 0;
+  overflow: hidden;
+}
+/* The row and its Remove panel; the panel waits past the right edge. */
+.RecommendationsView_swipe__0303L {
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.RecommendationsView_row__VLveg {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.RecommendationsView_poster_row__5TGIt {
+  flex: none;
+  width: 82px;
+  height: 123px;
+  border-radius: 10px;
+}
+.RecommendationsView_rowBody__89Hn_ {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.RecommendationsView_rowTitle__JxJC6 {
+  margin: 0;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.RecommendationsView_row__VLveg .RecommendationsView_cardMeta__sQO2n {
+  gap: 4px 12px;
+}
+/* "Netflix · 97% match", or the reaction on a Seen row (DEC-5, DEC-11). */
+.RecommendationsView_rowLine__ANWSN {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+.RecommendationsView_rowMatch__K_YFM {
+  color: var(--rv-yellow);
+  font-weight: 600;
+}
+.RecommendationsView_rowDot__Hlt8S {
+  color: rgba(255, 255, 255, 0.35);
+}
+.RecommendationsView_rowReaction__QEU3E {
+  color: #fff;
+}
+.RecommendationsView_rowSeen__62gqn .RecommendationsView_poster_row__5TGIt {
+  opacity: 0.55;
+}
+.RecommendationsView_rowSeen__62gqn .RecommendationsView_rowTitle__JxJC6 {
+  color: var(--rv-white-70);
+}
+/* The star: a 44px target on the row's right (DEC-4); gold, filled, when on. */
+/* The whole right column of the row, out to the screen edge (the list's
+   16px side padding): a thumb at the edge, or above or below the star, still
+   stars. The star itself stays 24px, centred 28px in from the edge. */
+.RecommendationsView_rowStar__C5jzi {
+  flex: none;
+  align-self: stretch;
+  width: 56px;
+  margin-right: -16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.7);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.RecommendationsView_rowStar__C5jzi svg {
+  transition: transform 0.2s var(--ease-out), color 0.15s ease;
+}
+.RecommendationsView_rowStarOn__J8X0O {
+  color: var(--rv-yellow);
+}
+.RecommendationsView_rowStarOn__J8X0O svg {
+  fill: currentColor;
+}
+/* Just lit: a short scale (DEC-12; STAR_POP_MS). */
+.RecommendationsView_starPop__LQkLa svg {
+  animation: RecommendationsView_starPop__LQkLa 0.32s var(--ease-out) both;
+}
+@keyframes RecommendationsView_starPop__LQkLa {
+  0%   { transform: scale(0.8); }
+  55%  { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+/* The card page's star, a circle above share (DEC-4). */
+.RecommendationsView_starCircle__e0uUO {
+  padding: 0;
+}
+.RecommendationsView_starCircleOn__2Z2q8 {
+  color: var(--rv-yellow);
+}
+.RecommendationsView_starCircleOn__2Z2q8 svg {
+  fill: currentColor;
+}
+/* "Seen N": a line to the right (DEC-5). */
+.RecommendationsView_seenDivider__vaLTn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 22px 0 6px;
+  flex-shrink: 0;
+  color: var(--rv-white-70);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1;
+}
+.RecommendationsView_seenDivider__vaLTn b {
+  color: #fff;
+  font-weight: 600;
+}
+.RecommendationsView_seenDivider__vaLTn::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+}
+/* Swipe left: Remove, a 104px panel that follows the row in, 14px clear of
+   the star (DEC-8; SWIPE_PANEL_W + SWIPE_GAP in the view). */
+.RecommendationsView_swipeAct__rBAT1 {
+  position: absolute;
+  left: calc(100% + 14px);
+  top: 0;
+  bottom: 1px;
+  width: 104px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px 0 0 12px;
+  background: var(--rv-white-10);
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+}
+/* For you's note style, for what's left after Remove: "Removed. Title is off
+   your Watchlist." with Undo (DEC-8). The 8px above and below are inside the
+   wrapper so they fold with it. */
+.RecommendationsView_noteWrap__CtRyK {
+  padding: 8px 0;
+}
+.RecommendationsView_note__Z9EZn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 16px 16px 18px;
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 16.5px;
+}
+.RecommendationsView_note__Z9EZn p {
+  flex: 1;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.RecommendationsView_note__Z9EZn p b {
+  font-weight: 600;
+  color: #fff;
+}
+.RecommendationsView_note__Z9EZn p span {
+  color: var(--rv-white-70);
+}
+/* v3 F3: the note in a hidden card's place on For you ("Hidden. You won't see
+   … again." / "Your taste isn't changed."). It holds its height in the list and
+   clips while it folds from the card's. */
+.RecommendationsView_hiddenNote__LYDxN {
+  flex-shrink: 0;
+  overflow: hidden;
+}
+/* v3.1: what you did, as an outline icon on the note's left (docs/prototypes/for-you-v31/5-note-icons.jpg, A). */
+.RecommendationsView_noteIcon__dVhkJ {
+  flex: 0 0 auto;
+  color: #fff;
+}
+.RecommendationsView_note__Z9EZn button {
+  flex: 0 0 auto;
+  padding: 10px 4px;
+  border: 0;
+  background: none;
+  color: var(--rv-yellow);
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+/* The empty state's button: the app's orange primary, sized to its text (DEC-10). */
+.RecommendationsView_emptyBtn__oi7_q {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  align-self: center;
+  padding: 13px 26px;
+}
+/* The card page: the breakdown under Seen it?, above a hairline (DEC-2). The
+   panel's own 6.5px top padding makes the 24px. */
+.RecommendationsView_cardWhy__eUc6j {
+  margin-top: 18px;
+  padding-top: 17.5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+/* No "Why it's a match" link on the card page: the button keeps the ~18px
+   under the why line the link used to give (DEC-13). */
+.RecommendationsView_whyGap____iIu {
+  height: 18px;
+}
+
+/*!**********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[2]!../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[3]!./src/app/components/DeepSurvey.module.css ***!
+  \**********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+@keyframes DeepSurvey_slideUp__BYdS8 {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+@keyframes DeepSurvey_fadeIn__Qs4II {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ─── Overlay backdrop ─── */
+.DeepSurvey_overlay__xtv1n {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: DeepSurvey_fadeIn__Qs4II 0.2s var(--ease-out) both;
+}
+
+/* ─── Bottom drawer ─── */
+.DeepSurvey_drawer__tWsXY {
+  width: 100%;
+  max-width: 420px;
+  /* % of the fixed, full-screen overlay — never a viewport unit (see
+     WTWApp.module.css .page). */
+  max-height: 88%;
+  background: #0E0E10;
+  border-radius: 24px 24px 0 0;
+  border: 1px solid var(--wtw-border);
+  border-bottom: none;
+  padding-bottom: env(safe-area-inset-bottom);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: DeepSurvey_slideUp__BYdS8 0.3s var(--ease-drawer) both;
+}
+
+/* ─── Header ─── */
+.DeepSurvey_header__2mtMS {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 20px 18px 14px;
+  border-bottom: 1px solid var(--wtw-border);
+  flex-shrink: 0;
+}
+.DeepSurvey_headerText__NQYHl {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.DeepSurvey_eyebrow__bDmhL {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--wtw-green);
+}
+.DeepSurvey_drawerTitle__Gln5b {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--wtw-fg);
+  line-height: 1.2;
+}
+.DeepSurvey_closeBtn__LODGX {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--wtw-border);
+  border-radius: 50%;
+  color: var(--wtw-fg-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+.DeepSurvey_closeBtn__LODGX:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--wtw-fg);
+}
+
+/* ─── Scrollable body ─── */
+.DeepSurvey_body__sLkg5 {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.06) transparent;
+}
+.DeepSurvey_body__sLkg5::-webkit-scrollbar { width: 3px; }
+.DeepSurvey_body__sLkg5::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 2px;
+}
+
+/* ─── Sections ─── */
+.DeepSurvey_section__IeIQM {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.DeepSurvey_sectionLabel__gwQ3a {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--wtw-fg);
+  letter-spacing: -0.01em;
+}
+.DeepSurvey_sectionHint__YOIQA {
+  font-size: 11.5px;
+  color: var(--wtw-fg-muted);
+  line-height: 1.4;
+  margin-top: -8px;
+}
+
+/* ─── Dimension blocks ─── */
+.DeepSurvey_dimensionBlock__CyaIb {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.DeepSurvey_dimensionLabel__TIM4p {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--wtw-fg);
+}
+.DeepSurvey_dimensionHint__8NEFP {
+  font-size: 11px;
+  color: var(--wtw-fg-dim);
+  margin-top: -3px;
+}
+.DeepSurvey_pillRow__t2VTk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+.DeepSurvey_pill__mBoQm {
+  padding: 6px 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--wtw-border);
+  background: transparent;
+  color: var(--wtw-fg-muted);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+.DeepSurvey_pill__mBoQm:hover {
+  border-color: rgba(var(--wtw-rgb), 0.35);
+  color: var(--wtw-fg);
+  background: rgba(var(--wtw-rgb), 0.05);
+}
+.DeepSurvey_pillActive__liaKO {
+  border-color: rgba(var(--wtw-rgb), 0.6);
+  background: rgba(var(--wtw-rgb), 0.12);
+  color: var(--wtw-green);
+}
+
+/* ─── Aspect grid ─── */
+.DeepSurvey_aspectGrid__NxspH {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  border: 1px solid var(--wtw-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.DeepSurvey_aspectRow__XL2e1 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.01);
+  transition: background 0.12s ease;
+}
+.DeepSurvey_aspectRow__XL2e1:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+.DeepSurvey_aspectLabel__DcBgX {
+  font-size: 13px;
+  color: var(--wtw-fg-muted);
+  font-weight: 500;
+}
+.DeepSurvey_aspectBtns__Pe9gx {
+  display: flex;
+  gap: 4px;
+}
+.DeepSurvey_aspectBtn__S9hz6 {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--wtw-border);
+  border-radius: 8px;
+  color: var(--wtw-fg-dim);
+  cursor: pointer;
+  transition: all 0.13s ease;
+}
+.DeepSurvey_aspectBtn__S9hz6:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--wtw-fg-muted);
+}
+.DeepSurvey_aspectBtnGood__LJbyO {
+  border-color: rgba(var(--wtw-rgb), 0.5);
+  background: rgba(var(--wtw-rgb), 0.1);
+  color: var(--wtw-green);
+}
+.DeepSurvey_aspectBtnOk___fNGu {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--wtw-fg-muted);
+}
+.DeepSurvey_aspectBtnWeak__gxQGW {
+  border-color: rgba(224, 124, 90, 0.4);
+  background: rgba(224, 124, 90, 0.08);
+  color: #E07C5A;
+}
+
+/* ─── Footer ─── */
+.DeepSurvey_footer__iaev8 {
+  padding: 14px 18px 24px;
+  border-top: 1px solid var(--wtw-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+  background: #0E0E10;
+}
+.DeepSurvey_progress__H70gd {
+  height: 3px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.DeepSurvey_progressFill__1m4fr {
+  height: 100%;
+  background: var(--wtw-green);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+.DeepSurvey_progressLabel__PZQAz {
+  font-size: 11px;
+  color: var(--wtw-fg-dim);
+}
+.DeepSurvey_submitBtn__nQHuA {
+  width: 100%;
+  padding: 13px;
+  background: var(--wtw-green);
+  color: #f2f2f2;
+  border: 0;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: 0 0 24px rgba(var(--wtw-rgb), 0.2);
+  margin-top: 4px;
+}
+.DeepSurvey_submitBtn__nQHuA:hover:not(:disabled) {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+.DeepSurvey_submitBtn__nQHuA:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ─── Done state ─── */
+.DeepSurvey_doneWrap___MLgs {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 32px 20px;
+}
+.DeepSurvey_doneCheck__AYRjZ {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(var(--wtw-rgb), 0.12);
+  border: 1px solid rgba(var(--wtw-rgb), 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--wtw-green);
+  flex-shrink: 0;
+}
+.DeepSurvey_doneTitle__osJzu {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--wtw-fg);
+}
+.DeepSurvey_doneSubtitle__KLaej {
+  font-size: 12.5px;
+  color: var(--wtw-fg-muted);
+  margin-top: 3px;
+  line-height: 1.4;
+}
+
+/* Reduced motion: the drawer fades in instead of sliding up. */
+@media (prefers-reduced-motion: reduce) {
+  .DeepSurvey_drawer__tWsXY {
+    animation: DeepSurvey_fadeIn__Qs4II 0.2s var(--ease-out) both;
+  }
+}
+
+/*!*******************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[2]!../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[3]!./src/app/components/RecCard.module.css ***!
+  \*******************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/* RecCard + WhyPanel styles
+   Ported from feature/session-brain WTWApp.module.css + new panel additions. */
+
+@keyframes RecCard_fadeUp__LVbpO {
+  from { opacity: 0; transform: translateY(var(--enter-y)); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+
+@keyframes RecCard_panelIn__lMxQI {
+  from { opacity: 0; transform: translateY(calc(-1 * var(--enter-y))); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+/* ─── Recommendation card ─── */
+.RecCard_rec__ZvsLL {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--wtw-radius-card);
+  background: rgba(20, 20, 22, 0.65);
+  border: 1px solid var(--wtw-border);
+  transition: border-color 0.18s ease, background 0.18s ease;
+  animation: RecCard_fadeUp__LVbpO 0.35s var(--ease-out) both;
+  overflow: hidden;
+}
+.RecCard_rec__ZvsLL:hover {
+  border-color: rgba(var(--wtw-rgb), 0.2);
+  background: rgba(22, 22, 24, 0.85);
+}
+.RecCard_recExp__KzJMl {
+  background: rgba(18, 18, 20, 0.9);
+  border-color: rgba(var(--wtw-rgb), 0.22);
+}
+
+/* ─── Main row (poster + body) ─── */
+.RecCard_recMain__TNZZc {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+}
+
+.RecCard_recBody__pMaYK {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.RecCard_recHead__jckLc {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.RecCard_recTitle__9CDJJ {
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--wtw-fg);
+  line-height: 1.2;
+}
+.RecCard_recMatch___OFq5 {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--wtw-green);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.RecCard_matchDot__IPQ_d {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wtw-green);
+  box-shadow: 0 0 6px var(--wtw-green-glow);
+}
+.RecCard_recMeta__LVLoW {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--wtw-fg-muted);
+}
+.RecCard_recDot__n3UPi {
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--wtw-fg-dim);
+}
+.RecCard_stretchBadge__5cveD {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--wtw-green);
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(var(--wtw-rgb), 0.3);
+  background: rgba(var(--wtw-rgb), 0.08);
+}
+.RecCard_recWhy__RHZMd {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 4px;
+  padding: 8px 10px;
+  background: rgba(var(--wtw-rgb), 0.04);
+  border-left: 2px solid rgba(var(--wtw-rgb), 0.5);
+  border-radius: 0 8px 8px 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--wtw-fg);
+}
+.RecCard_whyEyebrow___kPvn {
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  color: var(--wtw-green);
+  font-weight: 600;
+}
+.RecCard_recActions__v_822 {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 6px;
+}
+.RecCard_btnWatch__Jd09u {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--wtw-green);
+  color: #f2f2f2;
+  border: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  padding: 9px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: 0 0 18px rgba(var(--wtw-rgb), 0.18);
+}
+.RecCard_btnWatch__Jd09u:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 22px rgba(var(--wtw-rgb), 0.3);
+}
+.RecCard_btnGhost__GErBB {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--wtw-border);
+  border-radius: 9px;
+  color: var(--wtw-fg-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.RecCard_btnGhost__GErBB:hover {
+  color: var(--wtw-fg);
+  border-color: var(--wtw-border-strong);
+  background: rgba(255, 255, 255, 0.03);
+}
+.RecCard_btnGhostActive__KYSVE {
+  color: var(--wtw-green);
+  border-color: rgba(var(--wtw-rgb), 0.4);
+  background: rgba(var(--wtw-rgb), 0.06);
+}
+
+/* ─── Poster tile ─── */
+.RecCard_poster__1fxI4 {
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+.RecCard_posterTitle__AbehY {
+  position: absolute;
+  left: var(--p-pad);
+  right: var(--p-pad);
+  bottom: var(--p-pad);
+  font-size: var(--p-font);
+  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.RecCard_posterMotif__Yv16b {
+  position: absolute;
+  inset: 0;
+  opacity: 0.18;
+}
+
+/* ─── Done state ─── */
+.RecCard_recDone__93TUW {
+  opacity: 0.75;
+}
+.RecCard_doneWrap__zoguu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: rgba(var(--wtw-rgb), 0.06);
+  border-radius: 10px;
+  border: 1px solid rgba(var(--wtw-rgb), 0.15);
+  animation: RecCard_fadeUp__LVbpO 0.25s var(--ease-out) both;
+}
+.RecCard_doneCheck__0Ygyc {
+  color: var(--wtw-green);
+  display: flex;
+  align-items: center;
+}
+.RecCard_doneMsg__VlZCG {
+  font-size: 12.5px;
+  color: var(--wtw-fg-muted);
+  line-height: 1.3;
+}
+
+/* ─── Reaction picker ─── */
+.RecCard_reactionWrap__oLB4y {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  animation: RecCard_fadeUp__LVbpO 0.2s var(--ease-out) both;
+}
+.RecCard_reactionLabel__0c5sF {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--wtw-fg-muted);
+  text-transform: uppercase;
+}
+.RecCard_reactionGrid__Yfgft {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.RecCard_reactionBtn__M7Ftl {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--wtw-border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  color: var(--wtw-fg);
+}
+.RecCard_reactionBtn__M7Ftl:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--wtw-border-strong);
+  transform: translateY(-1px);
+}
+.RecCard_reactionBtn__M7Ftl:active {
+  transform: translateY(0);
+}
+.RecCard_reactionIcon__zgnHA {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.RecCard_reactionText__8VjJR {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+}
+.RecCard_reactionSkip__5UTI5 {
+  background: transparent;
+  border: 0;
+  color: var(--wtw-fg-dim);
+  font-size: 11.5px;
+  cursor: pointer;
+  padding: 2px 0;
+  text-align: left;
+  transition: color 0.15s ease;
+}
+.RecCard_reactionSkip__5UTI5:hover {
+  color: var(--wtw-fg-muted);
+}
+
+/* ─── Deep rate link ─── */
+.RecCard_deepRateBtn__pb1oj {
+  background: transparent;
+  border: 0;
+  color: var(--wtw-green);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 2px 0;
+  text-align: left;
+  opacity: 0.8;
+  transition: opacity 0.15s ease;
+  letter-spacing: 0.01em;
+}
+.RecCard_deepRateBtn__pb1oj:hover {
+  opacity: 1;
+}
+
+/* ─── Why panel ───
+   Figma redesign (node 28:3288, 2026-10): every score bar in brand yellow,
+   larger type. Design px are ÷2.4 (945px frame = phone at ~2.4x). */
+.RecCard_whyPanel__GA31b {
+  --why-yellow: #ffa900;
+  --why-orange: #ff4400;
+  --why-muted: rgba(255, 255, 255, 0.7);
+  padding: 6.5px 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 26.5px;
+  animation: RecCard_panelIn__lMxQI 0.22s var(--ease-out) both;
+}
+
+.RecCard_whySection__LsTrA {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.RecCard_whySectionLabel__nFNsp,
+.RecCard_whySectionLabelWarn__jJDhv {
+  font-size: 13.5px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--why-yellow);
+}
+.RecCard_whySectionLabelWarn__jJDhv {
+  color: var(--why-orange);
+}
+
+/* A cold-start pick's "why": one plain line in place of the breakdown */
+.RecCard_whyText__UnLBr {
+  font-size: 16px;
+  color: #fff;
+  line-height: 1.3;
+}
+
+/* The "Why" text is on its way (written from facts, ~1–3s): three quiet
+   lines the height of .whyText's, so nothing jumps when it lands. */
+.RecCard_whySkeleton__YtlFo {
+  display: flex;
+  flex-direction: column;
+  gap: 6.8px;
+  padding-top: 2px;
+}
+.RecCard_whySkeleton__YtlFo span {
+  display: block;
+  height: 14px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.09);
+  animation: RecCard_whyPulse__Fkq5D 1.3s ease-in-out infinite;
+}
+.RecCard_whySkeleton__YtlFo span:nth-child(2) { width: 94%; }
+.RecCard_whySkeleton__YtlFo span:nth-child(3) { width: 58%; }
+@keyframes RecCard_whyPulse__Fkq5D {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .RecCard_whySkeleton__YtlFo span { animation: none; }
+}
+
+/* Score breakdown rows: "Crew" | bar. No weight, no number: the bar says it */
+.RecCard_scoreRow__BL_7D {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.RecCard_scoreLabel__eNnBE {
+  flex: 0 0 112px;
+  font-size: 16px;
+  color: var(--why-muted);
+  white-space: nowrap;
+}
+.RecCard_scoreTrack__7tn_l {
+  flex: 1 1 auto;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.RecCard_scoreFill__4ftop {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--why-yellow);
+  transition: width 0.5s ease;
+}
+
+/* "What it's like": grey label, white value, values lined up */
+.RecCard_storyList__HsjDJ {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 12px 16px;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.RecCard_storyLabel__QnwVU {
+  color: var(--why-muted);
+}
+.RecCard_storyValue__2HqUR {
+  margin: 0;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+/* Crew: the names you follow, role in small grey text */
+.RecCard_crewInfo__8g8RP {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.RecCard_crewName__Bpki5 {
+  font-size: 16px;
+  color: #fff;
+  line-height: 1.25;
+}
+.RecCard_crewRole__tseku {
+  font-size: 13.5px;
+  color: var(--why-muted);
+  text-transform: capitalize;
+}
+/* v3 F6: "Director, writer · you loved Interstellar, Inception and 1 more"
+   under a name. The role's size and colour, but a sentence: no capitalising. */
+.RecCard_crewWho__ictoL {
+  font-size: 13.5px;
+  color: var(--why-muted);
+}
+/* "No one you follow is in this one." */
+.RecCard_whyTextMuted__4nPu9 {
+  color: var(--why-muted);
+}
+
+/* Negative signal rows */
+.RecCard_negRow__tdcsF {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  font-size: 16px;
+  color: #fff;
+  line-height: 1.3;
+}
+.RecCard_negIcon__DKqWH {
+  display: inline-flex;
+  color: var(--why-orange);
+  flex-shrink: 0;
+}
+
+/*!***************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[2]!../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[3]!./src/app/components/JustWatchCredit.module.css ***!
+  \***************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/* #427 (docs/prototypes/justwatch-427/): 11px, white at 35%, centred. The top margin is auto in every variant: the
+   line is the last item of a flex column, so on a short page it drops to the bottom, and on a long one it follows
+   the last item. */
+.JustWatchCredit_credit__19Yui {
+  flex-shrink: 0;
+  font-size: 11px;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.35);
+  text-align: center;
+}
+/* Inside a list's end line (.sentinelCredit): 14px under "Find more" or "That's everything we found."; the end line
+   keeps 16px under it, above the tab bar. */
+.JustWatchCredit_end__spRrL {
+  margin: auto 0 0;
+  padding-top: 14px;
+}
+/* Last on a card page, after the list's 16px gap: 16px off the bottom (the list's padding clears the tab bar). */
+.JustWatchCredit_page__vL8O7 {
+  margin: auto 0 16px;
+}
+/* Last on the share page, after its 12px gap; the page's own 24px padding is under it. */
+.JustWatchCredit_sharePage__kVDqi {
+  margin: auto 0 0;
+}
+
+/*!**************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[2]!../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[3]!./src/app/search/search.module.css ***!
+  \**************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/* Menu → Search (docs/prototypes/search). The page reuses the feed's header,
+   list and card styles (RecommendationsView.module.css); only these are new.
+   The field and the suggestion list copy the Other Side game's
+   (src/app/play/play.css .tguess, with its "line 914" override). */
+
+.search_shell__KpFaz {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+}
+
+.search_box__LLJHh {
+  display: grid;
+  gap: 6px;
+  padding: 6px 16px 0;
+}
+
+/* The field lives in the header (2026-11-07), between Back and the menu,
+   laid out exactly like the home header once its search has swept in
+   (WTWApp.module.css .topbar / .topbarSearch): 62px tall, 11px gutters,
+   40px buttons, 6px gaps — so the route swap doesn't move a pixel. */
+.search_header__L0Bbc {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 11px;
+  flex-shrink: 0;
+}
+.search_header__L0Bbc form {
+  flex: 1;
+  min-width: 0;
+}
+.search_headerBtn__ZRZIy {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.search_headerInput__paAOL {
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  background: #1c1c1e;
+  border: 0;
+  border-radius: 12px;
+  padding: 0 44px 0 14px;
+  color: #f2f2f2;
+  font: inherit;
+  font-size: 18px;
+  outline: none;
+}
+.search_headerInput__paAOL::placeholder {
+  color: #8a8a8e;
+}
+.search_headerInput__paAOL::-webkit-search-cancel-button {
+  display: none;
+}
+.search_headerClear__8mQMB {
+  right: 4px;
+}
+
+/* The screen's own titles first (?in=ratings | watchlist), then all titles. */
+.search_groupLabel__xmTwG {
+  margin: 8px 4px 0;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #8a8a8e;
+}
+
+/* v3 Q3 (SEARCH.md DEC-7): "Recent searches" with Clear at its right, then one row per search: a clock in the
+   poster's 40px column, the words in the title's size. Mock first: Eran approves the look. */
+.search_recentHead__ZEifE {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.search_recentClear__Fipo_ {
+  margin: 8px 4px 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffa900;
+  cursor: pointer;
+}
+.search_recentIcon__5TfrS {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #8a8a8e;
+}
+.search_recentText___VPRC {
+  min-width: 0;
+  font-size: 16px;
+  /* A long search wraps onto the next line, never cut with "…" (P2-G check 6). */
+  overflow-wrap: anywhere;
+}
+
+.search_field__cjicr {
+  position: relative;
+}
+.search_input__wuox0 {
+  box-sizing: border-box;
+  width: 100%;
+  background: #1c1c1e;
+  border: 0;
+  border-radius: 16px;
+  padding: 20px 52px 20px 20px;
+  color: #f2f2f2;
+  font: inherit;
+  font-size: 20px;
+  outline: none;
+}
+.search_input__wuox0::placeholder {
+  color: #8a8a8e;
+}
+/* The browser's own clear "x" — ours replaces it. */
+.search_input__wuox0::-webkit-search-cancel-button {
+  display: none;
+}
+.search_clear__FfRI_ {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #8a8a8e;
+  cursor: pointer;
+}
+
+.search_list__gm5_e {
+  display: grid;
+  /* A long line truncates instead of widening the list past the screen. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 4px;
+  background: rgba(10, 8, 20, 0.92);
+}
+.search_row__fYfpK {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: transparent;
+  border: 0;
+  color: #f2f2f2;
+  font: inherit;
+  cursor: pointer;
+  min-width: 0;
+}
+.search_row__fYfpK:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+/* Bigger than the game's 28×42: here the poster helps pick the right one (2026-11-04). */
+.search_thumbWrap__KZkGR {
+  /* Holds the poster and your mark's badge on its corner (#437). */
+  position: relative;
+  flex: none;
+  display: block;
+}
+.search_thumb__kG0TS {
+  width: 48px;
+  height: 72px;
+  display: block;
+  border-radius: 4px;
+  object-fit: cover;
+  background: #0e0e10;
+  flex: none;
+}
+.search_rowText__klN2M {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.search_row__fYfpK b {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+.search_row__fYfpK small {
+  font-size: 13.5px;
+  color: #8a8a8e;
+}
+.search_markBadge____hq6 {
+  /* Your mark on the poster's bottom-left (#437, Eran's option A): a 22 px dark disc. */
+  position: absolute;
+  left: 3px;
+  bottom: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(10, 10, 12, 0.82);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  line-height: 1;
+  color: #fff;
+}
+.search_row__fYfpK .search_matchWord__A4zHx {
+  /* "match" in regular weight; "97%" stays gold and bold (Eran, #365). */
+  font-weight: 400;
+}
+.search_row__fYfpK .search_cast__lyKLK {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A person's row (2026-11-05): a round photo in the poster's 40px column. */
+.search_face__J_GVb {
+  width: 40px;
+  height: 40px;
+  margin: 10px 0;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  background: #0e0e10;
+  flex: none;
+}
+
+/* A person's page: photo, name, "Director · 15 films", then their titles. */
+.search_personPage__AQeWC {
+  padding-bottom: 16px !important;
+}
+.search_who__nHfp1 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 4px 10px;
+}
+.search_who__nHfp1 img,
+.search_whoBlank__WcCIJ {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  background: #0e0e10;
+  flex: none;
+}
+.search_who__nHfp1 b {
+  display: block;
+  font-size: 22px;
+  font-weight: 700;
+  color: #f2f2f2;
+}
+.search_who__nHfp1 small {
+  display: block;
+  margin-top: 2px;
+  font-size: 14.5px;
+  color: #8a8a8e;
+}
+
+/* "Searching…", "Nothing like that…" — the game's .tguess-none */
+.search_note__SZqvm {
+  margin: 6px 0 0;
+  font-size: 14.5px;
+  color: #5e5e62;
+  text-align: center;
+}
+
+/* The card sits in the feed's own list, a little further from the field. */
+.search_cardList__Kmr5b {
+  padding-top: 16px !important;
+  padding-bottom: 16px !important;
+}
+/* No "Why" link on these cards, so the text needs its own gap above the button. */
+.search_reasonGap__jj2E9 {
+  margin-bottom: 16px !important;
+}
+
+/*!************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[2]!../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[3]!./src/app/components/HeaderSearch.module.css ***!
+  \************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/* Search from any header (HeaderSearch.tsx, 2026-11-07). The search screen
+   sweeps in from the right over the host screen, which stays mounted under
+   it. Below RouteLoading's overlay (1000), which a menu tap from here shows. */
+.HeaderSearch_overlay__tbQny {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  animation: HeaderSearch_sweepIn__xs7Tk 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes HeaderSearch_sweepIn__xs7Tk {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+

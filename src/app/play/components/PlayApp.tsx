@@ -10,7 +10,7 @@
  * lives in a ref and is only ever changed inside event handlers — never inside
  * a React state updater, which React may run twice in development.
  */
-import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import AppShell from '@/modules/session/components/AppShell'
 import { TabBar } from '@/app/components/TabBar'
@@ -33,6 +33,7 @@ import {
 } from '../lib/blocks'
 import type { PlayEvent } from '../lib/events'
 import { LEVELS, blindDeck, otherDeck, hiloNext as hiloChallenger, hiloValue, markServed, options, otherPoints, type GameKind } from '../lib/games'
+import { editionByKey, editionDeck, editionName, editionScores, nextEdition } from '../lib/editions'
 import type { SavedPlay } from '../lib/server'
 import { readLocal, usePersistence } from './persist'
 import { demoStateAt } from '../lib/demo'
@@ -136,6 +137,10 @@ export default function PlayApp({ user, existingUser, chatReady = false, voiceIn
 
   /** Apply a UI change. Always computed from `ui` as of this render. */
   const set = (patch: Partial<UI>) => setUI(prev => ({ ...prev, ...patch }))
+  // The Other Side: an edition's cover has shown (timer or tap). Stable, so the title card's timer isn't reset by renders.
+  const otherTitleDone = useCallback(() => {
+    setUI(prev => prev.game?.phase === 'title' ? { ...prev, game: { ...prev.game, phase: 'play' } } : prev)
+  }, [])
   const commit = (events: PlayEvent[] = []) => { save(SRef.current, events); rerender() }
 
   function toast(msg: string, undo?: () => void) {
@@ -330,7 +335,26 @@ export default function PlayApp({ user, existingUser, chatReady = false, voiceIn
 
   function startGame(id: GameId) {
     if ((id === 'bet' || id === 'mind') && !isUnlocked(S, id)) { toast('Unlocks when you finish the season.'); return }
-    set({ menu: false, game: { id, phase: 'intro', k0: knowledge(S) }, screen: 'game', ...(TRAINING.includes(ui.screen) ? { resume: ui.screen } : {}) })
+    const resume = TRAINING.includes(ui.screen) ? { resume: ui.screen } : {}
+    if (id === 'other') {
+      // Play goes straight into the next edition (its cover first); once they're all played, to the grid (Eran, 2026-12-06).
+      const e = nextEdition(S, T)
+      set({ menu: false, game: e ? editionRun(e.key) : { id, phase: 'editions', k0: knowledge(S) }, screen: 'game', ...resume })
+      commit()
+      return
+    }
+    set({ menu: false, game: { id, phase: 'intro', k0: knowledge(S) }, screen: 'game', ...resume })
+  }
+
+  /** The Other Side of the Story: a run of one edition, starting on its cover. */
+  function editionRun(key: string): GameRun {
+    const e = editionByKey(key)!
+    const deck = editionDeck(T, e)
+    deck.forEach(t => markServed(S, 'other', t.id))
+    return {
+      id: 'other', phase: 'title', k0: knowledge(S), edition: e.key,
+      other: { deck, i: 0, clue: 1, opts: options(T, deck[0]), wrong: [], step: 'guess', points: 0, last: null, knewEarly: 0, res: [] },
+    }
   }
 
   // ── season games: Blind Taste Test, The Other Side, Higher or Lower ──
@@ -347,9 +371,9 @@ export default function PlayApp({ user, existingUser, chatReady = false, voiceIn
     }
     if (id === 'other') {
       const deck = otherDeck(S, T, lv)
-      if (deck.length < 2) { toast('New stories every Monday. You\'ve seen them all for now.'); return null }
+      if (deck.length < 2) { toast('You\'ve seen every story for now. More are coming.'); return null }
       deck.forEach(t => markServed(S, 'other', t.id))
-      return { ...base, other: { deck, i: 0, clue: 1, opts: options(T, deck[0]), wrong: [], step: 'guess', points: 0, last: null, knewEarly: 0 } }
+      return { ...base, other: { deck, i: 0, clue: 1, opts: options(T, deck[0]), wrong: [], step: 'guess', points: 0, last: null, knewEarly: 0, res: [] } }
     }
     const a = hiloChallenger(S, T, lv, null), b = a && hiloChallenger(S, T, lv, a)
     if (!a || !b) { toast('New rounds every Monday. You\'ve played them all for now.'); return null }
@@ -757,20 +781,20 @@ export default function PlayApp({ user, existingUser, chatReady = false, voiceIn
       const t = o.deck[o.i]
       if (choice.id === t.id) {
         const pts = otherPoints(o.clue)
-        set({ game: { ...g, other: { ...o, step: 'reveal', points: o.points + pts, knewEarly: o.knewEarly + (o.clue <= 2 ? 1 : 0), last: { correct: true, points: pts } } } })
+        set({ game: { ...g, other: { ...o, step: 'reveal', points: o.points + pts, knewEarly: o.knewEarly + (o.clue <= 2 ? 1 : 0), last: { correct: true, points: pts }, res: [...o.res, pts] } } })
         commit([{ kind: 'other_guess', item_key: t.id, payload: { title: t.id, clue: o.clue, correct: true, typed } }])
         return
       }
       const wrong = [...o.wrong, choice.id]
       const out = o.clue >= 5
-      set({ game: { ...g, other: out ? { ...o, wrong, step: 'reveal', last: { correct: false, points: 0 } } : { ...o, wrong, clue: o.clue + 1 } } })
+      set({ game: { ...g, other: out ? { ...o, wrong, step: 'reveal', last: { correct: false, points: 0 }, res: [...o.res, 0] } : { ...o, wrong, clue: o.clue + 1 } } })
       if (!out) toast('Not that one. Here\'s another clue.')
       commit([{ kind: 'other_guess', item_key: t.id, payload: { title: t.id, clue: o.clue, guessed: choice.id, correct: false, typed } }])
     },
     otherClue() {
       const g = ui.game, o = g?.other
       if (!g || !o) return
-      set({ game: { ...g, other: o.clue >= 5 ? { ...o, step: 'reveal', last: { correct: false, points: 0 } } : { ...o, clue: o.clue + 1 } } })
+      set({ game: { ...g, other: o.clue >= 5 ? { ...o, step: 'reveal', last: { correct: false, points: 0 }, res: [...o.res, 0] } : { ...o, clue: o.clue + 1 } } })
     },
     otherNext(r) {
       const g = ui.game, o = g?.other
@@ -787,10 +811,38 @@ export default function PlayApp({ user, existingUser, chatReady = false, voiceIn
         return
       }
       const max = o.deck.length * 5
+      const headline = o.points >= max * 0.8 ? 'You know your side characters.' : o.points >= max / 2 ? 'Nicely done.' : 'The side characters kept their secrets.'
+      const ed = !g.inPath && editionByKey(g.edition)
+      if (ed) {
+        // An edition: its best score, the Games tab's count, and a few facts about the round (no "what I learned" here, Eran 2026-12-05).
+        const scores = editionScores(S)
+        scores[ed.key] = Math.max(scores[ed.key] ?? 0, o.points)
+        const gp = (S.games.other ??= { level: 0, plays: 0 })
+        gp.plays++
+        gp.level = Object.keys(scores).length
+        S.gamePlays++
+        const best = (S.gameBest ??= {}).other ?? 0
+        if (o.points > best) S.gameBest.other = o.points
+        const missed = o.deck.filter((_, i) => !o.res[i]).map(t => t.title)
+        // "You named 0 of 5" reads as a telling-off, so the line only shows when there's something to count.
+        const lines = o.knewEarly ? [`You named ${o.knewEarly} of ${o.deck.length} on the first two clues.`] : []
+        if (missed.length === 1) lines.push(`*${missed[0]}* kept its secret to the end.`)
+        else if (missed.length === 2) lines.push(`*${missed[0]}* and *${missed[1]}* kept their secrets to the end.`)
+        else if (missed.length > 2) lines.push(`${missed.length} stories kept their secrets to the end.`)
+        if (ed.kind === 'directors') {
+          // Revealed only now: during play the directors would be a hint (Eran, 2026-12-06).
+          const names = o.deck.map(t => (t.creators[0] ?? '').split(' ').pop()).filter(Boolean)
+          lines.push(`Directed by ${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}.`)
+        }
+        note(S, `Finished The Other Side of the Story (${editionName(ed)}). ${o.points} of ${max} points`)
+        set({ game: { ...g, phase: 'over', summary: { big: `${o.points} of ${max} points`, headline, lines } } })
+        commit(events)
+        return
+      }
       // No score target: finishing a level always unlocks the next one, like Blind Taste Test (Eran, 2026-10-27).
       finishGame(g, {
         big: `${o.points} of ${max} points`, score: o.points, cleared: true,
-        headline: o.points >= max * 0.8 ? 'You know your side characters.' : o.points >= max / 2 ? 'Nicely done.' : 'The side characters kept their secrets.',
+        headline,
         lines: [`You scored *${o.points} of ${max}* points.`, `You named ${o.knewEarly} of ${o.deck.length} on the first two clues.`],
         posters: o.deck,
       }, events)
@@ -839,6 +891,14 @@ export default function PlayApp({ user, existingUser, chatReady = false, voiceIn
     },
 
     startGame,
+    otherEdition(key) {
+      set({ menu: false, screen: 'game', game: editionRun(key) })
+      commit()
+    },
+    otherTitleDone,
+    otherEditions() {
+      set({ game: { id: 'other', phase: 'editions', k0: knowledge(S) } })
+    },
     beginGame() {
       const g = ui.game
       if (!g) return

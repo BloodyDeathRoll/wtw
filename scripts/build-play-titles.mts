@@ -11,6 +11,7 @@
  *   npm run build-play-titles                     # everything
  *   npm run build-play-titles -- --reselect       # pick a fresh set (new titles get scored)
  *   npm run build-play-titles -- --grow 500       # keep the scored set, add 500 more (gap-weighted)
+ *   npm run build-play-titles -- --add movie:9377 # add named titles; every title already in titles.json is kept exactly as it is
  *
  * The set is PINNED once scored: a re-run keeps exactly the titles already in
  * ai-scores.json (the nightly catalogue growth would otherwise shuffle the
@@ -61,6 +62,9 @@ const SELECT_ONLY = args.includes('--select-only')
 const RESELECT = args.includes('--reselect')
 /** --grow N: keep every scored title and add N more, weighted toward what the set lacks (Eran, 2026-10-24). */
 const GROW = args.includes('--grow') ? Number(args[args.indexOf('--grow') + 1]) || 0 : 0
+// --add type:tmdb_id,…: a title a game needs by name (an edition of The Other Side of the Story).
+// Only the added titles are fetched and scored; the rest of titles.json is written back unchanged.
+const ADD = args.includes('--add') ? (args[args.indexOf('--add') + 1] ?? '').split(',').filter(Boolean) : []
 const BATCH_LIMIT = (() => { const i = args.indexOf('--batches'); return i >= 0 ? parseInt(args[i + 1], 10) : Infinity })()
 
 const TOTAL = { movie: intEnv('MOVIES', 320), tv: intEnv('SERIES', 180) }
@@ -412,6 +416,17 @@ async function main() {
     set = [...set, ...added]
   }
 
+  const before = ADD.length ? await readJSON<GameTitle[]>(TITLES_FILE, []) : []
+  if (ADD.length) {
+    const have = new Set(set.map(c => c.id))
+    for (const id of ADD) {
+      const c = [...movies, ...series].find(x => x.id === id)
+      if (!c) throw new Error(`--add ${id}: not in the catalogue (or under the vote floor)`)
+      if (!have.has(id)) set = [...set, c]
+    }
+    console.log(`[play-titles] adding ${ADD.join(', ')}`)
+  }
+
   console.log('[play-titles] selected, by possible genre (keyword/adventure hints not yet confirmed):')
   genreReport('movies', set.filter(c => c.type === 'movie').map(c => ({ genres: c.genres_all })))
   genreReport('series', set.filter(c => c.type === 'tv').map(c => ({ genres: c.genres_all })))
@@ -425,7 +440,9 @@ async function main() {
   await mkdir(dirname(TITLES_FILE), { recursive: true })
 
   const facts = new Map<string, SeriesFacts>()
+  for (const t of before) facts.set(t.id, { seasons: t.seasons, episodes: t.episodes, creators: t.creators, collection: t.collection, characters: t.characters })
   for (const c of set) {
+    if (facts.has(c.id)) continue
     const f: SeriesFacts = c.type === 'tv'
       ? await seriesFacts(c.tmdb_id)
       : { seasons: null, episodes: null, creators: [], collection: await movieCollection(c.tmdb_id) }
@@ -438,7 +455,11 @@ async function main() {
 
   const scores = await scoreAll(set)
   const fixes = await readJSON<Record<string, TitleFix>>(FIXES_FILE, {})
-  const titles = assemble(set, scores, facts, fixes)
+  const built = assemble(set, scores, facts, fixes)
+  // With --add, the titles already there stay byte-for-byte as they were; only the new ones come from this run.
+  const titles = ADD.length
+    ? [...before, ...built.filter(t => ADD.includes(t.id) && !before.some(b => b.id === t.id))].sort((a, b) => b.votes - a.votes)
+    : built
   await writeFile(TITLES_FILE, JSON.stringify(titles) + '\n')
 
   console.log(`[play-titles] wrote ${titles.length} titles (${batchCallCount()} LLM calls this run)`)
