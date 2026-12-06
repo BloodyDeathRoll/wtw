@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { resetTables, scoresOnly } from '@/lib/reset-taste'
 import { freshState } from '@/app/play/lib/brain'
+import { castRulesUpdate } from '@/app/play/lib/cast'
 
 describe('reset-taste', () => {
   it('Start my taste over keeps the Watchlist, removed titles and the games row', () => {
@@ -31,6 +32,14 @@ describe('reset-taste', () => {
     expect(S.sel).toBeNull()
     expect((S as { onboarding?: unknown }).onboarding).toBeUndefined()
     expect(S.gen.drama).toBe(0)
+  })
+
+  it('keeps the Cast Call / Line-up rules version, so their bests survive the next load', () => {
+    const old = { ...freshState(), gameBest: { cast: 30, lineup: 25 }, cast: { runs: 9, seen: { 1: [9, 2] }, v: 3 } } as unknown as Parameters<typeof scoresOnly>[0]
+    const S = scoresOnly(old)
+    expect(S.cast).toEqual({ runs: 0, seen: {}, v: 3 })
+    castRulesUpdate(S)
+    expect(S.gameBest).toEqual({ cast: 30, lineup: 25 })
   })
 
   it('a missing games state gives a fresh one', () => {

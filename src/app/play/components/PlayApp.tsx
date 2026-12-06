@@ -273,7 +273,7 @@ export default function PlayApp({ user, existingUser, chatReady = false, voiceIn
       setReady(true)
     }
     const S = SRef.current
-    castRulesUpdate(S)   // a Cast Call best from the old rules (10 faces, no bonuses) is cleared once
+    castRulesUpdate(S)   // Cast Call and Line-up bests from older rules (7 in 60 s, 10 before) are cleared once
     if (!S.sel) return   // genres first, whatever was asked for
     if (tab === 'games') { setUI(prev => ({ ...prev, screen: 'games' })); return }
     if (seasonDone(S)) { setUI(prev => ({ ...prev, screen: 'games' })); return }   // the picks live in the app now
@@ -428,7 +428,7 @@ export default function PlayApp({ user, existingUser, chatReady = false, voiceIn
     return { ...g, phase: 'play', six: { chain, deal: (g.six?.deal ?? 0) + 1 } }
   }
 
-  /** Cast Call (seven faces) or Line-up (seven posters): a new round. Its data loads on first use. */
+  /** Cast Call (five faces) or Line-up (five posters): a new round. Its data loads on first use. */
   async function castDealRun(g: GameRun): Promise<GameRun | null> {
     let asks
     if (g.id === 'lineup') {

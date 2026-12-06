@@ -59,20 +59,20 @@ export const GAMES: (GameDef & { id: GameId | string })[] = [
     rules: ['Get from the first actor to the last. Each one was in a film with the next.', 'Drag the four in the middle into order. Under each name: who they played, ↑ in the film with the actor above, ↓ below.', 'Check turns everyone in the right spot green. You have 4 tries.', 'Stuck? Hints show films from the chain, then put one actor in place.'],
     levels: [],
     teach: 'Just for fun. A film saved from the chain still counts as a taste signal.' },
-  // Fast and easy (Eran, 2026-10-27): the captcha, with posters. Seven faces a round (ten was out of reach, 2026-10-30), no levels.
-  { id: 'cast', name: 'Cast Call', icon: '✓', line: Clapperboard, acc: '#4d8dff', blurb: 'Seven actors, one minute. For each one, find the four titles they were in.',
+  // Fast and easy (Eran, 2026-10-27): the captcha, with posters. Five faces in 90 seconds (2026-12-06; seven in a minute, and ten before, were out of reach), no levels.
+  { id: 'cast', name: 'Cast Call', icon: '✓', line: Clapperboard, acc: '#4d8dff', blurb: 'Five actors, 90 seconds. Find the four titles each one was in.',
     rules: ['Each actor comes with nine titles. Four are movies or shows they were in: tap those four, then Check.',
       'Each right one wins you a point. Each wrong one loses a point.',
       'Get all four right: 2 more points and 3 extra seconds.',
-      'Finish all seven with at least 21 right, and every 2 seconds left on the clock is a point.'],
+      'Finish all five with at least 16 right, and every 2 seconds left on the clock is a point.'],
     levels: [],
     teach: 'Just for fun.' },
   // Cast Call reversed (Eran, 2026-10-30): a poster and nine faces; the same clock, points and screen.
-  { id: 'lineup', name: 'Line-up', icon: 'L', line: UsersRound, acc: '#17b3a3', blurb: 'Seven posters, one minute. Find the four actors in each.',
+  { id: 'lineup', name: 'Line-up', icon: 'L', line: UsersRound, acc: '#17b3a3', blurb: 'Five posters, 90 seconds. Find the four actors in each.',
     rules: ['Each poster comes with nine actors. Four of them were in it: tap those four, then Check.',
       'Each right one wins you a point. Each wrong one loses a point.',
       'Get all four right: 2 more points and 3 extra seconds.',
-      'Finish all seven with at least 21 right, and every 2 seconds left on the clock is a point.'],
+      'Finish all five with at least 16 right, and every 2 seconds left on the clock is a point.'],
     levels: [],
     teach: 'Just for fun.' },
   // Games where WTW guesses: they need a tested brain, so they open with the season's finale.
@@ -172,7 +172,7 @@ export function GamesLobby({ ctl }: { ctl: Ctl }) {
   )
 }
 
-/** `title`: in place of the game's name (Cast Call shows "FACE 3 OF 7 · SCORE 7" there while playing). */
+/** `title`: in place of the game's name (Cast Call shows "FACE 3 OF 5 · SCORE 7" there while playing). */
 function GameTop({ ctl, d, title }: { ctl: Ctl; d: GameDef; title?: React.ReactNode }) {
   const lv = ctl.S.games[d.id]?.level ?? 0
   const [rules, setOpen] = useState(false)
@@ -205,7 +205,7 @@ function GameTop({ ctl, d, title }: { ctl: Ctl; d: GameDef; title?: React.ReactN
             return null
           })()
         : d.id === 'cast' || d.id === 'lineup'
-        // Cast Call and Line-up draw their own line in play ("FACE 3 OF 7 · SCORE 7"); the intro shows the best.
+        // Cast Call and Line-up draw their own line in play ("FACE 3 OF 5 · SCORE 7"); the intro shows the best.
         ? ctl.ui.game?.phase === 'intro' && <div className="glevel">{ctl.S.gameBest?.[d.id] ? <>BEST <b>{ctl.S.gameBest[d.id]}</b></> : 'NEW'}</div>
         : d.levels.length
           ? <div className="glevel">LEVEL <b>{Math.min(d.levels.length, lv + 1)}</b> · {d.levels[Math.min(d.levels.length - 1, lv)]}</div>

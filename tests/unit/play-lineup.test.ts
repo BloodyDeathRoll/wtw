@@ -10,7 +10,7 @@ const T = new Map(D.titles.map(t => [t.k, t]))
 function seeded(seed = 7) {
   return () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648
 }
-/** A whole round: deal seven posters and show every one of them. */
+/** A whole round: deal five posters and show every one of them. */
 function playRound(S: ReturnType<typeof freshState>, d: LineupData, rand: () => number) {
   const asks = lineupDeal(S, d, rand)
   for (const a of asks) lineupShown(S, a.key)
@@ -46,13 +46,12 @@ describe('Line-up data', () => {
 })
 
 describe('Line-up rounds', () => {
-  it('deals seven different posters, easy first and hard last, as the play screen draws them', () => {
+  it('deals five different posters (easy, medium, medium, hard, hard), as the play screen draws them', () => {
     const S = freshState()
     const asks = lineupDeal(S, D, seeded())
     expect(asks).toHaveLength(CAST_FACES)
     expect(new Set(asks.map(a => a.key)).size).toBe(CAST_FACES)
-    expect(asks.slice(0, 2).every(a => T.get(a.key)!.tier === 'easy')).toBe(true)
-    expect(asks.slice(4).every(a => T.get(a.key)!.tier === 'hard')).toBe(true)
+    expect(asks.map(a => T.get(a.key)!.tier)).toEqual(['easy', 'medium', 'medium', 'hard', 'hard'])
     for (const a of asks) {
       expect(a.name).toBe(T.get(a.key)!.t)
       expect(a.cells).toHaveLength(9)
