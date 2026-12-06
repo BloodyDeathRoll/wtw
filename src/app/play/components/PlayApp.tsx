@@ -130,6 +130,8 @@ export default function PlayApp({ user, existingUser, chatReady = false, voiceIn
   const lineupData = useRef<LineupData | null>(null)
   /** Higher or Lower's titles, level by level. Loaded the first time the game starts (`loadHilo`). */
   const hiloData = useRef<HiloTitle[][] | null>(null)
+  /** True while a run waits for those titles (`withHilo`). */
+  const hiloStarting = useRef(false)
   const [savedSet, setSaved] = useState<Set<string>>(() => new Set())
   useEffect(() => {
     setSaved(savedIds())   // the device's copy first, then the account's list for signed-in players
@@ -366,6 +368,13 @@ export default function PlayApp({ user, existingUser, chatReady = false, voiceIn
   async function loadHilo() {
     hiloData.current ??= hiloPools((await import('../data/higher-or-lower.json')).default as HiloData, T)
   }
+  /** Starts a Higher or Lower run once its titles are in. A second tap while they load does nothing (it would deal, and use up, two more titles). */
+  function withHilo(play: () => void) {
+    if (hiloStarting.current) return
+    hiloStarting.current = true
+    loadHilo().then(play, () => toast('Higher or Lower didn\'t load. Check your connection and try again.'))
+      .finally(() => { hiloStarting.current = false })
+  }
 
   /** Next Blind story, or the round's result: what the stories alone got a yes, and what the covers changed. */
   function blindAdvance(g: GameRun, b: BlindRun) {
@@ -593,7 +602,7 @@ export default function PlayApp({ user, existingUser, chatReady = false, voiceIn
           set({ blockType: type, blockGenre: null, done: null, resume: null, game: g, screen: 'game' })
           commit()
         }
-        if (type === 'hilo') void loadHilo().then(play)
+        if (type === 'hilo') withHilo(play)
         else play()
         return
       }
@@ -874,7 +883,7 @@ export default function PlayApp({ user, existingUser, chatReady = false, voiceIn
           if (run) set({ game: { ...run, k0: g.k0 } })
           commit()
         }
-        if (id === 'hilo') void loadHilo().then(play)
+        if (id === 'hilo') withHilo(play)
         else play()
         return
       }
