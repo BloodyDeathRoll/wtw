@@ -62,6 +62,8 @@ export function scoresOnly(old: Partial<PlayState> | null | undefined): PlayStat
   if (!old) return S
   if (old.games) S.games = old.games
   if (old.gameBest) S.gameBest = old.gameBest
+  // The rules version the bests were made under: without it the next load treats them as old-rules bests and clears them.
+  if (old.cast?.v) S.cast = { runs: 0, seen: {}, v: old.cast.v }
   if (typeof old.gamePlays === 'number') S.gamePlays = old.gamePlays
   if (old.served) S.served = old.served
   return S
