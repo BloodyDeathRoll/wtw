@@ -123,7 +123,7 @@ export interface GameRun {
   blind?: BlindRun
   /** Six Degrees: the chain on the board; `deal` keys the screen so each chain starts fresh. */
   six?: { chain: SixChain; deal: number }
-  /** Cast Call and Line-up: the round's seven grids (faces, or posters); `deal` keys the screen so each round starts fresh. */
+  /** Cast Call and Line-up: the round's five grids (faces, or posters); `deal` keys the screen so each round starts fresh. */
   cast?: { asks: CastAsk[]; deal: number }
   other?: OtherRun
   hilo?: HiloRun
@@ -261,5 +261,5 @@ export interface Ctl {
 
 /** One checked grid, as logged to play_events (`cast_grid` / `lineup_grid`). `ask`: the face's id (the poster's key); `picks`: the tapped cells' keys. */
 export interface CastGridLog { ask: string; grid: number; picks: string[]; hits: number; wrong: number; perfect: boolean; buzzer: boolean }
-/** A finished round (`cast_done` / `lineup_done`). `grids`: grids checked; `done`: all seven before the buzzer; `base`: the points before bonuses. */
+/** A finished round (`cast_done` / `lineup_done`). `grids`: grids checked; `done`: all five before the buzzer; `base`: the points before bonuses. */
 export interface CastResult { score: number; right: number; wrong: number; missed: number; grids: number; done: boolean; ms: number; base: number; perfect: number; time: number }

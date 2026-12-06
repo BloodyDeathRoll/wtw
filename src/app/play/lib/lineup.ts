@@ -23,7 +23,7 @@ const history = (S: PlayState): CastHistory => (S.lineup ??= { runs: 0, seen: {}
 const blocked = (S: PlayState, t: LineupTitle) => (t.n ?? []).some(x => S.gen[x] <= -5)
 const gridOf = (S: PlayState, t: LineupTitle) => (history(S).seen[t.k]?.[1] ?? 0) % t.grids.length
 
-/** A new round: seven posters, easy first, as the play screen draws them. Starts the round in the history. */
+/** A new round: five posters, easy first, as the play screen draws them. Starts the round in the history. */
 export function lineupDeal(S: PlayState, data: LineupData, rand = Math.random): CastAsk[] {
   const faceCount = (picked: LineupTitle[], extra: LineupTitle) => {
     const n = new Map<number, number>()

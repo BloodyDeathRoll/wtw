@@ -8,7 +8,7 @@ const D = data as CastData
 function seeded(seed = 7) {
   return () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648
 }
-/** A whole round: deal seven faces and show every one of them. */
+/** A whole round: deal five faces and show every one of them. */
 function playRound(S: ReturnType<typeof freshState>, d: CastData, rand: () => number) {
   const faces = castDeal(S, d, rand)
   for (const f of faces) castShown(S, f.face)
@@ -52,13 +52,12 @@ describe('Cast Call data', () => {
 })
 
 describe('Cast Call rounds', () => {
-  it('deals seven different faces, easy first and hard last', () => {
+  it('deals five different faces: easy, medium, medium, hard, hard', () => {
     const S = freshState()
     const faces = castDeal(S, D, seeded())
     expect(faces).toHaveLength(CAST_FACES)
     expect(new Set(faces.map(f => f.face.id)).size).toBe(CAST_FACES)
-    expect(faces.slice(0, 2).every(f => f.face.tier === 'easy')).toBe(true)
-    expect(faces.slice(4).every(f => f.face.tier === 'hard')).toBe(true)
+    expect(faces.map(f => f.face.tier)).toEqual(['easy', 'medium', 'medium', 'hard', 'hard'])
     expect(S.cast?.runs).toBe(1)
   })
   it('no face twice in the first five rounds', () => {
@@ -107,22 +106,23 @@ describe('Cast Call rounds', () => {
     expect(castPoints(3, 1)).toBe(2)
     expect(castPoints(0, 4)).toBe(-4)
     expect(castClock(51_400)).toBe('0:51')
-    expect(castClock(60_000)).toBe('1:00')
+    expect(castClock(90_000)).toBe('1:30')
   })
-  it('time bonus: a point per 2 seconds left, only for all seven done with 21+ right', () => {
-    expect(castTimeBonus(true, 21, 18_500)).toBe(9)
-    expect(castTimeBonus(true, 28, 1_900)).toBe(0)
-    expect(castTimeBonus(true, 20, 30_000)).toBe(0)    // random tapping can't earn it
-    expect(castTimeBonus(false, 28, 30_000)).toBe(0)   // the buzzer ended the round
+  it('time bonus: a point per 2 seconds left, only for all five done with 16+ right', () => {
+    expect(castTimeBonus(true, 16, 18_500)).toBe(9)
+    expect(castTimeBonus(true, 20, 1_900)).toBe(0)
+    expect(castTimeBonus(true, 15, 30_000)).toBe(0)    // random tapping can't earn it
+    expect(castTimeBonus(false, 20, 30_000)).toBe(0)   // the buzzer ended the round
   })
-  it('a best from the old rules is cleared once, a new best is kept', () => {
+  it('bests from the old rules are cleared once in both games, a new best is kept', () => {
     const S = freshState()
-    S.gameBest = { cast: 31, six: 4 }
-    S.cast = { runs: 6, seen: {} }
+    S.gameBest = { cast: 31, lineup: 24, six: 4 }
+    S.cast = { runs: 6, seen: {}, v: 2 }   // 7 faces in 60 s
     castRulesUpdate(S)
     expect(S.gameBest).toEqual({ six: 4 })
     S.gameBest.cast = 12
+    S.gameBest.lineup = 9
     castRulesUpdate(S)
-    expect(S.gameBest.cast).toBe(12)
+    expect(S.gameBest).toEqual({ cast: 12, lineup: 9, six: 4 })
   })
 })

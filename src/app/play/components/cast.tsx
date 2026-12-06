@@ -1,6 +1,6 @@
 'use client'
-/* Cast Call: seven faces, nine posters each, one minute. Logic: lib/cast.ts; prototype: docs/prototypes/credit-check/play.html.
-   Line-up, the same game reversed (seven posters, nine faces each): lib/lineup.ts; mock-ups: docs/prototypes/line-up/. */
+/* Cast Call: five faces, nine posters each, 90 seconds. Logic: lib/cast.ts; prototype: docs/prototypes/credit-check/play.html.
+   Line-up, the same game reversed (five posters, nine faces each): lib/lineup.ts; mock-ups: docs/prototypes/line-up/. */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { CAST_BONUS, CAST_FACES, CAST_LOW, CAST_PERFECT_POINTS, CAST_PICKS, CAST_TIME, CAST_TIME_MIN_RIGHT, RULES_EVENT, castClock, castPoints, castTimeBonus } from '../lib/cast'
 import type { Ctl } from './types'
@@ -234,7 +234,7 @@ export function CastPlay({ ctl, top }: { ctl: Ctl; top: (title?: React.ReactNode
     const time = castTimeBonus(r.done, r.right, r.left)
     const base = r.score - perfect
     r.score += time
-    const timeMissed = r.done && !time && r.left >= 2000   // finished early but under 21 right: say why there's no time bonus
+    const timeMissed = r.done && !time && r.left >= 2000   // finished early but under 16 right: say why there's no time bonus
     ctl.castFinish({ score: r.score, right: r.right, wrong: r.wrong, missed: r.missed, grids: r.grids, done: r.done, ms: Math.round(r.used), base, perfect, time })
     setEnd({ score: r.score, prev, first, right: r.right, wrong: r.wrong, missed: r.missed, grids: r.grids, done: r.done, ms: r.used, base, perfect, time, timeMissed, log: r.log })
     if (still() || r.score <= 0) { setBig(r.score); return }
@@ -259,22 +259,26 @@ export function CastPlay({ ctl, top }: { ctl: Ctl; top: (title?: React.ReactNode
     return () => window.removeEventListener('keydown', key)
   })
 
-  // The end screen's faces: as big as the space allows (3 a row up to 12, then 4, then smaller; Eran).
-  // Line-up's posters: four a row, as tall as two rows allow.
+  // The end screen's faces: as big as the space allows (3 a row up to 12, then 4, then smaller; Eran),
+  // up to 110px when there are 6 or fewer (5 a round since 2026-12-06), 92 otherwise.
+  // Line-up's posters: four a row, or three for 5–6 (so five sit 3 over 2, not 4 and one alone), as tall as the rows allow.
   useLayoutEffect(() => {
     const box = facesBox.current, grid = facesGrid.current
     if (!end || !box || !grid) return
+    grid.style.maxWidth = ''
     const n = grid.children.length, W = grid.clientWidth
     const H = box.clientHeight - (box.querySelector('h2')?.offsetHeight ?? 0) - 14 - 9   // 9: the x/4 badge hangs below the last row
     if (lu) {
-      const rows = Math.ceil(n / 4)
-      grid.style.setProperty('--pw', `${Math.floor(Math.min((W - 6 - 30) / 4, (H - (rows - 1) * 18) / rows / 1.5))}px`)
+      const cols = n === 5 || n === 6 ? 3 : 4, rows = Math.ceil(n / cols)
+      const pw = Math.floor(Math.min((W - 6 - (cols - 1) * 10) / cols, (H - (rows - 1) * 18) / rows / 1.5))
+      grid.style.setProperty('--pw', `${pw}px`)
+      grid.style.maxWidth = `${cols * pw + (cols - 1) * 10 + 6}px`   // the posters wrap at `cols` a row (6: the row's padding)
       return
     }
     const options: [number, number][] = n <= 12 ? [[3, 64], [4, 54], [5, 44], [6, 36], [7, 30]] : [[4, 54], [5, 44], [6, 36], [7, 30]]
     for (const [cols, least] of options) {
       const rows = Math.ceil(n / cols)
-      const size = Math.min(cols === 3 ? 92 : 76, Math.floor((W - (cols - 1) * 10) / cols) - 6, Math.floor((H - (rows - 1) * 18) / rows))
+      const size = Math.min(cols === 3 ? (n <= 6 ? 110 : 92) : 76, Math.floor((W - (cols - 1) * 10) / cols) - 6, Math.floor((H - (rows - 1) * 18) / rows))
       if (size >= least || cols === 7) {
         grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`
         grid.style.setProperty('--fs', `${Math.max(28, size)}px`)
@@ -304,10 +308,11 @@ export function CastPlay({ ctl, top }: { ctl: Ctl; top: (title?: React.ReactNode
           </div>
           {(end.perfect > 0 || end.time > 0 || end.timeMissed) && (
             <p className="cast-sum">
-              {end.base} from {lu ? 'faces' : 'posters'}
-              {end.perfect > 0 && <> · <b>+{end.perfect}</b> perfect {end.perfect === CAST_PERFECT_POINTS ? 'grid' : 'grids'}</>}
-              {end.time > 0 && <> · <b>+{end.time}</b> time</>}
-              {end.timeMissed && <> · time bonus needs {CAST_TIME_MIN_RIGHT} right</>}
+              {/* each piece stays whole when the line wraps */}
+              <span>{end.base} from {lu ? 'faces' : 'posters'}</span>
+              {end.perfect > 0 && <> · <span><b>+{end.perfect}</b> perfect {end.perfect === CAST_PERFECT_POINTS ? 'grid' : 'grids'}</span></>}
+              {end.time > 0 && <> · <span><b>+{end.time}</b> time</span></>}
+              {end.timeMissed && <> · <span>time bonus needs {CAST_TIME_MIN_RIGHT} right</span></>}
             </p>
           )}
           <div className="cast-stats">
