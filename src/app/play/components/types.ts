@@ -6,6 +6,7 @@ import type { Format, Huh, HuhAnswer, Hunch, Pair, PickReaction, PlayState, Titl
 import type { BlockType, Cup, SpecialType } from '../lib/blocks'
 import type { CastAsk } from '../lib/cast'
 import type { SixChain } from '../lib/six'
+import type { HiloTitle } from '../lib/hilo'
 
 export type Screen =
   | 'intro' | 'setup' | 'duel' | 'hunch' | 'huh'
@@ -105,11 +106,12 @@ export interface OtherRun {
  * or lower? Right: `b` becomes the known one and a new challenger arrives.
  */
 export interface HiloRun {
-  a: Title; b: Title
+  a: HiloTitle; b: HiloTitle
   streak: number; target: number
   step: 'guess' | 'reveal'
   last: { correct: boolean; guess: 'higher' | 'lower' } | null
-  seen: Title[]
+  /** Every title of the run in order: the first known one, then each challenger. */
+  seen: HiloTitle[]
 }
 
 export interface GameRun {

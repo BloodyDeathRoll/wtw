@@ -1,8 +1,9 @@
 'use client'
 /* The three season games' play screens. Logic and content: lib/games.ts; actions: PlayApp. */
-import { useEffect, useRef, useState } from 'react'
-import { LEVELS, OTHER_OPTIONS_FROM, blindChips, hiloValue, otherPoints, sideClues, titleSearch } from '../lib/games'
-import type { Ctl } from './types'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { OTHER_OPTIONS_FROM, blindChips, otherPoints, sideClues, titleSearch } from '../lib/games'
+import { HILO_ASK, HILO_LEVELS, hiloShow } from '../lib/hilo'
+import type { Ctl, HiloRun } from './types'
 import { Poster, SaveRibbon, ShareButton } from './ui'
 
 /** How long a finished screen takes to leave before the next one comes in (play.css, .blind-leave). */
@@ -185,43 +186,112 @@ export function OtherPlay({ ctl }: { ctl: Ctl }) {
 export function HiloPlay({ ctl }: { ctl: Ctl }) {
   const g = ctl.ui.game!
   const h = g.hilo!
-  const mode = LEVELS.hilo[g.level ?? 0].mode ?? 'rating'
+  const { mode } = HILO_LEVELS[g.level ?? 0]
+  const ask = HILO_ASK[mode]
   const shown = h.step === 'reveal'
-  const fmt = (v: number) => (mode === 'year' ? String(v) : `★ ${v.toFixed(1)}`)
-  const [up, down] = mode === 'year' ? ['Later', 'Earlier'] : ['Higher', 'Lower']
   const over = shown && (!h.last?.correct || h.streak >= h.target)
+  const cleared = shown && h.streak >= h.target
+  // Years run the other way: later is down the timeline (as before).
+  const [upArrow, downArrow] = mode === 'year' ? ['↓', '↑'] : ['↑', '↓']
+  const duel = useRef<HTMLDivElement>(null)
+  // Measured on the question, then kept for the answer: the posters don't jump between the two.
+  useHiloFit(duel, h.b.id)
   return (
     <div className="gstage hilo">
-      <div className="ptsrow"><span>In a row: <b>{h.streak}</b></span><span>{h.target} clears the level</span></div>
-      <div className="duel" style={{ padding: 0, width: '100%' }}>
+      <HiloTrail h={h} />
+      <div ref={duel} className="duel" style={{ padding: 0, width: '100%' }}>
         <div className="side">
           <SaveRibbon ctl={ctl} t={h.a} from="hilo" />
           <ShareButton ctl={ctl} t={h.a} />
           <div className="pick"><Poster t={h.a} /><div><div className="nm">{h.a.title}</div></div></div>
-          <div className="hilo-val">{fmt(hiloValue(h.a, mode))}</div>
+          <div className="hilo-val">{hiloShow(mode, h.a.hv)}</div>
         </div>
         <div className="side">
           <SaveRibbon ctl={ctl} t={h.b} from="hilo" />
           <ShareButton ctl={ctl} t={h.b} />
           <div className={`pick${shown ? (h.last?.correct ? ' chosen' : ' wrong') : ''}`}><Poster t={h.b} /><div><div className="nm">{h.b.title}</div></div></div>
-          <div className="hilo-val">{shown ? fmt(hiloValue(h.b, mode)) : '?'}</div>
+          <div className="hilo-val">{shown ? hiloShow(mode, h.b.hv) : '?'}</div>
         </div>
       </div>
       {!shown ? (
         <>
-          <h2 className="gq">{mode === 'year' ? `Did ${h.b.title} come out earlier or later?` : `Is ${h.b.title} rated higher or lower?`}</h2>
+          {/* The title is already under the poster: the question stays short so long titles fit (Eran, 2026-12-06). */}
+          <h2 className="gq">{ask.q}</h2>
           <div className="row-btns" style={{ width: '100%' }}>
-            <button className="opt primary" onClick={() => ctl.hiloPick('higher')}>{mode === 'year' ? '↓' : '↑'} {up}</button>
-            <button className="opt" onClick={() => ctl.hiloPick('lower')}>{mode === 'year' ? '↑' : '↓'} {down}</button>
+            <button className="opt primary" onClick={() => ctl.hiloPick('higher')}>{upArrow} {ask.up}</button>
+            <button className="opt" onClick={() => ctl.hiloPick('lower')}>{downArrow} {ask.down}</button>
           </div>
-          <p className="q" style={{ textAlign: 'center' }}>{mode === 'year' ? 'Release year' : 'TMDB audience rating'}</p>
+          <p className="q" style={{ textAlign: 'center' }}>{ask.what}</p>
         </>
       ) : (
         <>
-          <div className={`verdict-tag ${h.last?.correct ? 'ok' : 'no'}`}>{h.last?.correct ? '✓ Right' : '✗ Not this time'}</div>
+          <div className={`verdict-tag big ${h.last?.correct ? 'ok' : 'no'}`}>
+            {cleared ? `✓ ${h.streak} in a row · Level cleared` : h.last?.correct ? `✓ Right · ${h.streak} in a row` : `✗ Not this time · ${h.streak} in a row`}
+          </div>
           <button className="cta" onClick={ctl.hiloNext}>{over ? 'See your run' : 'Next challenger'}</button>
         </>
       )}
     </div>
   )
+}
+
+/**
+ * The streak you can't miss (Eran, 2026-12-06: a friend missed the old "In a
+ * row: 2"): the count, then one slot per answer the level needs. Each right
+ * answer drops its poster into the next slot; the last slot shows the goal.
+ */
+function HiloTrail({ h }: { h: HiloRun }) {
+  const shown = h.step === 'reveal'
+  const wrong = shown && !h.last?.correct
+  const slots = Array.from({ length: h.target }, (_, k) => {
+    if (k < h.streak) {
+      const t = h.seen[k + 1]
+      return (
+        <i key={k} className={`on${shown && h.last?.correct && k === h.streak - 1 ? ' new' : ''}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- TMDB CDN, as Poster */}
+          {t.poster_path && <img src={`https://image.tmdb.org/t/p/w92${t.poster_path}`} alt="" />}
+        </i>
+      )
+    }
+    if (k === h.streak && wrong) return <i key={k} className="miss" />
+    if (k === h.streak && !shown) return <i key={k} className="next" />
+    if (k === h.target - 1) return <i key={k} className="goal" data-n={h.target} />
+    return <i key={k} />
+  })
+  return (
+    <div className="hl-trail" role="img" aria-label={`${h.streak} in a row. ${h.target} clears the level.`}>
+      <div className={`hl-count${h.streak ? '' : ' zero'}`}><b>{h.streak}</b><span>IN A ROW</span></div>
+      <div className={`hl-slots${shown && h.streak >= h.target ? ' full' : ''}`}>{slots}</div>
+    </div>
+  )
+}
+
+/**
+ * Long titles on a small phone: if the screen overflows, the names go to 14px,
+ * then both posters shrink together (down to 96px wide) until it fits. The
+ * ribbon and share button follow the poster's corners (play.css, .hilo .duel.fit).
+ */
+function useHiloFit(duel: React.RefObject<HTMLDivElement | null>, key: string) {
+  useLayoutEffect(() => {
+    const el = duel.current, screen = el?.closest('.screen')
+    if (!el || !screen) return
+    const fit = () => {
+      el.classList.remove('tight', 'fit')
+      el.style.removeProperty('--hl-w')
+      const over = () => screen.scrollHeight > screen.clientHeight + 1
+      if (!over()) return
+      el.classList.add('tight')
+      const col = el.querySelector('.side')?.getBoundingClientRect().width ?? 0
+      let w = col
+      while (over() && w > 96) {
+        w -= 4
+        el.classList.add('fit')
+        el.style.setProperty('--hl-w', `${w}px`)
+      }
+    }
+    fit()
+    // A rotated or resized phone measures again, on whatever is showing.
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
+  }, [duel, key])
 }

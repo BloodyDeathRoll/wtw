@@ -32,8 +32,9 @@ import {
   knockoutUnseen, knockoutNext, blockLines, genreName, type BlockType,
 } from '../lib/blocks'
 import type { PlayEvent } from '../lib/events'
-import { LEVELS, blindDeck, otherDeck, hiloNext as hiloChallenger, hiloValue, markServed, options, otherPoints, type GameKind } from '../lib/games'
+import { LEVELS, blindDeck, otherDeck, markServed, options, otherPoints, type GameKind } from '../lib/games'
 import { editionByKey, editionDeck, editionName, editionScores, nextEdition } from '../lib/editions'
+import { HILO_LEVELS, hiloPick as hiloChallenger, hiloPools, type HiloData, type HiloTitle } from '../lib/hilo'
 import type { SavedPlay } from '../lib/server'
 import { readLocal, usePersistence } from './persist'
 import { demoStateAt } from '../lib/demo'
@@ -128,6 +129,10 @@ export default function PlayApp({ user, existingUser, chatReady = false, voiceIn
   const castData = useRef<CastData | null>(null)
   /** Line-up's posters (~200 KB): the same, loaded when Line-up first starts. */
   const lineupData = useRef<LineupData | null>(null)
+  /** Higher or Lower's titles, level by level. Loaded the first time the game starts (`loadHilo`). */
+  const hiloData = useRef<HiloTitle[][] | null>(null)
+  /** True while a run waits for those titles (`withHilo`). */
+  const hiloStarting = useRef(false)
   const [savedSet, setSaved] = useState<Set<string>>(() => new Set())
   useEffect(() => {
     setSaved(savedIds())   // the device's copy first, then the account's list for signed-in players
@@ -291,9 +296,10 @@ export default function PlayApp({ user, existingUser, chatReady = false, voiceIn
     gp.plays++
     S.gamePlays++
     const before = gp.level
-    gp.level = Math.min(5, gp.level + 1)
+    const top = d.levels.length || 5
+    gp.level = Math.min(top, gp.level + 1)
     note(S, `Finished ${d.name} (level ${before + 1}). ${summary.big ?? ''}`.trim())
-    return { ...g, phase: 'over', summary, newLevel: gp.level > before && gp.level < 5 ? d.levels[gp.level] : null }
+    return { ...g, phase: 'over', summary, newLevel: gp.level > before && gp.level < top ? d.levels[gp.level] : null }
   }
 
   function betAdvance(g: GameRun): GameRun {
@@ -375,10 +381,23 @@ export default function PlayApp({ user, existingUser, chatReady = false, voiceIn
       deck.forEach(t => markServed(S, 'other', t.id))
       return { ...base, other: { deck, i: 0, clue: 1, opts: options(T, deck[0]), wrong: [], step: 'guess', points: 0, last: null, knewEarly: 0, res: [] } }
     }
-    const a = hiloChallenger(S, T, lv, null), b = a && hiloChallenger(S, T, lv, a)
-    if (!a || !b) { toast('New rounds every Monday. You\'ve played them all for now.'); return null }
+    const hl = HILO_LEVELS[Math.min(level, HILO_LEVELS.length - 1)], pool = hiloData.current?.[HILO_LEVELS.indexOf(hl)] ?? []
+    const a = hiloChallenger(S, pool, hl, null), b = a && hiloChallenger(S, pool, hl, a)
+    if (!a || !b) { toast('You\'ve played every title at this level for now. More are coming.'); return null }
     markServed(S, 'hilo', a.id); markServed(S, 'hilo', b.id)
     return { ...base, hilo: { a, b, streak: 0, target: lv.size, step: 'guess', last: null, seen: [a, b] } }
+  }
+
+  /** Higher or Lower's titles (data/higher-or-lower.json), loaded once, on first use. */
+  async function loadHilo() {
+    hiloData.current ??= hiloPools((await import('../data/higher-or-lower.json')).default as HiloData, T)
+  }
+  /** Starts a Higher or Lower run once its titles are in. A second tap while they load does nothing (it would deal, and use up, two more titles). */
+  function withHilo(play: () => void) {
+    if (hiloStarting.current) return
+    hiloStarting.current = true
+    loadHilo().then(play, () => toast('Higher or Lower didn\'t load. Check your connection and try again.'))
+      .finally(() => { hiloStarting.current = false })
   }
 
   /** Next Blind story, or the round's result: what the stories alone got a yes, and what the covers changed. */
@@ -601,10 +620,14 @@ export default function PlayApp({ user, existingUser, chatReady = false, voiceIn
       const genre = blockGenre(S, T, type, S.block)
       if (type !== 'plain') note(S, `Step ${S.block}: ${BLOCKS[type].name}`)
       if (isGameStep(type)) {
-        const g = initGame(type, 0, true)
-        if (!g) { set(duelPatch({ blockType: 'plain', done: null, resume: null })); commit(); return }
-        set({ blockType: type, blockGenre: null, done: null, resume: null, game: g, screen: 'game' })
-        commit()
+        const play = () => {
+          const g = initGame(type, 0, true)
+          if (!g) { set(duelPatch({ blockType: 'plain', done: null, resume: null })); commit(); return }
+          set({ blockType: type, blockGenre: null, done: null, resume: null, game: g, screen: 'game' })
+          commit()
+        }
+        if (type === 'hilo') withHilo(play)
+        else play()
         return
       }
       if (type === 'showdown') {
@@ -850,17 +873,17 @@ export default function PlayApp({ user, existingUser, chatReady = false, voiceIn
     hiloPick(guess) {
       const g = ui.game, h = g?.hilo
       if (!g || !h || h.step !== 'guess') return
-      const mode = LEVELS.hilo[g.level ?? 0].mode ?? 'rating'
-      const correct = (hiloValue(h.b, mode) > hiloValue(h.a, mode)) === (guess === 'higher')
+      const mode = HILO_LEVELS[g.level ?? 0].mode
+      const correct = (h.b.hv > h.a.hv) === (guess === 'higher')
       set({ game: { ...g, hilo: { ...h, step: 'reveal', streak: h.streak + (correct ? 1 : 0), last: { correct, guess } } } })
       commit([{ kind: 'hilo', item_key: `${h.a.id}|${h.b.id}`, payload: { known: h.a.id, challenger: h.b.id, guess, correct, mode } }])
     },
     hiloNext() {
       const g = ui.game, h = g?.hilo
       if (!g || !h) return
-      const lv = LEVELS.hilo[g.level ?? 0]
+      const lv = g.level ?? 0
       // The challenger becomes the known one; a new challenger arrives.
-      const nxt = h.last?.correct && h.streak < h.target ? hiloChallenger(S, T, lv, h.b) : null
+      const nxt = h.last?.correct && h.streak < h.target ? hiloChallenger(S, hiloData.current?.[lv] ?? [], HILO_LEVELS[lv], h.b) : null
       if (nxt) {
         markServed(S, 'hilo', nxt.id)
         set({ game: { ...g, hilo: { ...h, a: h.b, b: nxt, step: 'guess', last: null, seen: [...h.seen, nxt] } } })
@@ -914,9 +937,14 @@ export default function PlayApp({ user, existingUser, chatReady = false, voiceIn
       }
       const lv = (S.games[g.id] ??= { level: 0, plays: 0 }).level
       if (g.id === 'blind' || g.id === 'other' || g.id === 'hilo') {
-        const run = initGame(g.id, Math.min(lv, 4), false)
-        if (run) set({ game: { ...run, k0: g.k0 } })
-        commit()
+        const id = g.id
+        const play = () => {
+          const run = initGame(id, Math.min(lv, LEVELS[id].length - 1), false)
+          if (run) set({ game: { ...run, k0: g.k0 } })
+          commit()
+        }
+        if (id === 'hilo') withHilo(play)
+        else play()
         return
       }
       if (g.id === 'bet') {

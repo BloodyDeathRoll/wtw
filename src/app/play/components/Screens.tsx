@@ -9,6 +9,7 @@ import {
 } from '../lib/brain'
 import { BLOCKS, PICKS_PER_BLOCK, ROUND_NAMES, genreName, isGameStep, seasonDone, type Cup } from '../lib/blocks'
 import { editionScores, editionsFor } from '../lib/editions'
+import { LEVELS } from '../lib/games'
 import type { Ctl } from './types'
 import { AxisRow, Icon, Marked, Poster, SaveRibbon, ShareButton, TopBar } from './ui'
 import { TAB_SCROLL } from '@/app/components/TabBar'
@@ -467,7 +468,8 @@ function BlockDoneScreen({ ctl, top }: { ctl: Ctl; top: React.ReactNode }) {
           const lvl = ctl.S.games[d.type]?.level ?? 1
           // The Other Side has editions now, not five levels: count the ones not played yet.
           const eds = d.type === 'other' ? editionsFor(ctl.S, ctl.T).filter(e => editionScores(ctl.S)[e.key] === undefined).length : 0
-          const line = d.type !== 'other' ? `${5 - lvl} more level${5 - lvl === 1 ? '' : 's'} of ${gd.name}`
+          const left = LEVELS[d.type as 'blind' | 'hilo'].length - lvl // Higher or Lower has 15 levels, the others 5
+          const line = d.type !== 'other' ? `${left} more level${left === 1 ? '' : 's'} of ${gd.name}`
             : eds ? `${eds} edition${eds === 1 ? '' : 's'} of ${gd.name}` : `More of ${gd.name}`
           return (
             <button className="unlock-strip" style={{ ['--ga' as string]: gd.acc }} onClick={() => ctl.startGame(d.type as 'blind' | 'other' | 'hilo')}>
