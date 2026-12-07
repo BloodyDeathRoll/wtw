@@ -10,6 +10,7 @@ import {
   runInstall,
   type InstallOffer,
 } from "../install";
+// The You tab's sheet, shared on purpose: a change to the You sheets changes this one too.
 import s from "@/app/you/you.module.css";
 
 /** The sheets' display face (YouCards.tsx). */
@@ -48,12 +49,23 @@ export function InstallPrompt() {
     };
   }, []);
 
-  if (!offer) return null;
-
   const dismiss = () => {
     markInstallSeen(); // answered: a reload won't ask again
     setOffer(null);
   };
+
+  // Escape is "Not now", like a tap on the dark area.
+  useEffect(() => {
+    if (!offer) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") dismiss();
+    };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, [offer]);
+
+  if (!offer) return null;
+
   const install = async () => {
     setBusy(true);
     await runInstall().catch(() => false); // cancelled, or the offer went stale
