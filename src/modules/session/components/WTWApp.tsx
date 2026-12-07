@@ -55,8 +55,7 @@ import { AppMenu, VOICES, type Voice } from "./AppMenu";
 import { FEED_START_TYPE, contentTypeKey, isContentType, type ContentType } from "@/lib/content-type";
 import { LEAVE_TIMEOUT_MS, RouteLoading } from "@/app/components/RouteLoading";
 import { HeaderSearch } from "@/app/components/HeaderSearch";
-import { chatMode, fastTabsEnabled, forYouV3Enabled, installPromptEnabled, navHistoryEnabled, navTabsEnabled } from "@/lib/flags";
-import { InstallPrompt } from "./InstallPrompt";
+import { chatMode, fastTabsEnabled, forYouV3Enabled, navHistoryEnabled, navTabsEnabled } from "@/lib/flags";
 import { holdsTwenty } from "../recommendations/held-twenty";
 import { refreshIfStale } from "@/lib/fast-tabs";
 import { markInApp, stageHref, stageOfAddress } from "@/modules/session/nav-history";
@@ -1127,8 +1126,6 @@ export default function WTWApp({
 
   return (
     <AppShell tabs={activeTab && <TabBar active={activeTab} atRoot={stage !== "ratings"} user={user} onTab={onTab} />}>
-      {/* Not over the first-run intro or a voice call. */}
-      {installPromptEnabled() && stage !== "intro" && !voiceOpen && <InstallPrompt />}
       {stage === "intro" ? (
         <IntroVoice
           text={GAMES_INTRO_MESSAGE}

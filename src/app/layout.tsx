@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import Analytics from "./Analytics";
 import { installPromptEnabled } from "@/lib/flags";
+import { InstallPrompt } from "@/modules/session/components/InstallPrompt";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -73,6 +74,8 @@ export default function RootLayout({
           />
         )}
         {children}
+        {/* Every page, signed in or not: a new visitor lands on the public home page. */}
+        {installPromptEnabled() && <InstallPrompt />}
         <Analytics />
       </body>
     </html>
