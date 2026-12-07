@@ -117,6 +117,7 @@ NAV_HISTORY=             # v3 N1: Back retraces your steps (needs NAV_TABS; clie
 RESEND_API_KEY=          # v3 Y2: "Send us feedback" emails (Resend, sending access only). Unset = the feedback row is hidden
 FEEDBACK_TO=             # v3 Y2: the team's feedback inbox (YOU.md DEC-5)
 NEXT_PUBLIC_GA_ID=       # GA4 measurement id (G-…); unset = no analytics. Baked in at build: redeploy to change
+INSTALL_PROMPT=          # the add-to-home-screen sheet (src/modules/session/install.ts). Unset = off; client-side, redeploy to change
 ```
 
 ## Commands

@@ -92,3 +92,12 @@ export function searchV3Enabled(): boolean {
 export function fastTabsEnabled(): boolean {
   return isOn(process.env.FAST_TABS)
 }
+
+/**
+ * The add-to-home-screen sheet (src/modules/session/components/InstallPrompt.tsx, after Rosa's). Off by default: no
+ * sheet, and Chrome's own install offer is left alone. The client reads it too (next.config.ts `env`), so a change
+ * needs a redeploy.
+ */
+export function installPromptEnabled(): boolean {
+  return isOn(process.env.INSTALL_PROMPT)
+}

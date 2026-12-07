@@ -1,0 +1,98 @@
+/**
+ * Add-to-home-screen offer, made when WTW runs in a browser tab rather than as the installed PWA (ported from
+ * Rosa's web/src/install.ts). The sheet keeps offering itself until the user answers it, then stays quiet for the
+ * rest of that tab session: the flag lives in sessionStorage, which survives a reload but not a fresh launch.
+ * Behind INSTALL_PROMPT (src/lib/flags.ts). layout.tsx captures Chrome's event before the app hydrates.
+ */
+
+const SEEN_KEY = "wtw.install.seen";
+export const INSTALLABLE_EVENT = "wtw:installable";
+
+/** Chrome's deferred install event: not in lib.dom, and usable only once. */
+interface BeforeInstallPromptEvent extends Event {
+  prompt(): Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+
+type BipWindow = Window & { __WTW_BIP?: BeforeInstallPromptEvent | null };
+
+/**
+ * "prompt" = Chromium shows its own dialog. "chrome" = Samsung Internet, sent to Chrome to install (samsungAndroid).
+ * "ios" / "firefox" can install but expose no API, so we say where the control is. Other browsers get nothing.
+ */
+export type InstallOffer = "prompt" | "chrome" | "ios" | "firefox";
+
+function deferred(): BeforeInstallPromptEvent | null {
+  return (window as BipWindow).__WTW_BIP ?? null;
+}
+
+/** Already the installed app (Android/desktop standalone, or iOS's own flag): nothing to offer. */
+function installed(): boolean {
+  return (
+    matchMedia("(display-mode: standalone)").matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true
+  );
+}
+
+/** Only Safari can add to the iOS home screen; Chrome/Firefox/Edge on iOS lack the Share > Add to Home Screen entry. */
+function iosSafari(): boolean {
+  const ua = navigator.userAgent;
+  const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); // iPadOS
+  return isIos && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+}
+
+/** Firefox never fires beforeinstallprompt. On Android it installs from its own menu; desktop Firefox can't install. */
+function firefoxAndroid(): boolean {
+  const ua = navigator.userAgent;
+  return /Firefox\//.test(ua) && /Android/.test(ua);
+}
+
+/**
+ * Samsung Internet fires beforeinstallprompt, but Play Protect on Android 14+ blocks the app it installs as unsafe
+ * (SamsungInternet/support#123, seen on Rosa). Chrome's install is clean, so these users install from Chrome.
+ */
+function samsungAndroid(): boolean {
+  const ua = navigator.userAgent;
+  return /SamsungBrowser\//.test(ua) && /Android/.test(ua);
+}
+
+/** What (if anything) to offer right now, unprompted. */
+export function installOffer(): InstallOffer | null {
+  try {
+    if (sessionStorage.getItem(SEEN_KEY) === "1") return null;
+  } catch {
+    // storage blocked (private mode): offering once per page load is fine
+  }
+  if (installed()) return null;
+  if (samsungAndroid()) return "chrome";
+  if (deferred()) return "prompt";
+  if (iosSafari()) return "ios";
+  return firefoxAndroid() ? "firefox" : null;
+}
+
+/** This tab session has been asked, so a reload stays quiet. */
+export function markInstallSeen(): void {
+  try {
+    sessionStorage.setItem(SEEN_KEY, "1");
+  } catch {
+    // worst case the sheet comes back on the next reload
+  }
+}
+
+/** Reopen WTW in Chrome through an Android intent link. No Chrome on the phone: Chrome's Play Store page. */
+export function openInChrome(): void {
+  const fallback = encodeURIComponent("https://play.google.com/store/apps/details?id=com.android.chrome");
+  location.href =
+    `intent://${location.host}${location.pathname}${location.search}` +
+    `#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${fallback};end`;
+}
+
+/** Hand over to Chrome's install dialog. Resolves once the user answered it; the event is spent either way. */
+export async function runInstall(): Promise<boolean> {
+  const e = deferred();
+  if (!e) return false;
+  (window as BipWindow).__WTW_BIP = null;
+  await e.prompt();
+  const { outcome } = await e.userChoice;
+  return outcome === "accepted";
+}
