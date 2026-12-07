@@ -26,6 +26,7 @@ const nextConfig: NextConfig = {
     FOR_YOU_V3: process.env.FOR_YOU_V3 ?? "",
     SEARCH_V3: process.env.SEARCH_V3 ?? "",
     FAST_TABS: process.env.FAST_TABS ?? "",
+    INSTALL_PROMPT: process.env.INSTALL_PROMPT ?? "",
   },
   // v3 F8 (FAST_TABS, src/lib/flags.ts): a page you left a few minutes ago is reused from the router's memory, not
   // rendered again; src/lib/fast-tabs.ts refreshes it after a write. Read at build, like the flags above. Off: none

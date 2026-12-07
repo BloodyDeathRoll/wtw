@@ -1,0 +1,95 @@
+"use client";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { Bebas_Neue } from "next/font/google";
+import {
+  INSTALLABLE_EVENT,
+  installOffer,
+  markInstallSeen,
+  openInChrome,
+  runInstall,
+  type InstallOffer,
+} from "../install";
+import s from "@/app/you/you.module.css";
+
+/** The sheets' display face (YouCards.tsx). */
+const bebas = Bebas_Neue({ subsets: ["latin"], weight: "400", variable: "--font-bebas" });
+
+const SETTLE_MS = 1500; // let the first screen land before a sheet slides over it
+
+/**
+ * Add-to-home-screen sheet (Rosa's InstallPrompt, in the You tab's sheet look), offered until it is answered
+ * (see ../install.ts). Chromium gets a button wired to its own install dialog; iOS Safari and Firefox for
+ * Android get the one sentence that says where their control is.
+ */
+export function InstallPrompt() {
+  const [offer, setOffer] = useState<InstallOffer | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let armed = false;
+    const evaluate = () => {
+      if (!armed) return;
+      const next = installOffer();
+      if (next) setOffer(next); // marked seen only once answered, not on sight
+    };
+    const onInstalled = () => setOffer(null);
+    // Chrome's offer often lands after mount; layout.tsx re-broadcasts it.
+    addEventListener(INSTALLABLE_EVENT, evaluate);
+    addEventListener("appinstalled", onInstalled);
+    const t = setTimeout(() => {
+      armed = true;
+      evaluate();
+    }, SETTLE_MS);
+    return () => {
+      clearTimeout(t);
+      removeEventListener(INSTALLABLE_EVENT, evaluate);
+      removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
+
+  if (!offer) return null;
+
+  const dismiss = () => {
+    markInstallSeen(); // answered: a reload won't ask again
+    setOffer(null);
+  };
+  const install = async () => {
+    setBusy(true);
+    await runInstall().catch(() => false); // cancelled, or the offer went stale
+    setBusy(false);
+    dismiss();
+  };
+
+  return createPortal(
+    <div className={bebas.variable}>
+      <div className={s.sheetBg} onClick={dismiss} />
+      <div className={s.sheet} role="dialog" aria-modal="true" aria-labelledby="install-h">
+        <h3 id="install-h">Install WTW</h3>
+        {offer === "ios" ? (
+          <p>Tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>.</p>
+        ) : offer === "firefox" ? (
+          <p>Open Firefox’s <b>menu</b>, then <b>Install</b> (older versions call it <b>Add to Home screen</b>).</p>
+        ) : offer === "chrome" ? (
+          <p>Google Play Protect blocks apps installed from Samsung Internet. Open WTW in <b>Chrome</b> and install it there.</p>
+        ) : (
+          <p>Opens full screen, straight from your home screen.</p>
+        )}
+        {offer === "prompt" ? (
+          <>
+            <button type="button" className={s.sheetCta} autoFocus disabled={busy} onClick={() => void install()}>Install</button>
+            <button type="button" className={s.sheetOpt} onClick={dismiss}>Not now</button>
+          </>
+        ) : offer === "chrome" ? (
+          <>
+            <button type="button" className={s.sheetCta} autoFocus onClick={() => { dismiss(); openInChrome(); }}>Open in Chrome</button>
+            <button type="button" className={s.sheetOpt} onClick={dismiss}>Not now</button>
+          </>
+        ) : (
+          <button type="button" className={s.sheetCta} autoFocus onClick={dismiss}>Got it</button>
+        )}
+      </div>
+    </div>,
+    document.body,
+  );
+}
