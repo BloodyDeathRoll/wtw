@@ -105,9 +105,10 @@ export function InstallPrompt() {
         ) : (
           <p>Opens full screen, straight from your home screen.</p>
         )}
+        {/* Open WTW doesn't count as an answer: if the phone keeps the page in the browser, the sheet comes back. */}
         {offer === "open" ? (
           <>
-            <button type="button" className={s.sheetCta} autoFocus onClick={() => { dismiss(); openInstalledApp(); }}>Open WTW</button>
+            <button type="button" className={s.sheetCta} autoFocus onClick={() => { setOffer(null); openInstalledApp(); }}>Open WTW</button>
             <button type="button" className={s.sheetOpt} onClick={dismiss}>Not now</button>
           </>
         ) : offer === "prompt" ? (

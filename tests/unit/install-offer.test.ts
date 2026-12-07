@@ -36,10 +36,15 @@ describe('installOffer', () => {
     env('Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) SomeAdblockBrowser/3.0 Mobile Safari/537.36')
     expect(installOffer()).toBe('menu')
   })
-  it('offers nothing in Facebook’s or Instagram’s in-app browser', () => {
-    env(UA.chromeAndroid + ' [FBAN/FB4A;FBAV/400.0]')
-    expect(installOffer()).toBeNull()
-    env(UA.chromeAndroid + ' Instagram 300.0.0')
+  it.each([
+    ['Facebook', ' [FBAN/FB4A;FBAV/400.0]'],
+    ['Instagram', ' Instagram 300.0.0'],
+    ['TikTok', ' musical_ly_2023 BytedanceWebview TikTok'],
+    ['Snapchat', ' Snapchat/12.0'],
+    ['X', ' Twitter for Android'],
+    ['Line', ' Line/13.0.0'],
+  ])('offers nothing in %s’s in-app browser', (_, tail) => {
+    env(UA.chromeAndroid + tail)
     expect(installOffer()).toBeNull()
   })
   it('offers nothing while held (intro, voice call), and again once released', () => {

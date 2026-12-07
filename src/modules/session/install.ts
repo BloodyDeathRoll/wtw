@@ -40,9 +40,12 @@ export function holdInstallSheet(on: boolean): void {
   dispatchEvent(new Event(HOLD_EVENT));
 }
 
-/** Facebook's and Instagram's in-app browsers can't install, and their menu has no such item. */
+/**
+ * Social apps' in-app browsers can't install, and their menu has no such item. Not the generic `; wv`: some
+ * Android browsers are built on WebView and can.
+ */
 function inAppBrowser(): boolean {
-  return /FBAN|FBAV|Instagram/.test(navigator.userAgent);
+  return /FBAN|FBAV|Instagram|TikTok|musical_ly|Snapchat|Twitter|Line\//.test(navigator.userAgent);
 }
 
 const DETECT_TIMEOUT_MS = 1000; // the check can hang (e.g. under a permissions policy): then treat as not installed
@@ -52,13 +55,16 @@ const DETECT_TIMEOUT_MS = 1000; // the check can hang (e.g. under a permissions 
  * `related_applications` webapp entry (Chrome 84+ on Android); other browsers have no such API and stay false.
  */
 export async function detectInstalledApp(): Promise<boolean> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const timeout = new Promise<[]>((r) => setTimeout(() => r([]), DETECT_TIMEOUT_MS));
+    const timeout = new Promise<[]>((r) => (timer = setTimeout(() => r([]), DETECT_TIMEOUT_MS)));
     const apps =
       (await Promise.race([(navigator as RelatedAppsNavigator).getInstalledRelatedApps?.() ?? [], timeout])) ?? [];
     appInstalled = apps.some((a) => a.platform === "webapp");
   } catch {
     appInstalled = false;
+  } finally {
+    clearTimeout(timer);
   }
   return appInstalled;
 }
