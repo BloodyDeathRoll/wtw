@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Bebas_Neue } from "next/font/google";
 import {
+  HOLD_EVENT,
   INSTALLABLE_EVENT,
   detectInstalledApp,
   installOffer,
@@ -31,14 +32,21 @@ export function InstallPrompt() {
 
   useEffect(() => {
     let armed = false;
+    let disposed = false;
     const evaluate = () => {
-      if (!armed) return;
+      if (!armed || disposed) return;
       const next = installOffer();
       if (next) setOffer(next); // marked seen only once answered, not on sight
     };
     const onInstalled = () => setOffer(null);
+    // A hold hides the sheet without answering it; it comes back when the hold ends.
+    const onHold = () => {
+      setOffer(null);
+      evaluate();
+    };
     // Chrome's offer often lands after mount; layout.tsx re-broadcasts it.
     addEventListener(INSTALLABLE_EVENT, evaluate);
+    addEventListener(HOLD_EVENT, onHold);
     addEventListener("appinstalled", onInstalled);
     const t = setTimeout(() => {
       void detectInstalledApp().then(() => {
@@ -47,8 +55,10 @@ export function InstallPrompt() {
       });
     }, SETTLE_MS);
     return () => {
+      disposed = true;
       clearTimeout(t);
       removeEventListener(INSTALLABLE_EVENT, evaluate);
+      removeEventListener(HOLD_EVENT, onHold);
       removeEventListener("appinstalled", onInstalled);
     };
   }, []);

@@ -59,6 +59,7 @@ import { chatMode, fastTabsEnabled, forYouV3Enabled, navHistoryEnabled, navTabsE
 import { holdsTwenty } from "../recommendations/held-twenty";
 import { refreshIfStale } from "@/lib/fast-tabs";
 import { markInApp, stageHref, stageOfAddress } from "@/modules/session/nav-history";
+import { holdInstallSheet } from "@/modules/session/install";
 import { AskButton, TabBar, type Tab } from "@/app/components/TabBar";
 import rv from "../recommendations/RecommendationsView.module.css";
 import styles from "./WTWApp.module.css";
@@ -606,6 +607,11 @@ export default function WTWApp({
   const [favorites, setFavorites] = useState(conversation.favorites);
   const [input, setInput] = useState("");
   const [voiceOpen, setVoiceOpen] = useState(false);
+  // The install sheet (layout.tsx) stays off the first-run intro and a voice call.
+  useEffect(() => {
+    holdInstallSheet(stage === "intro" || voiceOpen);
+    return () => holdInstallSheet(false);
+  }, [stage, voiceOpen]);
   const [voicePrimer, setVoicePrimer] = useState<string | null>(null);
   // "Both" until the person picks (then this device remembers the choice for this account, below). The first feed after the
   // onboarding is built for both (src/modules/engine/first-feed.ts), so opening on Movies cost a second build.

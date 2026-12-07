@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { detectInstalledApp, installOffer, markInstallSeen, openInChrome, openInstalledApp, runInstall } from '@/modules/session/install'
+import { detectInstalledApp, holdInstallSheet, installOffer, markInstallSeen, openInChrome, openInstalledApp, runInstall } from '@/modules/session/install'
 
 const UA = {
   iosSafari: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
@@ -17,7 +17,11 @@ function env(ua: string, { standalone = false, bip = false } = {}) {
 }
 
 describe('installOffer', () => {
-  beforeEach(() => sessionStorage.clear())
+  beforeEach(async () => {
+    sessionStorage.clear()
+    holdInstallSheet(false)
+    await detectInstalledApp() // no API in jsdom: resets "installed" to false
+  })
   afterEach(() => vi.restoreAllMocks())
 
   it('offers Chrome’s own dialog once it has fired', () => {
@@ -31,6 +35,32 @@ describe('installOffer', () => {
   it('points any other Android browser to its menu', () => {
     env('Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) SomeAdblockBrowser/3.0 Mobile Safari/537.36')
     expect(installOffer()).toBe('menu')
+  })
+  it('offers nothing in Facebook’s or Instagram’s in-app browser', () => {
+    env(UA.chromeAndroid + ' [FBAN/FB4A;FBAV/400.0]')
+    expect(installOffer()).toBeNull()
+    env(UA.chromeAndroid + ' Instagram 300.0.0')
+    expect(installOffer()).toBeNull()
+  })
+  it('offers nothing while held (intro, voice call), and again once released', () => {
+    env(UA.firefoxAndroid)
+    holdInstallSheet(true)
+    expect(installOffer()).toBeNull()
+    holdInstallSheet(false)
+    expect(installOffer()).toBe('firefox')
+  })
+  it('treats a check that never answers as not installed', async () => {
+    vi.useFakeTimers()
+    const nav = navigator as unknown as { getInstalledRelatedApps?: () => Promise<{ platform: string }[]> }
+    try {
+      nav.getInstalledRelatedApps = () => new Promise(() => {})
+      const r = detectInstalledApp()
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(await r).toBe(false)
+    } finally {
+      delete nav.getInstalledRelatedApps
+      vi.useRealTimers()
+    }
   })
   it('offers to open the app when Chrome says it is installed, and nothing when it says it is not', async () => {
     env(UA.chromeAndroid, { bip: true })

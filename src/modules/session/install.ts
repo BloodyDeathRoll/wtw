@@ -30,6 +30,22 @@ type RelatedAppsNavigator = Navigator & {
 };
 
 let appInstalled = false;
+let held = false;
+export const HOLD_EVENT = "wtw:install-hold";
+
+/** Keep the sheet away while a screen must not be covered (the first-run intro, a voice call: WTWApp). */
+export function holdInstallSheet(on: boolean): void {
+  if (held === on) return;
+  held = on;
+  dispatchEvent(new Event(HOLD_EVENT));
+}
+
+/** Facebook's and Instagram's in-app browsers can't install, and their menu has no such item. */
+function inAppBrowser(): boolean {
+  return /FBAN|FBAV|Instagram/.test(navigator.userAgent);
+}
+
+const DETECT_TIMEOUT_MS = 1000; // the check can hang (e.g. under a permissions policy): then treat as not installed
 
 /**
  * Is WTW installed on this device, asked from a browser tab? Chrome answers from the manifest's
@@ -37,7 +53,9 @@ let appInstalled = false;
  */
 export async function detectInstalledApp(): Promise<boolean> {
   try {
-    const apps = (await (navigator as RelatedAppsNavigator).getInstalledRelatedApps?.()) ?? [];
+    const timeout = new Promise<[]>((r) => setTimeout(() => r([]), DETECT_TIMEOUT_MS));
+    const apps =
+      (await Promise.race([(navigator as RelatedAppsNavigator).getInstalledRelatedApps?.() ?? [], timeout])) ?? [];
     appInstalled = apps.some((a) => a.platform === "webapp");
   } catch {
     appInstalled = false;
@@ -86,7 +104,7 @@ export function installOffer(): InstallOffer | null {
   } catch {
     // storage blocked (private mode): offering once per page load is fine
   }
-  if (installed()) return null;
+  if (held || installed() || inAppBrowser()) return null;
   if (appInstalled) return "open";
   if (samsungAndroid()) return "chrome";
   if (deferred()) return "prompt";
