@@ -3,10 +3,13 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Bebas_Neue } from "next/font/google";
 import {
+  HOLD_EVENT,
   INSTALLABLE_EVENT,
+  detectInstalledApp,
   installOffer,
   markInstallSeen,
   openInChrome,
+  openInstalledApp,
   runInstall,
   type InstallOffer,
 } from "../install";
@@ -20,8 +23,8 @@ const SETTLE_MS = 1500; // let the first screen land before a sheet slides over 
 
 /**
  * Add-to-home-screen sheet (Rosa's InstallPrompt, in the You tab's sheet look), offered until it is answered
- * (see ../install.ts). Chromium gets a button wired to its own install dialog; iOS Safari and Firefox for
- * Android get the one sentence that says where their control is.
+ * (see ../install.ts), on every page. Already installed (Chrome can tell): a button that opens the app. Chromium:
+ * a button wired to its own install dialog. Other phone browsers: the one sentence that says where their control is.
  */
 export function InstallPrompt() {
   const [offer, setOffer] = useState<InstallOffer | null>(null);
@@ -29,22 +32,33 @@ export function InstallPrompt() {
 
   useEffect(() => {
     let armed = false;
+    let disposed = false;
     const evaluate = () => {
-      if (!armed) return;
+      if (!armed || disposed) return;
       const next = installOffer();
       if (next) setOffer(next); // marked seen only once answered, not on sight
     };
     const onInstalled = () => setOffer(null);
+    // A hold hides the sheet without answering it; it comes back when the hold ends.
+    const onHold = () => {
+      setOffer(null);
+      evaluate();
+    };
     // Chrome's offer often lands after mount; layout.tsx re-broadcasts it.
     addEventListener(INSTALLABLE_EVENT, evaluate);
+    addEventListener(HOLD_EVENT, onHold);
     addEventListener("appinstalled", onInstalled);
     const t = setTimeout(() => {
-      armed = true;
-      evaluate();
+      void detectInstalledApp().then(() => {
+        armed = true;
+        evaluate();
+      });
     }, SETTLE_MS);
     return () => {
+      disposed = true;
       clearTimeout(t);
       removeEventListener(INSTALLABLE_EVENT, evaluate);
+      removeEventListener(HOLD_EVENT, onHold);
       removeEventListener("appinstalled", onInstalled);
     };
   }, []);
@@ -77,8 +91,12 @@ export function InstallPrompt() {
     <div className={bebas.variable}>
       <div className={s.sheetBg} onClick={dismiss} />
       <div className={s.sheet} role="dialog" aria-modal="true" aria-labelledby="install-h">
-        <h3 id="install-h">Install WTW</h3>
-        {offer === "ios" ? (
+        <h3 id="install-h">{offer === "open" ? "Open WTW" : "Install WTW"}</h3>
+        {offer === "open" ? (
+          <p>WTW is installed on this phone.</p>
+        ) : offer === "menu" ? (
+          <p>Open your browser’s <b>menu</b>, then <b>Install app</b> or <b>Add to Home screen</b>.</p>
+        ) : offer === "ios" ? (
           <p>Tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>.</p>
         ) : offer === "firefox" ? (
           <p>Open Firefox’s <b>menu</b>, then <b>Install</b> (older versions call it <b>Add to Home screen</b>).</p>
@@ -87,7 +105,13 @@ export function InstallPrompt() {
         ) : (
           <p>Opens full screen, straight from your home screen.</p>
         )}
-        {offer === "prompt" ? (
+        {/* Open WTW doesn't count as an answer: if the phone keeps the page in the browser, the sheet comes back. */}
+        {offer === "open" ? (
+          <>
+            <button type="button" className={s.sheetCta} autoFocus onClick={() => { setOffer(null); openInstalledApp(); }}>Open WTW</button>
+            <button type="button" className={s.sheetOpt} onClick={dismiss}>Not now</button>
+          </>
+        ) : offer === "prompt" ? (
           <>
             <button type="button" className={s.sheetCta} autoFocus disabled={busy} onClick={() => void install()}>Install</button>
             <button type="button" className={s.sheetOpt} onClick={dismiss}>Not now</button>

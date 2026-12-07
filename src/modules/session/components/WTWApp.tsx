@@ -55,11 +55,11 @@ import { AppMenu, VOICES, type Voice } from "./AppMenu";
 import { FEED_START_TYPE, contentTypeKey, isContentType, type ContentType } from "@/lib/content-type";
 import { LEAVE_TIMEOUT_MS, RouteLoading } from "@/app/components/RouteLoading";
 import { HeaderSearch } from "@/app/components/HeaderSearch";
-import { chatMode, fastTabsEnabled, forYouV3Enabled, installPromptEnabled, navHistoryEnabled, navTabsEnabled } from "@/lib/flags";
-import { InstallPrompt } from "./InstallPrompt";
+import { chatMode, fastTabsEnabled, forYouV3Enabled, navHistoryEnabled, navTabsEnabled } from "@/lib/flags";
 import { holdsTwenty } from "../recommendations/held-twenty";
 import { refreshIfStale } from "@/lib/fast-tabs";
 import { markInApp, stageHref, stageOfAddress } from "@/modules/session/nav-history";
+import { holdInstallSheet } from "@/modules/session/install";
 import { AskButton, TabBar, type Tab } from "@/app/components/TabBar";
 import rv from "../recommendations/RecommendationsView.module.css";
 import styles from "./WTWApp.module.css";
@@ -607,6 +607,11 @@ export default function WTWApp({
   const [favorites, setFavorites] = useState(conversation.favorites);
   const [input, setInput] = useState("");
   const [voiceOpen, setVoiceOpen] = useState(false);
+  // The install sheet (layout.tsx) stays off the first-run intro and a voice call.
+  useEffect(() => {
+    holdInstallSheet(stage === "intro" || voiceOpen);
+    return () => holdInstallSheet(false);
+  }, [stage, voiceOpen]);
   const [voicePrimer, setVoicePrimer] = useState<string | null>(null);
   // "Both" until the person picks (then this device remembers the choice for this account, below). The first feed after the
   // onboarding is built for both (src/modules/engine/first-feed.ts), so opening on Movies cost a second build.
@@ -1127,8 +1132,6 @@ export default function WTWApp({
 
   return (
     <AppShell tabs={activeTab && <TabBar active={activeTab} atRoot={stage !== "ratings"} user={user} onTab={onTab} />}>
-      {/* Not over the first-run intro or a voice call. */}
-      {installPromptEnabled() && stage !== "intro" && !voiceOpen && <InstallPrompt />}
       {stage === "intro" ? (
         <IntroVoice
           text={GAMES_INTRO_MESSAGE}

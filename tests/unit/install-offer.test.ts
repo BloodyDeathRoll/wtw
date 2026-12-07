@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { installOffer, markInstallSeen, openInChrome, runInstall } from '@/modules/session/install'
+import { detectInstalledApp, holdInstallSheet, installOffer, markInstallSeen, openInChrome, openInstalledApp, runInstall } from '@/modules/session/install'
 
 const UA = {
   iosSafari: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
@@ -17,16 +17,71 @@ function env(ua: string, { standalone = false, bip = false } = {}) {
 }
 
 describe('installOffer', () => {
-  beforeEach(() => sessionStorage.clear())
+  beforeEach(async () => {
+    sessionStorage.clear()
+    holdInstallSheet(false)
+    await detectInstalledApp() // no API in jsdom: resets "installed" to false
+  })
   afterEach(() => vi.restoreAllMocks())
 
   it('offers Chrome’s own dialog once it has fired', () => {
     env(UA.chromeAndroid, { bip: true })
     expect(installOffer()).toBe('prompt')
   })
-  it('offers nothing in Chrome before its event', () => {
+  it('points Chrome to its menu until its own offer arrives', () => {
     env(UA.chromeAndroid)
+    expect(installOffer()).toBe('menu')
+  })
+  it('points any other Android browser to its menu', () => {
+    env('Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) SomeAdblockBrowser/3.0 Mobile Safari/537.36')
+    expect(installOffer()).toBe('menu')
+  })
+  it.each([
+    ['Facebook', ' [FBAN/FB4A;FBAV/400.0]'],
+    ['Instagram', ' Instagram 300.0.0'],
+    ['TikTok', ' musical_ly_2023 BytedanceWebview TikTok'],
+    ['Snapchat', ' Snapchat/12.0'],
+    ['X', ' Twitter for Android'],
+    ['Line', ' Line/13.0.0'],
+  ])('offers nothing in %s’s in-app browser', (_, tail) => {
+    env(UA.chromeAndroid + tail)
     expect(installOffer()).toBeNull()
+  })
+  it('offers nothing while held (intro, voice call), and again once released', () => {
+    env(UA.firefoxAndroid)
+    holdInstallSheet(true)
+    expect(installOffer()).toBeNull()
+    holdInstallSheet(false)
+    expect(installOffer()).toBe('firefox')
+  })
+  it('treats a check that never answers as not installed', async () => {
+    vi.useFakeTimers()
+    const nav = navigator as unknown as { getInstalledRelatedApps?: () => Promise<{ platform: string }[]> }
+    try {
+      nav.getInstalledRelatedApps = () => new Promise(() => {})
+      const r = detectInstalledApp()
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(await r).toBe(false)
+    } finally {
+      delete nav.getInstalledRelatedApps
+      vi.useRealTimers()
+    }
+  })
+  it('offers to open the app when Chrome says it is installed, and nothing when it says it is not', async () => {
+    env(UA.chromeAndroid, { bip: true })
+    const nav = navigator as unknown as { getInstalledRelatedApps?: () => Promise<{ platform: string }[]> }
+    try {
+      nav.getInstalledRelatedApps = async () => [{ platform: 'webapp' }]
+      expect(await detectInstalledApp()).toBe(true)
+      expect(installOffer()).toBe('open')
+      nav.getInstalledRelatedApps = async () => []
+      expect(await detectInstalledApp()).toBe(false)
+      expect(installOffer()).toBe('prompt')
+      nav.getInstalledRelatedApps = async () => { throw new Error('denied') }
+      expect(await detectInstalledApp()).toBe(false)
+    } finally {
+      delete nav.getInstalledRelatedApps
+    }
   })
   it('points iOS Safari to Share, but not Chrome on iOS', () => {
     env(UA.iosSafari)
@@ -83,8 +138,14 @@ describe('runInstall', () => {
   })
 })
 
-describe('openInChrome', () => {
+describe('openInChrome / openInstalledApp', () => {
   afterEach(() => vi.unstubAllGlobals())
+  it('hands this page to the installed app', () => {
+    const loc = { host: 'wtw.example', pathname: '/t/123', search: '?x=1', href: '' }
+    vi.stubGlobal('location', loc)
+    openInstalledApp()
+    expect(loc.href).toBe('intent://wtw.example/t/123?x=1#Intent;scheme=https;action=android.intent.action.VIEW;end')
+  })
   it('reopens this page in Chrome, falling back to Chrome on the Play Store', () => {
     const loc = { host: 'wtw.example', pathname: '/t/123', search: '?x=1', href: '' }
     vi.stubGlobal('location', loc)

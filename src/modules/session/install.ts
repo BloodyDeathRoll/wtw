@@ -17,10 +17,57 @@ interface BeforeInstallPromptEvent extends Event {
 type BipWindow = Window & { __WTW_BIP?: BeforeInstallPromptEvent | null };
 
 /**
+ * "open" = WTW is already installed on this phone (Chrome can tell: detectInstalledApp), so offer to open it.
  * "prompt" = Chromium shows its own dialog. "chrome" = Samsung Internet, sent to Chrome to install (samsungAndroid).
- * "ios" / "firefox" can install but expose no API, so we say where the control is. Other browsers get nothing.
+ * "ios" / "firefox" can install but expose no API, so we say where the control is. "menu" = any other Android
+ * browser, or Chrome before its offer arrives: point at the browser's menu.
+ * Desktop browsers without Chrome's offer get nothing.
  */
-export type InstallOffer = "prompt" | "chrome" | "ios" | "firefox";
+export type InstallOffer = "open" | "prompt" | "chrome" | "ios" | "firefox" | "menu";
+
+type RelatedAppsNavigator = Navigator & {
+  getInstalledRelatedApps?: () => Promise<{ platform: string }[]>;
+};
+
+let appInstalled = false;
+let held = false;
+export const HOLD_EVENT = "wtw:install-hold";
+
+/** Keep the sheet away while a screen must not be covered (the first-run intro, a voice call: WTWApp). */
+export function holdInstallSheet(on: boolean): void {
+  if (held === on) return;
+  held = on;
+  dispatchEvent(new Event(HOLD_EVENT));
+}
+
+/**
+ * Social apps' in-app browsers can't install, and their menu has no such item. Not the generic `; wv`: some
+ * Android browsers are built on WebView and can.
+ */
+function inAppBrowser(): boolean {
+  return /FBAN|FBAV|Instagram|TikTok|musical_ly|Snapchat|Twitter|Line\//.test(navigator.userAgent);
+}
+
+const DETECT_TIMEOUT_MS = 1000; // the check can hang (e.g. under a permissions policy): then treat as not installed
+
+/**
+ * Is WTW installed on this device, asked from a browser tab? Chrome answers from the manifest's
+ * `related_applications` webapp entry (Chrome 84+ on Android); other browsers have no such API and stay false.
+ */
+export async function detectInstalledApp(): Promise<boolean> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const timeout = new Promise<[]>((r) => (timer = setTimeout(() => r([]), DETECT_TIMEOUT_MS)));
+    const apps =
+      (await Promise.race([(navigator as RelatedAppsNavigator).getInstalledRelatedApps?.() ?? [], timeout])) ?? [];
+    appInstalled = apps.some((a) => a.platform === "webapp");
+  } catch {
+    appInstalled = false;
+  } finally {
+    clearTimeout(timer);
+  }
+  return appInstalled;
+}
 
 function deferred(): BeforeInstallPromptEvent | null {
   return (window as BipWindow).__WTW_BIP ?? null;
@@ -63,11 +110,13 @@ export function installOffer(): InstallOffer | null {
   } catch {
     // storage blocked (private mode): offering once per page load is fine
   }
-  if (installed()) return null;
+  if (held || installed() || inAppBrowser()) return null;
+  if (appInstalled) return "open";
   if (samsungAndroid()) return "chrome";
   if (deferred()) return "prompt";
   if (iosSafari()) return "ios";
-  return firefoxAndroid() ? "firefox" : null;
+  if (firefoxAndroid()) return "firefox";
+  return /Android/.test(navigator.userAgent) ? "menu" : null;
 }
 
 /** This tab session has been asked, so a reload stays quiet. */
@@ -85,6 +134,17 @@ export function openInChrome(): void {
   location.href =
     `intent://${location.host}${location.pathname}${location.search}` +
     `#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${fallback};end`;
+}
+
+/**
+ * Hand this page to the installed app: an Android intent for the same https address, which the installed app
+ * claims. shortcut: no web API launches a PWA, so whether Android opens the app or asks which app to use is
+ * up to the phone. Needs a check on a real phone.
+ */
+export function openInstalledApp(): void {
+  location.href =
+    `intent://${location.host}${location.pathname}${location.search}` +
+    `#Intent;scheme=https;action=android.intent.action.VIEW;end`;
 }
 
 /** Hand over to Chrome's install dialog. Resolves once the user answered it; the event is spent either way. */
