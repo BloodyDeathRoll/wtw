@@ -1,0 +1,286 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Nightly jobs",
+    "subtitle": "Every night Vercel fades old ratings out of each fingerprint at 04:00 UTC and retries unsent feedback emails at 04:30 UTC. New titles are described inside the nightly catalog job, which the Dream automation starts from outside this repo.",
+    "output": "wtw.simple.nightly.html",
+    "parentHref": "wtw.simple.html",
+    "repository": {
+      "url": "https://github.com/BloodyDeathRoll/wtw",
+      "revision": "7811a8fae7ec4163e9cc57ac4c1a1e17ffaefac5",
+      "provider": "github"
+    }
+  },
+  "lanes": [
+    {
+      "id": "decay",
+      "label": "04:00 UTC: fade old ratings"
+    },
+    {
+      "id": "fb",
+      "label": "04:30 UTC: resend feedback"
+    },
+    {
+      "id": "enrich",
+      "label": "Describe new titles"
+    }
+  ],
+  "mainPath": [
+    "d0",
+    "d1",
+    "d2",
+    "d3"
+  ],
+  "nodes": [
+    {
+      "id": "d0",
+      "lane": "decay",
+      "col": 0,
+      "type": "cloud",
+      "icon": "clock",
+      "label": "Vercel starts the job",
+      "sublabel": "Every day at 04:00 UTC",
+      "sources": [
+        {
+          "path": "vercel.json",
+          "line": 6,
+          "end_line": 9,
+          "label": "decay schedule"
+        },
+        {
+          "path": "src/app/api/cron/decay/route.ts",
+          "line": 18,
+          "end_line": 22,
+          "label": "secret check"
+        }
+      ]
+    },
+    {
+      "id": "d1",
+      "lane": "decay",
+      "col": 1,
+      "type": "database",
+      "label": "Find fingerprints to fade",
+      "sublabel": "Supabase",
+      "sources": [
+        {
+          "path": "src/app/api/cron/decay/route.ts",
+          "line": 24,
+          "end_line": 31,
+          "label": "select users"
+        }
+      ]
+    },
+    {
+      "id": "d2",
+      "lane": "decay",
+      "col": 2,
+      "type": "backend",
+      "label": "Halve old ratings",
+      "sublabel": "Watched over 18 months ago",
+      "sources": [
+        {
+          "path": "src/modules/dna/lib/apply-temporal-decay.ts",
+          "line": 3,
+          "end_line": 30,
+          "label": "18 months, × 0.5"
+        }
+      ]
+    },
+    {
+      "id": "d3",
+      "lane": "decay",
+      "col": 3,
+      "type": "database",
+      "icon": "success",
+      "label": "Save a new version",
+      "sublabel": "Only if something changed",
+      "sources": [
+        {
+          "path": "src/app/api/cron/decay/route.ts",
+          "line": 40,
+          "end_line": 58,
+          "label": "save and report"
+        }
+      ]
+    },
+    {
+      "id": "f0",
+      "lane": "fb",
+      "col": 0,
+      "type": "cloud",
+      "icon": "clock",
+      "label": "Vercel starts the job",
+      "sublabel": "Every day at 04:30 UTC",
+      "sources": [
+        {
+          "path": "vercel.json",
+          "line": 10,
+          "end_line": 13,
+          "label": "feedback schedule"
+        },
+        {
+          "path": "src/app/api/cron/feedback/route.ts",
+          "line": 10,
+          "end_line": 18,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "f1",
+      "lane": "fb",
+      "col": 1,
+      "type": "database",
+      "label": "Find unsent notes",
+      "sublabel": "Supabase, up to 50",
+      "sources": [
+        {
+          "path": "src/lib/feedback.ts",
+          "line": 95,
+          "end_line": 105,
+          "label": "retryUnsent"
+        }
+      ]
+    },
+    {
+      "id": "f2",
+      "lane": "fb",
+      "col": 2,
+      "type": "external",
+      "label": "Email them to the team",
+      "sublabel": "Resend",
+      "sources": [
+        {
+          "path": "src/lib/feedback.ts",
+          "line": 63,
+          "end_line": 85,
+          "label": "emailFeedback"
+        }
+      ]
+    },
+    {
+      "id": "f3",
+      "lane": "fb",
+      "col": 3,
+      "type": "database",
+      "icon": "success",
+      "label": "Mark each one sent",
+      "sublabel": "Or try again, up to 5 times",
+      "sources": [
+        {
+          "path": "src/lib/feedback.ts",
+          "line": 87,
+          "end_line": 93,
+          "label": "markAttempt"
+        }
+      ]
+    },
+    {
+      "id": "e0",
+      "lane": "enrich",
+      "col": 0,
+      "type": "backend",
+      "icon": "moon",
+      "label": "Nightly catalog job",
+      "sublabel": "Started by Dream",
+      "sources": [
+        {
+          "path": "scripts/grow-catalog.mts",
+          "line": 1,
+          "end_line": 22,
+          "label": "Dream invokes it"
+        },
+        {
+          "path": "package.json",
+          "line": 19,
+          "label": "npm run grow-catalog"
+        }
+      ]
+    },
+    {
+      "id": "e1",
+      "lane": "enrich",
+      "col": 1,
+      "type": "backend",
+      "label": "Describe each title",
+      "sublabel": "Gemini 3.1 Flash-Lite, gemini-embedding-001",
+      "width": 260,
+      "sources": [
+        {
+          "path": "src/modules/engine/enrichment/nightly-enrichment.ts",
+          "line": 236,
+          "end_line": 274,
+          "label": "phase 1 titles"
+        },
+        {
+          "path": "src/lib/ai-models.ts",
+          "line": 112,
+          "end_line": 126,
+          "label": "model ids"
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "lane": "enrich",
+      "col": 2,
+      "type": "backend",
+      "label": "Backup, run by hand",
+      "sublabel": "One short pass",
+      "sources": [
+        {
+          "path": "src/app/api/cron/enrich/route.ts",
+          "line": 21,
+          "end_line": 44,
+          "label": "manual backup route"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "d0",
+      "to": "d1",
+      "role": "main"
+    },
+    {
+      "from": "d1",
+      "to": "d2",
+      "role": "main",
+      "label": "fingerprints"
+    },
+    {
+      "from": "d2",
+      "to": "d3",
+      "role": "main"
+    },
+    {
+      "from": "f0",
+      "to": "f1",
+      "role": "main"
+    },
+    {
+      "from": "f1",
+      "to": "f2",
+      "role": "main",
+      "label": "notes"
+    },
+    {
+      "from": "f2",
+      "to": "f3",
+      "role": "main"
+    },
+    {
+      "from": "e0",
+      "to": "e1",
+      "role": "main"
+    },
+    {
+      "from": "e2",
+      "to": "e1",
+      "role": "branch"
+    }
+  ]
+}

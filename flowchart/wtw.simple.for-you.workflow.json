@@ -1,0 +1,337 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "For you",
+    "subtitle": "The main feed: WTW builds 50 picks from its catalogue for your taste profile, shows them as cards, and learns from every card you rate until Find more or Refresh brings the next batch. The 12-question deep survey is not drawn: no screen opens it at this commit.",
+    "output": "wtw.simple.for-you.html",
+    "parentHref": "wtw.simple.html",
+    "repository": {
+      "url": "https://github.com/BloodyDeathRoll/wtw",
+      "revision": "7811a8fae7ec4163e9cc57ac4c1a1e17ffaefac5",
+      "provider": "github"
+    }
+  },
+  "lanes": [
+    {
+      "id": "get",
+      "label": "Get your picks"
+    },
+    {
+      "id": "rate",
+      "label": "Rate and refresh"
+    },
+    {
+      "id": "card",
+      "label": "On a card"
+    }
+  ],
+  "mainPath": [
+    "open",
+    "setup",
+    "build",
+    "jev",
+    "finish",
+    "show"
+  ],
+  "nodes": [
+    {
+      "id": "open",
+      "lane": "get",
+      "col": 0,
+      "type": "frontend",
+      "label": "Open the app",
+      "sublabel": "Sign in first if needed",
+      "explanation": "The home page shows the sign-in screen to a signed-out visitor, sends a new account to onboarding or the taste games, and otherwise opens the app.",
+      "sources": [
+        {
+          "path": "src/app/page.tsx",
+          "line": 29,
+          "end_line": 48
+        }
+      ]
+    },
+    {
+      "id": "setup",
+      "lane": "get",
+      "col": 1,
+      "type": "database",
+      "label": "Set up your taste profile",
+      "sublabel": "A blank one in Supabase the first time",
+      "explanation": "On opening, the app makes sure a taste profile exists and starts building picks in the background, so For you is ready when tapped.",
+      "sources": [
+        {
+          "path": "src/modules/session/components/WTWApp.tsx",
+          "line": 692,
+          "end_line": 726
+        },
+        {
+          "path": "src/app/api/dna/bootstrap/route.ts",
+          "line": 18
+        }
+      ]
+    },
+    {
+      "id": "build",
+      "lane": "get",
+      "col": 2,
+      "type": "backend",
+      "label": "Build 50 picks",
+      "sublabel": "Scored on your taste; TMDB and OMDB ratings",
+      "explanation": "Titles come from WTW's catalogue in Supabase and are scored against your profile: the people who made them, how well they are liked, and a model of your taste. Until you have 10 ratings, the picks are popular recent titles.",
+      "sources": [
+        {
+          "path": "src/modules/engine/pipeline/generate.ts",
+          "line": 149,
+          "end_line": 183
+        },
+        {
+          "path": "src/modules/engine/pipeline/cold-start.ts",
+          "line": 58
+        }
+      ]
+    },
+    {
+      "id": "jev",
+      "lane": "get",
+      "col": 3,
+      "type": "external",
+      "label": "Drop likely dislikes",
+      "sublabel": "Jev, when it is switched on",
+      "explanation": "Jev is asked whether you would dislike each pick; the ones it is sure about are dropped. If Jev fails, the picks are kept as scored.",
+      "sources": [
+        {
+          "path": "src/modules/engine/pipeline/step4-llm-rerank.ts",
+          "line": 190,
+          "end_line": 246
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "lane": "get",
+      "col": 4,
+      "type": "database",
+      "label": "Finish and keep the batch",
+      "sublabel": "Plots by Gemini 3.1 Flash-Lite; Upstash Redis",
+      "explanation": "Each card gets a short why from facts, long plots get a one-line summary, one in 20 is a stretch pick once you have 15 ratings, and the batch is kept for 6 hours.",
+      "sources": [
+        {
+          "path": "src/modules/engine/pipeline/generate.ts",
+          "line": 196,
+          "end_line": 223
+        },
+        {
+          "path": "src/modules/engine/pipeline/step8-cache.ts",
+          "line": 18
+        }
+      ]
+    },
+    {
+      "id": "show",
+      "lane": "get",
+      "col": 5,
+      "type": "frontend",
+      "label": "Show your picks",
+      "sublabel": "A few cards at a time, or a set of 20",
+      "explanation": "The feed asks for 6 cards at a time; with the For you set switched on it shows 20 that stay until Refresh. Hidden titles never come back.",
+      "sources": [
+        {
+          "path": "src/app/api/recommendations/generate/route.ts",
+          "line": 26,
+          "end_line": 150
+        },
+        {
+          "path": "src/modules/session/recommendations/RecommendationsView.tsx",
+          "line": 582,
+          "end_line": 593
+        }
+      ]
+    },
+    {
+      "id": "act",
+      "lane": "rate",
+      "col": 5,
+      "type": "frontend",
+      "label": "Rate, hide or ask why",
+      "sublabel": "Loved, liked or disliked",
+      "explanation": "You act on a card: rate it, hide it, or open Why it's a match. The card changes at once; the writes go out one at a time.",
+      "sources": [
+        {
+          "path": "src/modules/session/recommendations/RecommendationsView.tsx",
+          "line": 941,
+          "end_line": 989
+        }
+      ]
+    },
+    {
+      "id": "save",
+      "lane": "rate",
+      "col": 4,
+      "type": "database",
+      "label": "Save it to your profile",
+      "sublabel": "At once, in Supabase",
+      "explanation": "Each rating is written into your taste profile straight away, and listed in Seen.",
+      "sources": [
+        {
+          "path": "src/app/api/recommendations/feedback/route.ts",
+          "line": 151,
+          "end_line": 170
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "lane": "rate",
+      "col": 3,
+      "type": "backend",
+      "label": "Build the next batch quietly",
+      "sublabel": "After a pause; every 5th rating shows it",
+      "explanation": "When you stop rating for a few seconds, the next batch is built in the background. Every 5 ratings it replaces the feed you are scrolling.",
+      "sources": [
+        {
+          "path": "src/app/api/recommendations/feedback/route.ts",
+          "line": 181,
+          "end_line": 200
+        },
+        {
+          "path": "src/modules/dna/refresh-batch.ts",
+          "line": 42
+        }
+      ]
+    },
+    {
+      "id": "more",
+      "lane": "rate",
+      "col": 2,
+      "type": "backend",
+      "label": "Find more or Refresh",
+      "sublabel": "Notes by Groq gpt-oss-120b; gemini-embedding-001",
+      "explanation": "At the end of the batch, or on Refresh, your ratings are folded into a new version of your profile and the next batch takes over.",
+      "sources": [
+        {
+          "path": "src/app/api/session/end/route.ts",
+          "line": 334,
+          "end_line": 365
+        },
+        {
+          "path": "src/modules/dna/update-from-session.ts",
+          "line": 110,
+          "end_line": 125
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "lane": "card",
+      "col": 5,
+      "type": "external",
+      "label": "Write why it's a match",
+      "sublabel": "Groq qwen3.8-27b, checked by gpt-oss-20b",
+      "explanation": "The sheet shows the score breakdown and two or three sentences written from facts only, checked by a second model, and kept 3 days.",
+      "sources": [
+        {
+          "path": "src/app/api/recommendations/explain/route.ts",
+          "line": 37
+        },
+        {
+          "path": "src/app/api/recommendations/why/route.ts",
+          "line": 28
+        }
+      ]
+    },
+    {
+      "id": "hidden",
+      "lane": "card",
+      "col": 4,
+      "type": "database",
+      "label": "Keep hidden titles out",
+      "sublabel": "Cards you skip rest a while",
+      "explanation": "A hidden title is never shown again unless you bring it back from Seen. Cards you stopped on and left alone rest at the next Refresh.",
+      "sources": [
+        {
+          "path": "src/app/api/recommendations/removed/route.ts",
+          "line": 27
+        },
+        {
+          "path": "src/app/api/recommendations/stopped/route.ts",
+          "line": 24
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "open",
+      "to": "setup",
+      "label": "signed in",
+      "role": "main"
+    },
+    {
+      "from": "setup",
+      "to": "build",
+      "label": "profile",
+      "role": "main"
+    },
+    {
+      "from": "build",
+      "to": "jev",
+      "label": "top 50",
+      "role": "main"
+    },
+    {
+      "from": "jev",
+      "to": "finish",
+      "label": "kept",
+      "role": "main"
+    },
+    {
+      "from": "finish",
+      "to": "show",
+      "label": "batch",
+      "role": "main"
+    },
+    {
+      "from": "show",
+      "to": "act",
+      "label": "cards",
+      "role": "main"
+    },
+    {
+      "from": "act",
+      "to": "save",
+      "label": "rating",
+      "role": "main"
+    },
+    {
+      "from": "save",
+      "to": "next",
+      "label": "profile",
+      "role": "main"
+    },
+    {
+      "from": "next",
+      "to": "more",
+      "label": "next batch",
+      "role": "main"
+    },
+    {
+      "from": "more",
+      "to": "build",
+      "label": "new version",
+      "role": "return"
+    },
+    {
+      "from": "act",
+      "to": "why",
+      "label": "open sheet",
+      "role": "branch"
+    },
+    {
+      "from": "act",
+      "to": "hidden",
+      "label": "hide",
+      "role": "branch"
+    }
+  ]
+}

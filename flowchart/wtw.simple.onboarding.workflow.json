@@ -1,0 +1,336 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "Onboarding",
+  "subtitle": "A new user's first run: say which genres you love, like or never watch, rate up to 30 well-known titles, make quick this-or-that picks, then land on a first feed that was built while you answered. Runs when the onboarding switch is on; off, the page exists only in local development.",
+  "output": "wtw.simple.onboarding.html",
+  "parentHref": "wtw.simple.html",
+  "repository": {
+   "url": "https://github.com/BloodyDeathRoll/wtw",
+   "revision": "7811a8fae7ec4163e9cc57ac4c1a1e17ffaefac5",
+   "provider": "github"
+  }
+ },
+ "lanes": [
+  {
+   "id": "you",
+   "label": "You, on your phone"
+  },
+  {
+   "id": "server",
+   "label": "WTW server and Supabase"
+  },
+  {
+   "id": "later",
+   "label": "Later, on the Taste page"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "open",
+   "lane": "you",
+   "col": 0,
+   "type": "frontend",
+   "label": "Land on the first run",
+   "sublabel": "New accounts, or under 10 signals",
+   "explanation": "The home page sends anyone who needs it here (needsOnboarding): not finished, and either already started or with fewer than 10 signals. Someone who is done is sent back to the feed.",
+   "sources": [
+    {
+     "path": "src/app/page.tsx",
+     "line": 43
+    },
+    {
+     "path": "src/lib/onboarding-route.ts",
+     "line": 20
+    },
+    {
+     "path": "src/app/onboarding/page.tsx",
+     "line": 46
+    }
+   ]
+  },
+  {
+   "id": "genres",
+   "lane": "you",
+   "col": 1,
+   "type": "frontend",
+   "label": "Love, Like or Never",
+   "sublabel": "16 genres; one Love or Like to start",
+   "explanation": "The genre screen. Start needs at least one Love or Like (canStart). The answers are saved before the cards begin.",
+   "sources": [
+    {
+     "path": "src/app/onboarding/components/GenreStep.tsx",
+     "line": 21
+    },
+    {
+     "path": "src/app/onboarding/lib/genre-step.ts",
+     "line": 17
+    },
+    {
+     "path": "src/app/onboarding/components/OnboardingApp.tsx",
+     "line": 177
+    }
+   ]
+  },
+  {
+   "id": "cards",
+   "lane": "you",
+   "col": 2,
+   "type": "frontend",
+   "label": "Rate the cards",
+   "sublabel": "Up to 30 rated or 90 shown",
+   "explanation": "Loved, liked, disliked or haven't seen, one well-known title at a time, in a fixed order. Titles in a Never genre are skipped. Ends at 30 rated, 90 shown, or Skip.",
+   "sources": [
+    {
+     "path": "src/app/onboarding/lib/cards.ts",
+     "line": 20,
+     "end_line": 21
+    },
+    {
+     "path": "src/app/onboarding/components/OnboardingApp.tsx",
+     "line": 192
+    }
+   ]
+  },
+  {
+   "id": "picks",
+   "lane": "you",
+   "col": 3,
+   "type": "frontend",
+   "label": "Quick picks",
+   "sublabel": "This or that: 12 picks or 18 pairs",
+   "explanation": "Two posters, pick the one you'd rather watch. Ends at 12 picks or 18 pairs, whichever comes first, or Skip.",
+   "sources": [
+    {
+     "path": "src/app/onboarding/lib/quick-picks.ts",
+     "line": 20,
+     "end_line": 21
+    },
+    {
+     "path": "src/app/onboarding/components/OnboardingApp.tsx",
+     "line": 232
+    }
+   ]
+  },
+  {
+   "id": "show",
+   "lane": "you",
+   "col": 4,
+   "type": "frontend",
+   "label": "It's Showtime",
+   "sublabel": "At least 3 seconds while the feed is made",
+   "explanation": "The closing screen saves everything, asks the server for the first feed, and holds at least 3 seconds.",
+   "sources": [
+    {
+     "path": "src/app/onboarding/lib/showtime.ts",
+     "line": 9
+    },
+    {
+     "path": "src/app/onboarding/components/OnboardingApp.tsx",
+     "line": 288
+    }
+   ]
+  },
+  {
+   "id": "feed",
+   "lane": "you",
+   "col": 5,
+   "type": "frontend",
+   "label": "Open the feed",
+   "sublabel": "Straight to For you",
+   "explanation": "When the hold and the feed are both done, the page opens the For you feed directly (FEED_HREF).",
+   "sources": [
+    {
+     "path": "src/app/onboarding/components/OnboardingApp.tsx",
+     "line": 294
+    },
+    {
+     "path": "src/app/onboarding/lib/showtime.ts",
+     "line": 11
+    }
+   ]
+  },
+  {
+   "id": "save",
+   "lane": "server",
+   "col": 1,
+   "type": "database",
+   "label": "Save your progress",
+   "sublabel": "Genre loves and Nevers reach the taste profile",
+   "explanation": "Progress lives in the games' saved state in Supabase. After a save, the genre answers are folded into the taste profile (syncPlayToDNA): Nevers become exact rules, loves and likes become genre leanings.",
+   "sources": [
+    {
+     "path": "src/app/api/play/state/route.ts",
+     "line": 46
+    },
+    {
+     "path": "src/modules/dna/update-from-play.ts",
+     "line": 314
+    }
+   ]
+  },
+  {
+   "id": "rate",
+   "lane": "server",
+   "col": 2,
+   "type": "backend",
+   "label": "Record the ratings",
+   "sublabel": "Sent in batches of 10",
+   "explanation": "Each batch is written like a feed rating: into the taste profile and into My ratings. Haven't seen is logged but is not a rating.",
+   "sources": [
+    {
+     "path": "src/app/api/onboarding/cards/route.ts",
+     "line": 43
+    },
+    {
+     "path": "src/app/onboarding/lib/card-queue.ts",
+     "line": 57
+    }
+   ]
+  },
+  {
+   "id": "build",
+   "lane": "server",
+   "col": 3,
+   "type": "backend",
+   "label": "Start the first feed early",
+   "sublabel": "Built in the background as you answer",
+   "explanation": "After each batch of ratings and each quick pick, a feed is built in the background (kickFirstFeed), so it is ready when you finish.",
+   "sources": [
+    {
+     "path": "src/modules/engine/first-feed.ts",
+     "line": 72
+    },
+    {
+     "path": "src/app/api/onboarding/cards/route.ts",
+     "line": 108
+    },
+    {
+     "path": "src/app/api/play/events/route.ts",
+     "line": 55
+    }
+   ]
+  },
+  {
+   "id": "finish",
+   "lane": "server",
+   "col": 4,
+   "type": "backend",
+   "label": "Make the first feed",
+   "sublabel": "Uses the batch built while you answered",
+   "explanation": "finishFirstFeed waits for a build still running, then promotes the parked batch under a new taste version, or generates a fresh one.",
+   "sources": [
+    {
+     "path": "src/app/api/onboarding/finish/route.ts",
+     "line": 25
+    },
+    {
+     "path": "src/modules/engine/first-feed.ts",
+     "line": 168
+    }
+   ]
+  },
+  {
+   "id": "call",
+   "lane": "later",
+   "col": 1,
+   "type": "frontend",
+   "label": "Change a genre call",
+   "sublabel": "A Never taken back leaves your answers",
+   "explanation": "On the Taste page you can change any of the 16 genres. Taking back a Never also removes it from the saved genre answers, or the next save would put it back.",
+   "sources": [
+    {
+     "path": "src/app/api/dna/genre-call/route.ts",
+     "line": 54
+    },
+    {
+     "path": "src/app/profile/dna/TastePage.tsx",
+     "line": 208
+    }
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "open",
+   "to": "genres",
+   "role": "main",
+   "label": "new account"
+  },
+  {
+   "from": "genres",
+   "to": "cards",
+   "role": "main",
+   "label": "genre answers"
+  },
+  {
+   "from": "cards",
+   "to": "picks",
+   "role": "main",
+   "label": "cards ended"
+  },
+  {
+   "from": "picks",
+   "to": "show",
+   "role": "main",
+   "label": "last pick"
+  },
+  {
+   "from": "show",
+   "to": "feed",
+   "role": "main",
+   "label": "feed ready"
+  },
+  {
+   "from": "genres",
+   "to": "save",
+   "role": "branch",
+   "label": "genre answers"
+  },
+  {
+   "from": "cards",
+   "to": "rate",
+   "role": "branch",
+   "label": "ratings"
+  },
+  {
+   "from": "rate",
+   "to": "build",
+   "role": "branch",
+   "label": "new ratings"
+  },
+  {
+   "from": "picks",
+   "to": "build",
+   "role": "branch",
+   "label": "each pick"
+  },
+  {
+   "from": "build",
+   "to": "finish",
+   "role": "branch",
+   "label": "ready batch"
+  },
+  {
+   "from": "show",
+   "to": "finish",
+   "role": "branch",
+   "label": "finish"
+  },
+  {
+   "from": "call",
+   "to": "save",
+   "role": "branch",
+   "label": "Never taken back"
+  }
+ ],
+ "mainPath": [
+  "open",
+  "genres",
+  "cards",
+  "picks",
+  "show",
+  "feed"
+ ]
+}

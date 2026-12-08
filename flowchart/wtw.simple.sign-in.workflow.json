@@ -1,0 +1,116 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Sign-in",
+    "subtitle": "How a friend gets into WTW: one Google button, the closed beta list, and a session that stays fresh on every page. There is no email or password sign-in in the code.",
+    "output": "wtw.simple.sign-in.html",
+    "parentHref": "wtw.simple.html",
+    "repository": {
+      "url": "https://github.com/BloodyDeathRoll/wtw",
+      "revision": "7811a8fae7ec4163e9cc57ac4c1a1e17ffaefac5",
+      "provider": "github"
+    }
+  },
+  "lanes": [
+    { "id": "you", "label": "You" },
+    { "id": "wtw", "label": "WTW and Supabase" }
+  ],
+  "nodes": [
+    {
+      "id": "screen",
+      "lane": "you",
+      "col": 0,
+      "type": "frontend",
+      "label": "Open WTW signed out",
+      "sublabel": "the sign-in screen, one Google button",
+      "explanation": "Signed out, the home page and the sign-in page show the same screen: the logo, a tagline and Continue with Google.",
+      "sources": [
+        { "path": "src/app/login/LoginScreen.tsx", "line": 18, "end_line": 32 },
+        { "path": "src/app/page.tsx", "line": 26, "end_line": 31 }
+      ]
+    },
+    {
+      "id": "pick",
+      "lane": "you",
+      "col": 1,
+      "type": "external",
+      "label": "Pick a Google account",
+      "sublabel": "Google's chooser, through Supabase Auth",
+      "explanation": "Google always shows its account chooser, so a different account can be picked.",
+      "sources": [
+        { "path": "src/app/login/LoginScreen.tsx", "line": 21, "end_line": 31 }
+      ]
+    },
+    {
+      "id": "legal",
+      "lane": "you",
+      "col": 5,
+      "type": "frontend",
+      "label": "Privacy and terms",
+      "sublabel": "public pages, no sign-in needed",
+      "explanation": "Two pages of plain text anyone can read.",
+      "sources": [
+        { "path": "src/app/privacy/page.tsx", "line": 7, "end_line": 11 },
+        { "path": "src/app/terms/page.tsx", "line": 7, "end_line": 11 }
+      ]
+    },
+    {
+      "id": "beta",
+      "lane": "wtw",
+      "col": 2,
+      "type": "security",
+      "label": "Check the beta list",
+      "sublabel": "at sign-up and each sign-in",
+      "explanation": "Only emails the team put on the closed beta list get in. A new email off the list never gets an account; an existing one taken off the list is refused at its next sign-in. Refused: back to the sign-in screen with a note.",
+      "sources": [
+        { "path": "supabase/migrations/0040_beta_allowlist.sql", "line": 42, "end_line": 57 },
+        { "path": "src/app/auth/callback/route.ts", "line": 29, "end_line": 38 }
+      ]
+    },
+    {
+      "id": "back",
+      "lane": "wtw",
+      "col": 3,
+      "type": "backend",
+      "label": "Back in WTW",
+      "sublabel": "signed in, on the page you came from",
+      "explanation": "The sign-in is saved in cookies and you land where you started, or on the home page.",
+      "sources": [
+        { "path": "src/app/auth/callback/route.ts", "line": 15, "end_line": 17 },
+        { "path": "src/app/auth/callback/route.ts", "line": 39, "end_line": 41 }
+      ]
+    },
+    {
+      "id": "fresh",
+      "lane": "wtw",
+      "col": 4,
+      "type": "security",
+      "label": "Stay signed in",
+      "sublabel": "every page refreshes the session",
+      "explanation": "Each request refreshes the sign-in token and adds a security policy that only reports problems for now.",
+      "sources": [
+        { "path": "src/middleware.ts", "line": 82, "end_line": 89 }
+      ]
+    },
+    {
+      "id": "reports",
+      "lane": "wtw",
+      "col": 5,
+      "type": "backend",
+      "label": "Log security reports",
+      "sublabel": "nothing blocked yet, only logged",
+      "explanation": "Browsers send policy problems here; WTW logs a short summary and stores nothing.",
+      "sources": [
+        { "path": "src/app/api/csp-report/route.ts", "line": 1, "end_line": 29 }
+      ]
+    }
+  ],
+  "edges": [
+    { "from": "screen", "to": "pick", "label": "Continue with Google", "role": "main" },
+    { "from": "pick", "to": "beta", "label": "your Google email", "role": "main" },
+    { "from": "beta", "to": "back", "label": "on the list", "role": "main" },
+    { "from": "back", "to": "fresh", "label": "sign-in cookies", "role": "main" },
+    { "from": "fresh", "to": "reports", "label": "policy problems", "role": "async" }
+  ]
+}

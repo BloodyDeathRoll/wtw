@@ -1,0 +1,397 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Watch together with a room code",
+    "subtitle": "Two people share a 4-digit room code and get picks that suit both, each explained by Gemini 3.1 Flash-Lite. Server side only: no screen in the app calls these three routes at this commit, so a person cannot reach co-watch yet.",
+    "output": "wtw.advanced.co-watch.html",
+    "repository": {
+      "url": "https://github.com/BloodyDeathRoll/wtw",
+      "revision": "7811a8fae7ec4163e9cc57ac4c1a1e17ffaefac5",
+      "provider": "github"
+    }
+  },
+  "lanes": [
+    {
+      "id": "human",
+      "label": "People"
+    },
+    {
+      "id": "server",
+      "label": "WTW server"
+    },
+    {
+      "id": "fail",
+      "label": "Failures",
+      "variant": "exception"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "gCode",
+      "lane": "human",
+      "col": 1,
+      "type": "security",
+      "icon": "person",
+      "tag": "human",
+      "label": "◆ Gate · Host reads the code",
+      "sublabel": "out loud; the guest types it in",
+      "explanation": "The design: the 4 digits are shared by voice, not Bluetooth. The guest posts them to /api/cowatch/room/join. No client code in the repo does this yet.",
+      "sources": [
+        {
+          "path": "src/app/api/cowatch/room/join/route.ts",
+          "line": 1,
+          "end_line": 17,
+          "label": "the 4 digits the host read out"
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "lane": "server",
+      "col": 0,
+      "type": "database",
+      "tag": "Next.js route · POST, GET · cowatch room",
+      "label": "Open a room",
+      "sublabel": "4-digit code, open 5 minutes · Supabase",
+      "explanation": "POST /api/cowatch/room: signed in; deletes expired rooms and the host's old room, then inserts a random 4-digit code into cowatch_rooms, retrying up to 8 times on a taken code (23505). Unclaimed rooms expire after 5 minutes (column default, migration 0015). GET returns the caller's live room.",
+      "sources": [
+        {
+          "path": "src/app/api/cowatch/room/route.ts",
+          "line": 26,
+          "end_line": 66,
+          "label": "open"
+        },
+        {
+          "path": "supabase/migrations/0015_cowatch_rooms.sql",
+          "line": 35,
+          "label": "5 minutes"
+        },
+        {
+          "path": "src/app/api/cowatch/room/route.ts",
+          "line": 75,
+          "end_line": 103,
+          "label": "GET live room"
+        }
+      ]
+    },
+    {
+      "id": "join",
+      "lane": "server",
+      "col": 1,
+      "type": "security",
+      "tag": "Next.js route · POST · cowatch room join",
+      "label": "Guest joins",
+      "sublabel": "seat claimed once; room then lasts 2 hours",
+      "explanation": "POST /api/cowatch/room/join: 4 digits required; 10 tries per user and 30 per IP in 10 minutes. Compare-and-set on guest_id IS NULL so two people cannot both win; claiming extends expires_at to SESSION_MS (2 h). Re-joining your own seat is idempotent.",
+      "sources": [
+        {
+          "path": "src/app/api/cowatch/room/join/route.ts",
+          "line": 28,
+          "end_line": 54,
+          "label": "2 h, rate limit"
+        },
+        {
+          "path": "src/app/api/cowatch/room/join/route.ts",
+          "line": 83,
+          "end_line": 105,
+          "label": "claim"
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "lane": "server",
+      "col": 2,
+      "type": "security",
+      "tag": "Next.js route · POST · recommendations cowatch",
+      "label": "Check both are in the room",
+      "sublabel": "partner taken from the room, not the request",
+      "explanation": "POST /api/recommendations/cowatch with room_code: 10 per user in 10 minutes. Looks the room up with the service role, then resolvePartner(): not a member, expired or no such room are all 'denied'; no guest yet is 'waiting'.",
+      "sources": [
+        {
+          "path": "src/app/api/recommendations/cowatch/route.ts",
+          "line": 40,
+          "end_line": 93,
+          "label": "membership"
+        },
+        {
+          "path": "src/lib/cowatch-room.ts",
+          "line": 28,
+          "end_line": 50,
+          "label": "resolvePartner"
+        }
+      ]
+    },
+    {
+      "id": "score",
+      "lane": "server",
+      "col": 3,
+      "type": "backend",
+      "tag": "engine · generateCowatchRecommendations",
+      "label": "Score for each person",
+      "sublabel": "feed engine steps 1 to 3, both in parallel",
+      "explanation": "Loads both taste profiles from users.dna (Supabase, service role). Returns a cached result when Upstash Redis has one for this room and both taste versions. Otherwise runs candidate generation, composite score and soft modifiers for each person independently.",
+      "sources": [
+        {
+          "path": "src/modules/engine/cowatch/intersection.ts",
+          "line": 45,
+          "end_line": 68
+        }
+      ]
+    },
+    {
+      "id": "merge",
+      "lane": "server",
+      "col": 4,
+      "type": "backend",
+      "tag": "engine · geometric mean",
+      "label": "Keep what suits both",
+      "sublabel": "geometric mean, top 20 shared titles",
+      "explanation": "Titles keyed by type and TMDB id, so a film and a series sharing an id stay apart. Only titles in both candidate lists; score is the square root of A's score times B's.",
+      "sources": [
+        {
+          "path": "src/modules/engine/cowatch/intersection.ts",
+          "line": 70,
+          "end_line": 92
+        }
+      ]
+    },
+    {
+      "id": "explain",
+      "lane": "server",
+      "col": 5,
+      "type": "external",
+      "tag": "Gemini · gemini-3.1-flash-lite",
+      "label": "Explain for both",
+      "sublabel": "Gemini 3.1 Flash-Lite; kept 6 hours in Upstash Redis",
+      "explanation": "One structured-output call (MODELS.structured) writes 2 to 3 sentences per title on why it works for both, from each person's moral ambiguity and pacing. Results are cached with TTL_SECONDS (6 h) under the room code and both taste versions, and returned as JSON.",
+      "sources": [
+        {
+          "path": "src/modules/engine/cowatch/intersection.ts",
+          "line": 106,
+          "end_line": 156
+        },
+        {
+          "path": "src/lib/ai-models.ts",
+          "line": 68,
+          "label": "MODELS.structured"
+        },
+        {
+          "path": "src/modules/engine/pipeline/step8-cache.ts",
+          "line": 118,
+          "end_line": 131,
+          "label": "6 h cache"
+        }
+      ]
+    },
+    {
+      "id": "fBusy",
+      "lane": "fail",
+      "col": 0,
+      "type": "backend",
+      "tag": "HTTP 503 / 500",
+      "label": "No free code",
+      "sublabel": "8 codes taken in a row; try again",
+      "sources": [
+        {
+          "path": "src/app/api/cowatch/room/route.ts",
+          "line": 60,
+          "end_line": 72
+        }
+      ]
+    },
+    {
+      "id": "fJoin",
+      "lane": "fail",
+      "col": 1,
+      "type": "backend",
+      "tag": "HTTP 404 / 409 / 429",
+      "label": "Cannot join",
+      "sublabel": "same answer for no room and expired; full",
+      "explanation": "404 'That room is not available' for both a missing and an expired code, so nobody learns which codes exist. 409 for your own room or a full one; 429 past the join limit.",
+      "sources": [
+        {
+          "path": "src/app/api/cowatch/room/join/route.ts",
+          "line": 63,
+          "end_line": 81
+        },
+        {
+          "path": "src/app/api/cowatch/room/join/route.ts",
+          "line": 97,
+          "end_line": 103
+        }
+      ]
+    },
+    {
+      "id": "fDenied",
+      "lane": "fail",
+      "col": 2,
+      "type": "backend",
+      "tag": "HTTP 403 / 409",
+      "label": "Refused or waiting",
+      "sublabel": "not a member learns nothing; no guest yet",
+      "sources": [
+        {
+          "path": "src/app/api/recommendations/cowatch/route.ts",
+          "line": 81,
+          "end_line": 92
+        }
+      ]
+    },
+    {
+      "id": "fDna",
+      "lane": "fail",
+      "col": 3,
+      "type": "backend",
+      "tag": "HTTP 404",
+      "label": "No taste profile",
+      "sublabel": "one of the two has not done onboarding",
+      "sources": [
+        {
+          "path": "src/app/api/recommendations/cowatch/route.ts",
+          "line": 103,
+          "end_line": 108
+        },
+        {
+          "path": "src/modules/engine/cowatch/intersection.ts",
+          "line": 51,
+          "end_line": 52
+        }
+      ]
+    },
+    {
+      "id": "fModel",
+      "lane": "fail",
+      "col": 5,
+      "type": "backend",
+      "tag": "HTTP 500",
+      "label": "No picks",
+      "sublabel": "Gemini or cache failed; nothing is returned",
+      "explanation": "The Gemini call and the cache write have no try/catch in the engine; the route turns any other error into 500.",
+      "sources": [
+        {
+          "path": "src/app/api/recommendations/cowatch/route.ts",
+          "line": 96,
+          "end_line": 111
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "open",
+      "to": "gCode",
+      "role": "branch",
+      "label": "4-digit code"
+    },
+    {
+      "from": "gCode",
+      "to": "join",
+      "role": "branch",
+      "label": "code typed in"
+    },
+    {
+      "from": "open",
+      "to": "join",
+      "role": "main",
+      "label": "room waiting"
+    },
+    {
+      "from": "join",
+      "to": "check",
+      "role": "main",
+      "label": "both seats filled"
+    },
+    {
+      "from": "check",
+      "to": "score",
+      "role": "main",
+      "label": "partner"
+    },
+    {
+      "from": "score",
+      "to": "merge",
+      "role": "main",
+      "label": "two score lists"
+    },
+    {
+      "from": "merge",
+      "to": "explain",
+      "role": "main",
+      "label": "top 20"
+    },
+    {
+      "from": "open",
+      "to": "fBusy",
+      "role": "error",
+      "label": "no code left"
+    },
+    {
+      "from": "join",
+      "to": "fJoin",
+      "role": "error",
+      "label": "refused"
+    },
+    {
+      "from": "check",
+      "to": "fDenied",
+      "role": "error",
+      "label": "not allowed yet"
+    },
+    {
+      "from": "score",
+      "to": "fDna",
+      "role": "error",
+      "label": "profile missing"
+    },
+    {
+      "from": "explain",
+      "to": "fModel",
+      "role": "error",
+      "label": "call failed"
+    }
+  ],
+  "mainPath": [
+    "open",
+    "join",
+    "check",
+    "score",
+    "merge",
+    "explain"
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Who sees whose taste",
+      "items": [
+        "The partner comes from the room, never from what the caller sends",
+        "No room, an expired room and someone else's room all get the same refusal"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Short-lived codes",
+      "items": [
+        "An unclaimed room lasts 5 minutes; once joined, 2 hours",
+        "Joining is capped at 10 tries per person and 30 per network in 10 minutes"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Fair to both",
+      "items": [
+        "The shared score is the geometric mean: 0.9 and 0.1 give 0.30, not 0.50",
+        "Only titles that are candidates for both people, best 20 kept"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Cost",
+      "items": [
+        "One Gemini 3.1 Flash-Lite call explains all 20 picks",
+        "Results kept 6 hours in Upstash Redis; 10 requests per person per 10 minutes"
+      ]
+    }
+  ]
+}

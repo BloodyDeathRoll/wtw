@@ -1,0 +1,643 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Chat with WTW, typed and spoken",
+    "subtitle": "The person asks WTW questions in a chat. Typed turns go through the WTW server to Groq gpt-oss-120b; spoken turns go from the phone straight to Gemini Live. The mode is set by the team: consultant (answers, checked against our catalogue), the old interview, or off. Voice runs only in the old interview mode. The chat writes nothing to the taste profile.",
+    "output": "wtw.advanced.chat.html",
+    "repository": {
+      "url": "https://github.com/BloodyDeathRoll/wtw",
+      "revision": "7811a8fae7ec4163e9cc57ac4c1a1e17ffaefac5",
+      "provider": "github"
+    }
+  },
+  "lanes": [
+    {
+      "id": "human",
+      "label": "Decisions"
+    },
+    {
+      "id": "app",
+      "label": "Phone app"
+    },
+    {
+      "id": "voice",
+      "label": "Voice, old interview mode"
+    },
+    {
+      "id": "voicefail",
+      "label": "Voice failures",
+      "variant": "exception"
+    },
+    {
+      "id": "server",
+      "label": "WTW server"
+    },
+    {
+      "id": "fail",
+      "label": "Chat failures",
+      "variant": "exception"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "gMode",
+      "lane": "human",
+      "col": 0,
+      "type": "security",
+      "icon": "person",
+      "tag": "human",
+      "label": "◆ Gate · Team sets mode",
+      "sublabel": "consultant, old interview, or off",
+      "explanation": "CHAT_MODE in Vercel and .env.local: 'off' closes the chat route and both voice routes (404) and hides every way in; 'consultant' is the typed question-answering chat; anything else is 'legacy', the old interviewing chat with voice. Read on every call by chatMode(); client screens get it inlined at build, so a change needs a redeploy.",
+      "sources": [
+        {
+          "path": "src/lib/flags.ts",
+          "line": 10,
+          "end_line": 16,
+          "label": "chatMode"
+        }
+      ]
+    },
+    {
+      "id": "gSave",
+      "lane": "human",
+      "col": 4,
+      "type": "security",
+      "icon": "person",
+      "tag": "human",
+      "label": "◆ Gate · Asks to save",
+      "sublabel": "add or save, in their own words",
+      "explanation": "asksToSave() matches the person's latest message (or the one before, when the chat answered it with a question) against a fixed pattern. Only then does the route hand the consultant an add function. Both must agree: the person's words and the model's ADD: line. The onboarding must also be done (loadChatReady).",
+      "sources": [
+        {
+          "path": "src/app/api/conversation/message/watchlist.ts",
+          "line": 36,
+          "end_line": 51,
+          "label": "asksToSave"
+        },
+        {
+          "path": "src/app/api/conversation/message/route.ts",
+          "line": 249,
+          "end_line": 261,
+          "label": "add only when asked"
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "lane": "app",
+      "col": 0,
+      "type": "frontend",
+      "tag": "React · WTWApp + AppMenu",
+      "label": "Open the chat",
+      "sublabel": "Ask WTW menu item; header icon in old mode",
+      "explanation": "Consultant: the menu item 'Ask WTW' is the only way in, shown once onboarding is done (chatReady). Legacy: the header's chat icon, with voice and the voice picker. The client posts every turn, with the whole history and the conversation id, through DefaultChatTransport; a 401 sends the person to /login.",
+      "sources": [
+        {
+          "path": "src/modules/session/components/WTWApp.tsx",
+          "line": 552,
+          "end_line": 556,
+          "label": "mode decides the way in"
+        },
+        {
+          "path": "src/modules/session/components/AppMenu.tsx",
+          "line": 105,
+          "end_line": 111,
+          "label": "menu items"
+        },
+        {
+          "path": "src/modules/session/components/WTWApp.tsx",
+          "line": 729,
+          "end_line": 744,
+          "label": "chat transport"
+        }
+      ]
+    },
+    {
+      "id": "reply",
+      "lane": "app",
+      "col": 5,
+      "type": "frontend",
+      "tag": "React · useChat stream",
+      "label": "Show the reply",
+      "sublabel": "whole answer at once; old mode streams word by word",
+      "explanation": "The consultant's checked answer arrives as one text part (sayOnce). The legacy chat streams from streamText. Either way the assistant turn is saved to the messages table.",
+      "sources": [
+        {
+          "path": "src/app/api/conversation/message/route.ts",
+          "line": 122,
+          "end_line": 135,
+          "label": "sayOnce"
+        },
+        {
+          "path": "src/app/api/conversation/message/route.ts",
+          "line": 267,
+          "end_line": 291,
+          "label": "save and send"
+        }
+      ]
+    },
+    {
+      "id": "vPass",
+      "lane": "voice",
+      "col": 1,
+      "type": "backend",
+      "tag": "Next.js route · POST · voice session",
+      "label": "Get a one-use voice pass",
+      "sublabel": "Gemini Live, 2 minutes, 10 per 10 minutes",
+      "explanation": "POST /api/voice/session: legacy mode only (404 otherwise), signed in, rate-limited (10 per user, 30 per IP, 10 min). Mints a single-use ephemeral token with GEMINI_API_KEY, locked to the model, the interview prompt, audio replies and the chosen voice (lockAdditionalFields: []).",
+      "sources": [
+        {
+          "path": "src/app/api/voice/session/route.ts",
+          "line": 62,
+          "end_line": 76,
+          "label": "gate and limit"
+        },
+        {
+          "path": "src/app/api/voice/session/route.ts",
+          "line": 99,
+          "end_line": 131,
+          "label": "locked token"
+        }
+      ]
+    },
+    {
+      "id": "vLive",
+      "lane": "voice",
+      "col": 2,
+      "type": "external",
+      "tag": "browser · Gemini Live socket",
+      "label": "Talk with Gemini Live",
+      "sublabel": "Gemini 2.5 Flash native audio, from the phone",
+      "explanation": "VoiceMode opens a WebSocket from the browser directly to Google with the token (ai.live.connect), streams microphone PCM in and plays the audio back; transcripts of both sides come with it. Model: MODELS.voice = gemini-2.5-flash-native-audio-preview-12-2025.",
+      "sources": [
+        {
+          "path": "src/modules/session/voice/VoiceMode.tsx",
+          "line": 99,
+          "end_line": 130,
+          "label": "connect"
+        },
+        {
+          "path": "src/lib/ai-models.ts",
+          "line": 130,
+          "label": "MODELS.voice"
+        }
+      ]
+    },
+    {
+      "id": "vSave",
+      "lane": "voice",
+      "col": 3,
+      "type": "database",
+      "tag": "Next.js route · POST · voice transcript",
+      "label": "Save each spoken turn",
+      "sublabel": "both sides as text in Supabase",
+      "explanation": "POST /api/voice/transcript, legacy mode only: the client sends each finished turn's two transcripts; longer text is cut to 4 KiB rather than refused. Written to the same messages table as typed turns.",
+      "sources": [
+        {
+          "path": "src/app/api/voice/transcript/route.ts",
+          "line": 19,
+          "end_line": 33,
+          "label": "limits and mode"
+        },
+        {
+          "path": "src/app/api/voice/transcript/route.ts",
+          "line": 68,
+          "end_line": 95,
+          "label": "save"
+        },
+        {
+          "path": "src/modules/session/components/WTWApp.tsx",
+          "line": 1057,
+          "end_line": 1085,
+          "label": "client posts turn"
+        }
+      ]
+    },
+    {
+      "id": "fVPass",
+      "lane": "voicefail",
+      "col": 1,
+      "type": "backend",
+      "tag": "HTTP 502",
+      "label": "No voice pass",
+      "sublabel": "error shown, Back to chat",
+      "explanation": "authTokens.create failing (bad key, preview model gone, quota) returns 502 instead of an unhandled 500; a missing GEMINI_API_KEY returns 500.",
+      "sources": [
+        {
+          "path": "src/app/api/voice/session/route.ts",
+          "line": 132,
+          "end_line": 141
+        },
+        {
+          "path": "src/modules/session/voice/VoiceMode.tsx",
+          "line": 396,
+          "end_line": 408,
+          "label": "Back to chat"
+        }
+      ]
+    },
+    {
+      "id": "fVSave",
+      "lane": "voicefail",
+      "col": 3,
+      "type": "backend",
+      "tag": "HTTP 500",
+      "label": "Turn not saved",
+      "sublabel": "shown on screen, missing after a reload",
+      "explanation": "A failed insert returns 500; the client only logs it, so the turn is on screen but not in the history.",
+      "sources": [
+        {
+          "path": "src/app/api/voice/transcript/route.ts",
+          "line": 90,
+          "end_line": 93
+        }
+      ]
+    },
+    {
+      "id": "sCheck",
+      "lane": "server",
+      "col": 0,
+      "type": "security",
+      "tag": "Next.js route · POST · conversation message",
+      "label": "Check sign-in and limits",
+      "sublabel": "10 turns a day each, 20 for everyone · Upstash Redis",
+      "explanation": "POST /api/conversation/message: 404 when CHAT_MODE=off, 401 without a Supabase session, then 60 requests per user and 120 per IP in 10 min, a 4,000-character message cap, and the daily turn budget (CHAT_USER_DAILY 10, CHAT_ALL_DAILY 20, 24 h windows) counted in Upstash Redis.",
+      "sources": [
+        {
+          "path": "src/app/api/conversation/message/route.ts",
+          "line": 137,
+          "end_line": 146,
+          "label": "mode, auth, rate"
+        },
+        {
+          "path": "src/app/api/conversation/message/route.ts",
+          "line": 189,
+          "end_line": 196,
+          "label": "daily budget"
+        },
+        {
+          "path": "src/lib/chat-budget.ts",
+          "line": 14,
+          "end_line": 16,
+          "label": "10 and 20 a day"
+        }
+      ]
+    },
+    {
+      "id": "sBrief",
+      "lane": "server",
+      "col": 1,
+      "type": "database",
+      "tag": "Next.js route · loadDNA + consultantContext",
+      "label": "Gather what we know",
+      "sublabel": "taste, 20 feed, 20 watchlist · Supabase, Redis",
+      "explanation": "History trimmed to the last 60 messages / 24,000 chars (boundedTail). The user turn is saved to messages. Briefing: dnaPromptContext(loadDNA). Consultant adds the cached feed (Redis, per taste_version, top 20 unrated) and the 20 newest unrated watchlist saves (watchlist_entries). Best-effort: a failed read just leaves it out.",
+      "sources": [
+        {
+          "path": "src/app/api/conversation/message/route.ts",
+          "line": 177,
+          "end_line": 235,
+          "label": "trim, save, brief"
+        },
+        {
+          "path": "src/app/api/conversation/message/context.ts",
+          "line": 88,
+          "end_line": 110,
+          "label": "feed and watchlist"
+        }
+      ]
+    },
+    {
+      "id": "sWrite",
+      "lane": "server",
+      "col": 2,
+      "type": "external",
+      "tag": "Groq · openai/gpt-oss-120b",
+      "label": "Write the answer",
+      "sublabel": "Groq gpt-oss-120b, up to 1,200 tokens",
+      "explanation": "MODELS.text with GROQ_TEXT_OPTIONS (reasoning hidden). Consultant: generateText with CONSULTANT_PROMPT plus the briefing. Legacy: streamText with the interview SYSTEM_PROMPT. MAX_REPLY_TOKENS = 1200 covers the reasoning trace too.",
+      "sources": [
+        {
+          "path": "src/app/api/conversation/message/route.ts",
+          "line": 238,
+          "end_line": 248,
+          "label": "consultant call"
+        },
+        {
+          "path": "src/app/api/conversation/message/route.ts",
+          "line": 275,
+          "end_line": 289,
+          "label": "legacy stream"
+        },
+        {
+          "path": "src/lib/ai-models.ts",
+          "line": 53,
+          "label": "MODELS.text"
+        }
+      ]
+    },
+    {
+      "id": "sGround",
+      "lane": "server",
+      "col": 3,
+      "type": "security",
+      "tag": "consultantAnswer · checkReply",
+      "label": "Check every title and fact",
+      "sublabel": "TMDB search, our catalogue; one retry",
+      "explanation": "Consultant only. Titles in *asterisks* must be the person's own (feed, watchlist, ratings) or found by TMDB search with an exact name match and a row in titles. Numbers and names must appear in our rows, the briefing or the chat. A failing draft gets one retry with our facts; sentences that still fail are dropped.",
+      "sources": [
+        {
+          "path": "src/app/api/conversation/message/grounding.ts",
+          "line": 63,
+          "end_line": 106,
+          "label": "resolveTitles"
+        },
+        {
+          "path": "src/app/api/conversation/message/grounding.ts",
+          "line": 304,
+          "label": "checkReply"
+        },
+        {
+          "path": "src/app/api/conversation/message/consultant.ts",
+          "line": 78,
+          "end_line": 107,
+          "label": "one retry"
+        }
+      ]
+    },
+    {
+      "id": "sAdd",
+      "lane": "server",
+      "col": 4,
+      "type": "database",
+      "tag": "addTitles · saveRows",
+      "label": "Add to the watchlist",
+      "sublabel": "up to 3 titles a turn; the app says what happened",
+      "explanation": "The model's ADD: line names titles; each is matched to our catalogue. One match is saved to watchlist_entries (a title already there is left alone); several matches get a 'which one?' question. The app writes the confirmation, and model sentences claiming a save are dropped. The answer is then saved to messages.",
+      "sources": [
+        {
+          "path": "src/app/api/conversation/message/watchlist.ts",
+          "line": 112,
+          "end_line": 136,
+          "label": "addToWatchlist"
+        },
+        {
+          "path": "src/app/api/conversation/message/watchlist.ts",
+          "line": 154,
+          "end_line": 190,
+          "label": "addTitles"
+        },
+        {
+          "path": "src/app/api/conversation/message/consultant.ts",
+          "line": 68,
+          "end_line": 73,
+          "label": "add after check"
+        }
+      ]
+    },
+    {
+      "id": "fLimit",
+      "lane": "fail",
+      "col": 0,
+      "type": "backend",
+      "tag": "HTTP 401 / 404 / 429 / 503",
+      "label": "Refused",
+      "sublabel": "daily limit said as the reply; else 429, 503",
+      "explanation": "Over the daily budget the chat answers with its limit line (CHAT_OVER_USER / CHAT_OVER_ALL) as a normal reply. Otherwise: 404 chat off, 401 signed out (client goes to /login), 429 too many requests, 503 when Upstash Redis cannot count (fails closed).",
+      "sources": [
+        {
+          "path": "src/app/api/conversation/message/route.ts",
+          "line": 191,
+          "end_line": 196
+        },
+        {
+          "path": "src/lib/rate-limit.ts",
+          "line": 66,
+          "end_line": 85,
+          "label": "fails closed"
+        }
+      ]
+    },
+    {
+      "id": "fModel",
+      "lane": "fail",
+      "col": 2,
+      "type": "backend",
+      "tag": "HTTP 502",
+      "label": "Chat unavailable",
+      "sublabel": "the app says it could not reach the model",
+      "explanation": "A thrown first consultant draft returns 502. A failed retry is not an error: the first draft's good sentences are used.",
+      "sources": [
+        {
+          "path": "src/app/api/conversation/message/route.ts",
+          "line": 263,
+          "end_line": 266
+        },
+        {
+          "path": "src/app/api/conversation/message/consultant.ts",
+          "line": 97,
+          "end_line": 101,
+          "label": "retry failure"
+        },
+        {
+          "path": "src/app/api/conversation/message/route.ts",
+          "line": 90,
+          "label": "client message"
+        }
+      ]
+    },
+    {
+      "id": "fNoSure",
+      "lane": "fail",
+      "col": 3,
+      "type": "backend",
+      "tag": "fixed line",
+      "label": "No sure answer",
+      "sublabel": "every pick was cut, a fixed line is sent instead",
+      "explanation": "When no sentence survives, or every sentence naming a title was cut (picksLeft false), the person gets NOTHING_SURE.",
+      "sources": [
+        {
+          "path": "src/app/api/conversation/message/consultant.ts",
+          "line": 29,
+          "end_line": 30,
+          "label": "NOTHING_SURE"
+        },
+        {
+          "path": "src/app/api/conversation/message/consultant.ts",
+          "line": 60,
+          "end_line": 69
+        }
+      ]
+    },
+    {
+      "id": "fAdd",
+      "lane": "fail",
+      "col": 4,
+      "type": "backend",
+      "tag": "app line",
+      "label": "Not added",
+      "sublabel": "not in our catalogue, which one, or try from Search",
+      "explanation": "Not found: 'I couldn't find … so I didn't add it.' Several matches: 'There is more than one …'. Save failed: 'You can add it from Search.' No ask in the person's words: the app tells them how to ask.",
+      "sources": [
+        {
+          "path": "src/app/api/conversation/message/watchlist.ts",
+          "line": 168,
+          "end_line": 186
+        },
+        {
+          "path": "src/app/api/conversation/message/consultant.ts",
+          "line": 31,
+          "end_line": 32,
+          "label": "ask plainly"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "gMode",
+      "to": "open",
+      "role": "branch",
+      "label": "which chat, or none"
+    },
+    {
+      "from": "open",
+      "to": "sCheck",
+      "role": "main",
+      "label": "the chat so far"
+    },
+    {
+      "from": "open",
+      "to": "vPass",
+      "role": "branch",
+      "label": "spoken"
+    },
+    {
+      "from": "vPass",
+      "to": "vLive",
+      "role": "main",
+      "label": "one-use pass"
+    },
+    {
+      "from": "vLive",
+      "to": "vSave",
+      "role": "main",
+      "label": "each finished turn"
+    },
+    {
+      "from": "vPass",
+      "to": "fVPass",
+      "role": "error",
+      "label": "Google refused"
+    },
+    {
+      "from": "vSave",
+      "to": "fVSave",
+      "role": "error",
+      "label": "insert failed"
+    },
+    {
+      "from": "sCheck",
+      "to": "sBrief",
+      "role": "main",
+      "label": "allowed"
+    },
+    {
+      "from": "sBrief",
+      "to": "sWrite",
+      "role": "main",
+      "label": "briefing"
+    },
+    {
+      "from": "sWrite",
+      "to": "sGround",
+      "role": "main",
+      "label": "a draft"
+    },
+    {
+      "from": "sGround",
+      "to": "sAdd",
+      "role": "main",
+      "label": "checked answer"
+    },
+    {
+      "from": "gSave",
+      "to": "sAdd",
+      "role": "branch",
+      "label": "asked in words"
+    },
+    {
+      "from": "sAdd",
+      "to": "reply",
+      "role": "main",
+      "label": "one whole reply"
+    },
+    {
+      "from": "sCheck",
+      "to": "fLimit",
+      "role": "error",
+      "label": "over a limit"
+    },
+    {
+      "from": "sWrite",
+      "to": "fModel",
+      "role": "error",
+      "label": "model failed"
+    },
+    {
+      "from": "sGround",
+      "to": "fNoSure",
+      "role": "error",
+      "label": "nothing left"
+    },
+    {
+      "from": "sAdd",
+      "to": "fAdd",
+      "role": "error",
+      "label": "not added"
+    }
+  ],
+  "mainPath": [
+    "sCheck",
+    "sBrief",
+    "sWrite",
+    "sGround",
+    "sAdd"
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "The chat changes no taste",
+      "items": [
+        "Nothing said is kept in the taste profile: no rules, moods or liked titles",
+        "Its one write is a watchlist title, and only when the person asked for it"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Turn limits",
+      "items": [
+        "10 turns a day per person and 20 a day for everyone",
+        "If Upstash Redis cannot count turns, the chat refuses instead of running"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Every fact is checked",
+      "items": [
+        "A named title must be in our catalogue or the person's own lists",
+        "Years, running times and names must match our records; one retry, then cut"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Voice",
+      "items": [
+        "Voice runs only in the old interview mode; the consultant is typed",
+        "The phone gets a one-use pass that expires in 2 minutes, locked to one model and prompt"
+      ]
+    }
+  ]
+}
