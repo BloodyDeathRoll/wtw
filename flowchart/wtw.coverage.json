@@ -1,34 +1,128 @@
 {
   "notDrawn": [
-    {"id": "route:/api/recommendations/survey", "reason": "No screen calls it at this commit: its only caller is DeepSurvey, opened only by RecCard's default component, which nothing renders (RecommendationsView imports only WhyPanel and WhyTextOnly from src/app/components/RecCard.tsx)."},
-    {"id": "npm-script:. chat-gate", "reason": "Development check: scripts/eval/chat-gate.mts asks 10 scripted questions to a running app with CHAT_MODE=consultant to pass plan gate P3-G (its header, lines 1-33)."},
-    {"id": "npm-script:. strip-chat-from-dna", "reason": "npm alias for the one-off data fix scripts/strip-chat-from-dna.mts."},
-    {"id": "script:scripts/strip-chat-from-dna.mts", "reason": "One-off data fix (header line 2: 'one-off'): took chat-added rules and signals out of every DNA when CHAT_MODE=off went live."},
-    {"id": "script:scripts/check-play-plots.mts", "reason": "Dev check of the Blind Taste Test plot rewrites, which no app code reads; that game is shelved (src/app/play/components/games.tsx line 43)."},
-    {"id": "script:scripts/backfill-content-affinity.mts", "reason": "One-time replay of past ratings into the genre/language/format maps added 2026-09-20 (file header)."},
-    {"id": "npm-script:. backfill-content-affinity", "reason": "npm alias for the one-time backfill scripts/backfill-content-affinity.mts."},
-    {"id": "script:scripts/repair-title-keys.mts", "reason": "File header: 'one-off data repair for the movie/TV id collision bug'."},
-    {"id": "npm-script:. repair-title-keys", "reason": "npm alias for the one-off repair scripts/repair-title-keys.mts."},
-    {"id": "script:scripts/rebuild-strands.mts", "reason": "File header: 'one-off: collapse duplicate signals and replay'."},
-    {"id": "script:scripts/recenter-strand-c.mts", "reason": "File header: 'one-off: shift every user's strand_c pacing/tone weight groups'."},
-    {"id": "script:scripts/remove-dislikes-from-people.mts", "reason": "File header: 'one-off: take every past dislike back out of the people it pushed down'."},
-    {"id": "script:scripts/reset-originality-confidence.mts", "reason": "File header: 'one-off: recompute originality_weight confidence under the fixed rule' (PR #127)."},
-    {"id": "script:scripts/db-recopy.sh", "reason": "One-time copy of all rows between Supabase projects for the Sydney to Frankfurt move (git log, 2026-11-05)."},
-    {"id": "npm-script:. start", "reason": "Runs next start to serve a local build; Vercel serves production and no workflow or script calls it."},
-    {"id": "npm-script:. lint:fix", "reason": "Developer helper (eslint --fix); CI runs npm run lint, not this."},
-    {"id": "npm-script:. test:watch", "reason": "Developer helper: vitest in watch mode; CI runs npm test."},
-    {"id": "npm-script:. test:coverage", "reason": "Developer helper for a local coverage report; not run in CI or deploy."},
-    {"id": "npm-script:. generate-icons", "reason": "Dev helper run after a logo change; writes PWA icon PNGs that are committed."},
-    {"id": "script:scripts/generate-icons.mjs", "reason": "Dev helper run after a logo change; writes PWA icon PNGs that are committed."},
-    {"id": "npm-script:. generate-voice-samples", "reason": "One-time generator of voice preview WAVs; the files are committed, nothing calls it at runtime."},
-    {"id": "script:scripts/generate-voice-samples.mjs", "reason": "One-time generator of voice preview WAVs; the files are committed, nothing calls it at runtime."},
-    {"id": "npm-script:. record-intro", "reason": "One-off asset recording: writes public/intro-games.mp3, which is committed."},
-    {"id": "script:scripts/record-intro.mts", "reason": "One-off asset recording: writes public/intro-games.mp3, which is committed."},
-    {"id": "script:scripts/score-one-check.mts", "reason": "One-off read-only acceptance check for v3 work package M1 (its header)."},
-    {"id": "script:docs/prototypes/cast-five/sheet.sh", "reason": "Design prototype helper: lays out mock screenshots with local Chrome; not run by the product."},
-    {"id": "script:docs/prototypes/first-run/render.sh", "reason": "Design prototype helper: renders first-run mocks to JPEGs for sign-off; not run by the product."},
-    {"id": "script:docs/prototypes/l1-justwatch/render.sh", "reason": "Design prototype helper: screenshots one mock (v3 L1) with local Chrome."},
-    {"id": "script:docs/prototypes/other-editions/render.sh", "reason": "Design prototype helper: screenshots mock pages at phone sizes with local Chrome."},
-    {"id": "script:docs/prototypes/you-v3/y3-mock/render.sh", "reason": "Design prototype helper: screenshots one mock (v3 Y3) with local Chrome."}
+    {
+      "id": "route:/api/recommendations/survey",
+      "reason": "No screen calls it at this commit: its only caller is DeepSurvey, opened only by RecCard's default component, which nothing renders (RecommendationsView imports only WhyPanel and WhyTextOnly from src/app/components/RecCard.tsx)."
+    },
+    {
+      "id": "npm-script:. chat-gate",
+      "reason": "Development check: scripts/eval/chat-gate.mts asks 10 scripted questions to a running app with CHAT_MODE=consultant to pass plan gate P3-G (its header, lines 1-33)."
+    },
+    {
+      "id": "npm-script:. strip-chat-from-dna",
+      "reason": "npm alias for the one-off data fix scripts/strip-chat-from-dna.mts."
+    },
+    {
+      "id": "script:scripts/strip-chat-from-dna.mts",
+      "reason": "One-off data fix (header line 2: 'one-off'): took chat-added rules and signals out of every DNA when CHAT_MODE=off went live."
+    },
+    {
+      "id": "script:scripts/check-play-plots.mts",
+      "reason": "Dev check of the Blind Taste Test plot rewrites, which no app code reads; that game is shelved (src/app/play/components/games.tsx line 43)."
+    },
+    {
+      "id": "script:scripts/backfill-content-affinity.mts",
+      "reason": "One-time replay of past ratings into the genre/language/format maps added 2026-09-20 (file header)."
+    },
+    {
+      "id": "npm-script:. backfill-content-affinity",
+      "reason": "npm alias for the one-time backfill scripts/backfill-content-affinity.mts."
+    },
+    {
+      "id": "script:scripts/repair-title-keys.mts",
+      "reason": "File header: 'one-off data repair for the movie/TV id collision bug'."
+    },
+    {
+      "id": "npm-script:. repair-title-keys",
+      "reason": "npm alias for the one-off repair scripts/repair-title-keys.mts."
+    },
+    {
+      "id": "script:scripts/rebuild-strands.mts",
+      "reason": "File header: 'one-off: collapse duplicate signals and replay'."
+    },
+    {
+      "id": "script:scripts/recenter-strand-c.mts",
+      "reason": "File header: 'one-off: shift every user's strand_c pacing/tone weight groups'."
+    },
+    {
+      "id": "script:scripts/remove-dislikes-from-people.mts",
+      "reason": "File header: 'one-off: take every past dislike back out of the people it pushed down'."
+    },
+    {
+      "id": "script:scripts/reset-originality-confidence.mts",
+      "reason": "File header: 'one-off: recompute originality_weight confidence under the fixed rule' (PR #127)."
+    },
+    {
+      "id": "script:scripts/db-recopy.sh",
+      "reason": "One-time copy of all rows between Supabase projects for the Sydney to Frankfurt move (git log, 2026-11-05)."
+    },
+    {
+      "id": "npm-script:. start",
+      "reason": "Runs next start to serve a local build; Vercel serves production and no workflow or script calls it."
+    },
+    {
+      "id": "npm-script:. lint:fix",
+      "reason": "Developer helper (eslint --fix); CI runs npm run lint, not this."
+    },
+    {
+      "id": "npm-script:. test:watch",
+      "reason": "Developer helper: vitest in watch mode; CI runs npm test."
+    },
+    {
+      "id": "npm-script:. test:coverage",
+      "reason": "Developer helper for a local coverage report; not run in CI or deploy."
+    },
+    {
+      "id": "npm-script:. generate-icons",
+      "reason": "Dev helper run after a logo change; writes PWA icon PNGs that are committed."
+    },
+    {
+      "id": "script:scripts/generate-icons.mjs",
+      "reason": "Dev helper run after a logo change; writes PWA icon PNGs that are committed."
+    },
+    {
+      "id": "npm-script:. generate-voice-samples",
+      "reason": "One-time generator of voice preview WAVs; the files are committed, nothing calls it at runtime."
+    },
+    {
+      "id": "script:scripts/generate-voice-samples.mjs",
+      "reason": "One-time generator of voice preview WAVs; the files are committed, nothing calls it at runtime."
+    },
+    {
+      "id": "npm-script:. record-intro",
+      "reason": "One-off asset recording: writes public/intro-games.mp3, which is committed."
+    },
+    {
+      "id": "script:scripts/record-intro.mts",
+      "reason": "One-off asset recording: writes public/intro-games.mp3, which is committed."
+    },
+    {
+      "id": "script:scripts/score-one-check.mts",
+      "reason": "One-off read-only acceptance check for v3 work package M1 (its header)."
+    },
+    {
+      "id": "script:docs/prototypes/cast-five/sheet.sh",
+      "reason": "Design prototype helper: lays out mock screenshots with local Chrome; not run by the product."
+    },
+    {
+      "id": "script:docs/prototypes/first-run/render.sh",
+      "reason": "Design prototype helper: renders first-run mocks to JPEGs for sign-off; not run by the product."
+    },
+    {
+      "id": "script:docs/prototypes/l1-justwatch/render.sh",
+      "reason": "Design prototype helper: screenshots one mock (v3 L1) with local Chrome."
+    },
+    {
+      "id": "script:docs/prototypes/other-editions/render.sh",
+      "reason": "Design prototype helper: screenshots mock pages at phone sizes with local Chrome."
+    },
+    {
+      "id": "script:docs/prototypes/you-v3/y3-mock/render.sh",
+      "reason": "Design prototype helper: screenshots one mock (v3 Y3) with local Chrome."
+    },
+    {
+      "id": "ci:flowchart-pages.yml",
+      "reason": "Publishes this flowchart folder to GitHub Pages for the team to read; it deploys no part of the WTW app."
+    }
   ]
 }

@@ -8,161 +8,375 @@
     "parentHref": "wtw.simple.html",
     "repository": {
       "url": "https://github.com/BloodyDeathRoll/wtw",
-      "revision": "7811a8fae7ec4163e9cc57ac4c1a1e17ffaefac5",
+      "revision": "f95d277da5bcc73473e0733690c28ca8885e1301",
       "provider": "github"
     }
   },
   "lanes": [
-    { "id": "grow", "label": "Every night" },
-    { "id": "grow2", "label": "Every night, upkeep" },
-    { "id": "hand", "label": "By hand" }
+    {
+      "id": "grow",
+      "label": "Every night"
+    },
+    {
+      "id": "grow2",
+      "label": "Every night, upkeep"
+    },
+    {
+      "id": "hand",
+      "label": "By hand"
+    }
   ],
-  "mainPath": ["g0", "g1", "g2", "g3", "g4", "g5"],
+  "mainPath": [
+    "g0",
+    "g1",
+    "g2",
+    "g3",
+    "g4",
+    "g5"
+  ],
   "nodes": [
     {
-      "id": "g0", "lane": "grow", "col": 0, "type": "backend", "icon": "moon",
+      "id": "g0",
+      "lane": "grow",
+      "col": 0,
+      "type": "backend",
+      "icon": "moon",
       "label": "Catalog job starts",
       "sublabel": "Started by Dream",
       "sources": [
-        { "path": "package.json", "line": 19, "label": "npm run grow-catalog" },
-        { "path": "scripts/grow-catalog.mts", "line": 1, "end_line": 22, "label": "Dream invokes it" }
+        {
+          "path": "package.json",
+          "line": 19,
+          "label": "npm run grow-catalog"
+        },
+        {
+          "path": "scripts/grow-catalog.mts",
+          "line": 1,
+          "end_line": 22,
+          "label": "Dream invokes it"
+        }
       ]
     },
     {
-      "id": "g1", "lane": "grow", "col": 1, "type": "external",
+      "id": "g1",
+      "lane": "grow",
+      "col": 1,
+      "type": "external",
       "label": "Find new titles",
       "sublabel": "TMDB, up to 120 a night",
       "sources": [
-        { "path": "scripts/grow-catalog.mts", "line": 34, "end_line": 36, "label": "120, 15,000" },
-        { "path": "scripts/grow-catalog.mts", "line": 338, "end_line": 383, "label": "discover loop" }
+        {
+          "path": "scripts/grow-catalog.mts",
+          "line": 34,
+          "end_line": 36,
+          "label": "120, 15,000"
+        },
+        {
+          "path": "scripts/grow-catalog.mts",
+          "line": 338,
+          "end_line": 383,
+          "label": "discover loop"
+        }
       ]
     },
     {
-      "id": "g2", "lane": "grow", "col": 2, "type": "database",
+      "id": "g2",
+      "lane": "grow",
+      "col": 2,
+      "type": "database",
       "label": "Fetch and save details",
       "sublabel": "TMDB, OMDB, Supabase",
       "sources": [
-        { "path": "src/modules/engine/enrichment/fetch-and-cache-title.ts", "line": 26, "end_line": 117, "label": "fetchAndCacheTitle" }
+        {
+          "path": "src/modules/engine/enrichment/fetch-and-cache-title.ts",
+          "line": 26,
+          "end_line": 117,
+          "label": "fetchAndCacheTitle"
+        }
       ]
     },
     {
-      "id": "g3", "lane": "grow", "col": 3, "type": "backend",
+      "id": "g3",
+      "lane": "grow",
+      "col": 3,
+      "type": "backend",
       "label": "Describe each title",
       "sublabel": "Gemini 3.1 Flash-Lite, gemini-embedding-001",
       "width": 260,
       "sources": [
-        { "path": "src/modules/engine/enrichment/nightly-enrichment.ts", "line": 236, "end_line": 274, "label": "titles" },
-        { "path": "src/lib/ai-models.ts", "line": 112, "end_line": 126, "label": "model ids" }
+        {
+          "path": "src/modules/engine/enrichment/nightly-enrichment.ts",
+          "line": 236,
+          "end_line": 274,
+          "label": "titles"
+        },
+        {
+          "path": "src/lib/ai-models.ts",
+          "line": 112,
+          "end_line": 126,
+          "label": "model ids"
+        }
       ]
     },
     {
-      "id": "g4", "lane": "grow", "col": 4, "type": "backend",
+      "id": "g4",
+      "lane": "grow",
+      "col": 4,
+      "type": "backend",
       "label": "Map who influenced whom",
       "sublabel": "Gemini 3.1 Flash-Lite",
       "width": 220,
       "sources": [
-        { "path": "src/modules/engine/enrichment/nightly-enrichment.ts", "line": 276, "end_line": 328, "label": "crew lineage" }
+        {
+          "path": "src/modules/engine/enrichment/nightly-enrichment.ts",
+          "line": 276,
+          "end_line": 328,
+          "label": "crew lineage"
+        }
       ]
     },
     {
-      "id": "g5", "lane": "grow", "col": 5, "type": "backend",
+      "id": "g5",
+      "lane": "grow",
+      "col": 5,
+      "type": "backend",
       "label": "Place on the taste scales",
       "sublabel": "Gemini 3.1 Flash-Lite",
       "width": 220,
       "sources": [
-        { "path": "src/modules/engine/enrichment/nightly-enrichment.ts", "line": 330, "end_line": 379, "label": "taste scales" }
+        {
+          "path": "src/modules/engine/enrichment/nightly-enrichment.ts",
+          "line": 330,
+          "end_line": 379,
+          "label": "taste scales"
+        }
       ]
     },
     {
-      "id": "h5", "lane": "grow2", "col": 5, "type": "database",
+      "id": "h5",
+      "lane": "grow2",
+      "col": 5,
+      "type": "database",
       "label": "Follow rating changes",
       "sublabel": "No AI",
       "sources": [
-        { "path": "scripts/grow-catalog.mts", "line": 477, "end_line": 484, "label": "rating drift" }
+        {
+          "path": "scripts/grow-catalog.mts",
+          "line": 477,
+          "end_line": 484,
+          "label": "rating drift"
+        }
       ]
     },
     {
-      "id": "h4", "lane": "grow2", "col": 4, "type": "external",
+      "id": "h4",
+      "lane": "grow2",
+      "col": 4,
+      "type": "external",
       "label": "Recheck posters and trailers",
       "sublabel": "And where to stream, TMDB",
       "width": 230,
       "sources": [
-        { "path": "scripts/grow-catalog.mts", "line": 501, "end_line": 643, "label": "rechecks" }
+        {
+          "path": "scripts/grow-catalog.mts",
+          "line": 501,
+          "end_line": 643,
+          "label": "rechecks"
+        }
       ]
     },
     {
-      "id": "h3", "lane": "grow2", "col": 3, "type": "backend", "icon": "success",
+      "id": "h3",
+      "lane": "grow2",
+      "col": 3,
+      "type": "backend",
+      "icon": "success",
       "label": "Report the night",
       "sublabel": "Counts for Dream",
       "sources": [
-        { "path": "scripts/grow-catalog.mts", "line": 664, "end_line": 727, "label": "summary" }
+        {
+          "path": "scripts/grow-catalog.mts",
+          "line": 664,
+          "end_line": 727,
+          "label": "summary"
+        }
       ]
     },
     {
-      "id": "r0", "lane": "hand", "col": 0, "type": "backend",
+      "id": "r0",
+      "lane": "hand",
+      "col": 0,
+      "type": "backend",
       "label": "Seed from TMDB",
       "sublabel": "Admin route",
       "sources": [
-        { "path": "src/app/api/admin/seed/route.ts", "line": 44, "end_line": 65, "label": "seed" }
+        {
+          "path": "src/app/api/admin/seed/route.ts",
+          "line": 44,
+          "end_line": 65,
+          "label": "seed"
+        }
       ]
     },
     {
-      "id": "r1", "lane": "hand", "col": 1, "type": "backend",
+      "id": "r1",
+      "lane": "hand",
+      "col": 1,
+      "type": "backend",
       "label": "Describe titles now",
       "sublabel": "Backup route",
       "sources": [
-        { "path": "src/app/api/cron/enrich/route.ts", "line": 36, "end_line": 44, "label": "enrich" }
+        {
+          "path": "src/app/api/cron/enrich/route.ts",
+          "line": 36,
+          "end_line": 44,
+          "label": "enrich"
+        }
       ]
     },
     {
-      "id": "r2", "lane": "hand", "col": 2, "type": "external",
+      "id": "r2",
+      "lane": "hand",
+      "col": 2,
+      "type": "external",
       "label": "Fill missing posters",
       "sublabel": "TMDB",
       "sources": [
-        { "path": "src/app/api/admin/backfill-posters/route.ts", "line": 23, "end_line": 83, "label": "backfill posters" }
+        {
+          "path": "src/app/api/admin/backfill-posters/route.ts",
+          "line": 23,
+          "end_line": 83,
+          "label": "backfill posters"
+        }
       ]
     },
     {
-      "id": "r3", "lane": "hand", "col": 3, "type": "external",
+      "id": "r3",
+      "lane": "hand",
+      "col": 3,
+      "type": "external",
       "label": "Fill old titles' gaps",
       "sublabel": "Trailers, language, keywords",
       "width": 220,
       "sources": [
-        { "path": "scripts/backfill-trailers.mts", "line": 1, "end_line": 18, "label": "trailers" },
-        { "path": "scripts/backfill-language-keywords.mts", "line": 1, "end_line": 22, "label": "language, keywords" },
-        { "path": "package.json", "line": 20, "end_line": 21, "label": "npm scripts" }
+        {
+          "path": "scripts/backfill-trailers.mts",
+          "line": 1,
+          "end_line": 18,
+          "label": "trailers"
+        },
+        {
+          "path": "scripts/backfill-language-keywords.mts",
+          "line": 1,
+          "end_line": 22,
+          "label": "language, keywords"
+        },
+        {
+          "path": "package.json",
+          "line": 20,
+          "end_line": 21,
+          "label": "npm scripts"
+        }
       ]
     },
     {
-      "id": "r4", "lane": "hand", "col": 4, "type": "external",
+      "id": "r4",
+      "lane": "hand",
+      "col": 4,
+      "type": "external",
       "label": "Add series directors",
       "sublabel": "TMDB",
       "sources": [
-        { "path": "scripts/backfill-series-crew.mts", "line": 1, "end_line": 16, "label": "series crew" },
-        { "path": "package.json", "line": 34, "label": "npm script" }
+        {
+          "path": "scripts/backfill-series-crew.mts",
+          "line": 1,
+          "end_line": 16,
+          "label": "series crew"
+        },
+        {
+          "path": "package.json",
+          "line": 34,
+          "label": "npm script"
+        }
       ]
     },
     {
-      "id": "r5", "lane": "hand", "col": 5, "type": "backend",
+      "id": "r5",
+      "lane": "hand",
+      "col": 5,
+      "type": "backend",
       "label": "Score the whole catalogue",
       "sublabel": "Gemini 3.1 Flash-Lite",
       "width": 220,
       "sources": [
-        { "path": "scripts/score-catalog-scales.mts", "line": 1, "end_line": 23, "label": "score" },
-        { "path": "scripts/derive-scale-norms.mts", "line": 1, "end_line": 16, "label": "norms" },
-        { "path": "package.json", "line": 27, "end_line": 28, "label": "npm scripts" }
+        {
+          "path": "scripts/score-catalog-scales.mts",
+          "line": 1,
+          "end_line": 23,
+          "label": "score"
+        },
+        {
+          "path": "scripts/derive-scale-norms.mts",
+          "line": 1,
+          "end_line": 16,
+          "label": "norms"
+        },
+        {
+          "path": "package.json",
+          "line": 27,
+          "end_line": 28,
+          "label": "npm scripts"
+        }
       ]
     }
   ],
   "edges": [
-    { "from": "g0", "to": "g1", "role": "main" },
-    { "from": "g1", "to": "g2", "role": "main", "label": "new titles" },
-    { "from": "g2", "to": "g3", "role": "main" },
-    { "from": "g3", "to": "g4", "role": "main" },
-    { "from": "g4", "to": "g5", "role": "main" },
-    { "from": "g5", "to": "h5", "role": "main" },
-    { "from": "h5", "to": "h4", "role": "main" },
-    { "from": "h4", "to": "h3", "role": "main" },
-    { "from": "h3", "to": "g0", "role": "return", "label": "next night" }
+    {
+      "from": "g0",
+      "to": "g1",
+      "role": "main"
+    },
+    {
+      "from": "g1",
+      "to": "g2",
+      "role": "main",
+      "label": "new titles"
+    },
+    {
+      "from": "g2",
+      "to": "g3",
+      "role": "main"
+    },
+    {
+      "from": "g3",
+      "to": "g4",
+      "role": "main"
+    },
+    {
+      "from": "g4",
+      "to": "g5",
+      "role": "main"
+    },
+    {
+      "from": "g5",
+      "to": "h5",
+      "role": "main"
+    },
+    {
+      "from": "h5",
+      "to": "h4",
+      "role": "main"
+    },
+    {
+      "from": "h4",
+      "to": "h3",
+      "role": "main"
+    },
+    {
+      "from": "h3",
+      "to": "g0",
+      "role": "return",
+      "label": "next night"
+    }
   ]
 }

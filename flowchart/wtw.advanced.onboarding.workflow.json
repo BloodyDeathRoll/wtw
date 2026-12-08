@@ -1,615 +1,615 @@
 {
- "schema_version": 2,
- "diagram_type": "workflow",
- "meta": {
-  "title": "Onboarding, every step",
-  "subtitle": "The first run as the code runs it: the phone screens, the routes they call, what runs after the response, and each failure the code handles. Behind the onboarding switch; off, the page exists only in local development.",
-  "output": "wtw.advanced.onboarding.html",
-  "repository": {
-   "url": "https://github.com/BloodyDeathRoll/wtw",
-   "revision": "7811a8fae7ec4163e9cc57ac4c1a1e17ffaefac5",
-   "provider": "github"
-  }
- },
- "lanes": [
-  {
-   "id": "human",
-   "label": "Your choices"
-  },
-  {
-   "id": "phone",
-   "label": "Phone"
-  },
-  {
-   "id": "server",
-   "label": "Server routes"
-  },
-  {
-   "id": "fail",
-   "label": "Failures",
-   "variant": "exception"
-  },
-  {
-   "id": "bg",
-   "label": "After the response"
-  }
- ],
- "nodes": [
-  {
-   "id": "g-genres",
-   "lane": "human",
-   "col": 1,
-   "type": "frontend",
-   "icon": "person",
-   "tag": "human",
-   "label": "◆ Gate · Love, Like or Never",
-   "sublabel": "Start needs one Love or Like",
-   "explanation": "canStart: a Never alone does not count. The same answer twice turns a genre off.",
-   "sources": [
-    {
-     "path": "src/app/onboarding/lib/genre-step.ts",
-     "line": 17
-    },
-    {
-     "path": "src/app/onboarding/components/GenreStep.tsx",
-     "line": 25
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Onboarding, every step",
+    "subtitle": "The first run as the code runs it: the phone screens, the routes they call, what runs after the response, and each failure the code handles. Behind the onboarding switch; off, the page exists only in local development.",
+    "output": "wtw.advanced.onboarding.html",
+    "repository": {
+      "url": "https://github.com/BloodyDeathRoll/wtw",
+      "revision": "f95d277da5bcc73473e0733690c28ca8885e1301",
+      "provider": "github"
     }
-   ]
   },
-  {
-   "id": "g-cards",
-   "lane": "human",
-   "col": 2,
-   "type": "frontend",
-   "icon": "person",
-   "tag": "human",
-   "label": "◆ Gate · Rate or Skip",
-   "sublabel": "Or Haven't seen; no going back",
-   "explanation": "Loved, liked, disliked or haven't seen. Skip, or Go to quick picks after a message, ends the cards early (endEarly).",
-   "sources": [
+  "lanes": [
     {
-     "path": "src/app/onboarding/lib/cards.ts",
-     "line": 72
+      "id": "human",
+      "label": "Your choices"
     },
     {
-     "path": "src/app/onboarding/components/OnboardingApp.tsx",
-     "line": 210
+      "id": "phone",
+      "label": "Phone"
+    },
+    {
+      "id": "server",
+      "label": "Server routes"
+    },
+    {
+      "id": "fail",
+      "label": "Failures",
+      "variant": "exception"
+    },
+    {
+      "id": "bg",
+      "label": "After the response"
     }
-   ]
-  },
-  {
-   "id": "g-picks",
-   "lane": "human",
-   "col": 3,
-   "type": "frontend",
-   "icon": "person",
-   "tag": "human",
-   "label": "◆ Gate · Pick or Skip",
-   "sublabel": "Or Can't decide; 2 swaps a side",
-   "explanation": "A pick is a tap on a poster. Can't decide brings a new pair; Haven't seen swaps one side for a similar title, twice per side. Skip opens a sheet, then ends the picks.",
-   "sources": [
+  ],
+  "nodes": [
     {
-     "path": "src/app/onboarding/lib/quick-picks.ts",
-     "line": 20,
-     "end_line": 22
+      "id": "g-genres",
+      "lane": "human",
+      "col": 1,
+      "type": "frontend",
+      "icon": "person",
+      "tag": "human",
+      "label": "◆ Gate · Love, Like or Never",
+      "sublabel": "Start needs one Love or Like",
+      "explanation": "canStart: a Never alone does not count. The same answer twice turns a genre off.",
+      "sources": [
+        {
+          "path": "src/app/onboarding/lib/genre-step.ts",
+          "line": 17
+        },
+        {
+          "path": "src/app/onboarding/components/GenreStep.tsx",
+          "line": 25
+        }
+      ]
     },
     {
-     "path": "src/app/onboarding/components/OnboardingApp.tsx",
-     "line": 271
+      "id": "g-cards",
+      "lane": "human",
+      "col": 2,
+      "type": "frontend",
+      "icon": "person",
+      "tag": "human",
+      "label": "◆ Gate · Rate or Skip",
+      "sublabel": "Or Haven't seen; no going back",
+      "explanation": "Loved, liked, disliked or haven't seen. Skip, or Go to quick picks after a message, ends the cards early (endEarly).",
+      "sources": [
+        {
+          "path": "src/app/onboarding/lib/cards.ts",
+          "line": 72
+        },
+        {
+          "path": "src/app/onboarding/components/OnboardingApp.tsx",
+          "line": 210
+        }
+      ]
+    },
+    {
+      "id": "g-picks",
+      "lane": "human",
+      "col": 3,
+      "type": "frontend",
+      "icon": "person",
+      "tag": "human",
+      "label": "◆ Gate · Pick or Skip",
+      "sublabel": "Or Can't decide; 2 swaps a side",
+      "explanation": "A pick is a tap on a poster. Can't decide brings a new pair; Haven't seen swaps one side for a similar title, twice per side. Skip opens a sheet, then ends the picks.",
+      "sources": [
+        {
+          "path": "src/app/onboarding/lib/quick-picks.ts",
+          "line": 20,
+          "end_line": 22
+        },
+        {
+          "path": "src/app/onboarding/components/OnboardingApp.tsx",
+          "line": 271
+        }
+      ]
+    },
+    {
+      "id": "p-open",
+      "lane": "phone",
+      "col": 0,
+      "type": "frontend",
+      "tag": "Next.js page · server render",
+      "label": "First run page",
+      "sublabel": "Sent here until the finish time is saved",
+      "explanation": "The home page redirects to /onboarding when needsOnboarding is true: not done, and either started or under 10 signals (EXISTING_USER_SIGNALS). The page sends anyone done back to /. With ONBOARDING_V2 off it is a 404 outside local development.",
+      "sources": [
+        {
+          "path": "src/app/page.tsx",
+          "line": 43
+        },
+        {
+          "path": "src/lib/onboarding-route.ts",
+          "line": 13,
+          "end_line": 24
+        },
+        {
+          "path": "src/app/onboarding/page.tsx",
+          "line": 27
+        }
+      ]
+    },
+    {
+      "id": "p-genres",
+      "lane": "phone",
+      "col": 1,
+      "type": "frontend",
+      "tag": "React · client",
+      "label": "Genre screen",
+      "sublabel": "16 genres, saved before the cards",
+      "explanation": "startCards: applyGenreStep turns the 16 answers into the 13 game genres (Love 2, Like 1, Never -9), sets state.onboarding.genres16 and step cards, then flushes the save before moving on.",
+      "sources": [
+        {
+          "path": "src/app/onboarding/components/OnboardingApp.tsx",
+          "line": 177
+        },
+        {
+          "path": "src/app/onboarding/lib/genre-step.ts",
+          "line": 38
+        }
+      ]
+    },
+    {
+      "id": "p-cards",
+      "lane": "phone",
+      "col": 2,
+      "type": "frontend",
+      "tag": "React · client",
+      "label": "Rating cards",
+      "sublabel": "Learner order, Never genres skipped",
+      "explanation": "Cards come in the order of learner-cards.json, skipping any title blocked by a Never (by the 16 genres in genres16.json and by the 13). Ends at 30 rated (TARGET) or 90 shown (CAP). Messages after 10 and 20 shown with few ratings. Posters load from the TMDB image server.",
+      "sources": [
+        {
+          "path": "src/app/onboarding/lib/cards.ts",
+          "line": 52
+        },
+        {
+          "path": "src/app/onboarding/lib/cards.ts",
+          "line": 20,
+          "end_line": 21
+        },
+        {
+          "path": "src/app/onboarding/lib/flow.ts",
+          "line": 84
+        }
+      ]
+    },
+    {
+      "id": "p-picks",
+      "lane": "phone",
+      "col": 3,
+      "type": "frontend",
+      "tag": "React · client",
+      "label": "Quick picks",
+      "sublabel": "12 picks or 18 pairs",
+      "explanation": "Pairs come from the season's picker (nextPair) on a fresh state seeded with the genre answers, from the game titles minus anything a Never rules out. Each pick is a duel event with source onboarding, sent through the games' save queue.",
+      "sources": [
+        {
+          "path": "src/app/onboarding/lib/quick-picks.ts",
+          "line": 73
+        },
+        {
+          "path": "src/app/onboarding/components/OnboardingApp.tsx",
+          "line": 232
+        }
+      ]
+    },
+    {
+      "id": "p-show",
+      "lane": "phone",
+      "col": 4,
+      "type": "frontend",
+      "tag": "React · client · runShowtime",
+      "label": "It's Showtime",
+      "sublabel": "Hold 3 s, quiet line at 8 s, fail at 30 s",
+      "explanation": "Flushes the saved state and the card queue, prefetches the feed page, then POSTs to /api/onboarding/finish. runShowtime moves on only when both the 3 s hold and the feed are done.",
+      "sources": [
+        {
+          "path": "src/app/onboarding/lib/showtime.ts",
+          "line": 9,
+          "end_line": 13
+        },
+        {
+          "path": "src/app/onboarding/components/OnboardingApp.tsx",
+          "line": 288
+        }
+      ]
+    },
+    {
+      "id": "p-feed",
+      "lane": "phone",
+      "col": 5,
+      "type": "frontend",
+      "tag": "Next.js router · replace",
+      "label": "For you feed",
+      "sublabel": "Opened straight, not the home screen",
+      "explanation": "router.replace to FEED_HREF (/?stage=recommendations). The feed reads the cache the finish route left at the new taste version.",
+      "sources": [
+        {
+          "path": "src/app/onboarding/components/OnboardingApp.tsx",
+          "line": 294
+        },
+        {
+          "path": "src/app/onboarding/lib/showtime.ts",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "id": "r-call",
+      "lane": "server",
+      "col": 0,
+      "type": "backend",
+      "tag": "Next.js route · POST · genre call",
+      "label": "Change a genre call",
+      "sublabel": "From the Taste page, 30 per 10 minutes",
+      "explanation": "POST /api/dna/genre-call {genre, call}. Rate limited per user and IP. A call other than never first removes that genre's Never from play_state (releaseGameNever, compare-and-set, 3 tries), then writes contextual_logic in the DNA and bumps taste_version.",
+      "sources": [
+        {
+          "path": "src/app/api/dna/genre-call/route.ts",
+          "line": 23
+        },
+        {
+          "path": "src/app/api/dna/genre-call/route.ts",
+          "line": 54
+        },
+        {
+          "path": "src/app/profile/dna/TastePage.tsx",
+          "line": 208
+        }
+      ]
+    },
+    {
+      "id": "r-state",
+      "lane": "server",
+      "col": 1,
+      "type": "database",
+      "tag": "Next.js route · PUT · Supabase",
+      "label": "Save progress",
+      "sublabel": "Supabase play state, version checked",
+      "explanation": "PUT /api/play/state {state, version}. A save carrying an older version is refused with 409. Onboarding progress lives in state.onboarding of the same row the games use.",
+      "sources": [
+        {
+          "path": "src/app/api/play/state/route.ts",
+          "line": 46
+        },
+        {
+          "path": "src/app/api/play/state/route.ts",
+          "line": 86
+        }
+      ]
+    },
+    {
+      "id": "r-cards",
+      "lane": "server",
+      "col": 2,
+      "type": "backend",
+      "tag": "Next.js route · POST · Supabase",
+      "label": "Record card answers",
+      "sublabel": "Up to 10 a batch, one version bump",
+      "explanation": "POST /api/onboarding/cards. Ratings go through the feed's write path: recommendation_history in the DNA (applyFeedbackToDNA), the light merge into signals, then recommendation_feedback for My ratings. Haven't seen is a card_unseen play event, not a signal. A repeat writes once.",
+      "sources": [
+        {
+          "path": "src/app/api/onboarding/cards/route.ts",
+          "line": 43
+        },
+        {
+          "path": "src/app/api/onboarding/cards/route.ts",
+          "line": 79
+        },
+        {
+          "path": "src/app/api/onboarding/cards/route.ts",
+          "line": 102
+        }
+      ]
+    },
+    {
+      "id": "r-events",
+      "lane": "server",
+      "col": 3,
+      "type": "backend",
+      "tag": "Next.js route · POST · Supabase",
+      "label": "Record the picks",
+      "sublabel": "Supabase play events, append only",
+      "explanation": "POST /api/play/events, up to 50 events a request. A duel with source onboarding starts a first-feed build after the response.",
+      "sources": [
+        {
+          "path": "src/app/api/play/events/route.ts",
+          "line": 48
+        },
+        {
+          "path": "src/app/api/play/events/route.ts",
+          "line": 55
+        }
+      ]
+    },
+    {
+      "id": "r-finish",
+      "lane": "server",
+      "col": 4,
+      "type": "backend",
+      "tag": "Next.js route · POST · 60 s",
+      "label": "Make the first feed",
+      "sublabel": "Adopts the batch built during the cards",
+      "explanation": "POST /api/onboarding/finish, maxDuration 60. finishFirstFeed waits for a build still running, then promotes the parked batch under a new taste_version (refreshLiveBatch), or bumps and generates. Timings go to Upstash Redis.",
+      "sources": [
+        {
+          "path": "src/app/api/onboarding/finish/route.ts",
+          "line": 14
+        },
+        {
+          "path": "src/app/api/onboarding/finish/route.ts",
+          "line": 25
+        },
+        {
+          "path": "src/modules/engine/first-feed.ts",
+          "line": 168
+        }
+      ]
+    },
+    {
+      "id": "f-call",
+      "lane": "fail",
+      "col": 0,
+      "type": "security",
+      "tag": "HTTP 409 · 429",
+      "label": "Busy or too many",
+      "sublabel": "Choice rolls back on the page",
+      "explanation": "409 'Busy, try again' after three lost compare-and-sets, 404 with no taste profile yet, 429 from the rate limit. TastePage restores the previous calls.",
+      "sources": [
+        {
+          "path": "src/app/api/dna/genre-call/route.ts",
+          "line": 60
+        },
+        {
+          "path": "src/app/api/dna/genre-call/route.ts",
+          "line": 32
+        }
+      ]
+    },
+    {
+      "id": "f-cards",
+      "lane": "fail",
+      "col": 2,
+      "type": "security",
+      "tag": "client queue · retry",
+      "label": "Not saved yet",
+      "sublabel": "Stays on the phone, resent later",
+      "explanation": "A 409 (every compare-and-set lost) or 5xx leaves the batch in localStorage; the next answer or the next visit retries, and leaving the page sends it with keepalive. A save note shows meanwhile.",
+      "sources": [
+        {
+          "path": "src/app/onboarding/lib/card-queue.ts",
+          "line": 70
+        },
+        {
+          "path": "src/app/api/onboarding/cards/route.ts",
+          "line": 89
+        }
+      ]
+    },
+    {
+      "id": "f-finish",
+      "lane": "fail",
+      "col": 4,
+      "type": "security",
+      "tag": "HTTP 500 · 30 s timer",
+      "label": "Almost showtime",
+      "sublabel": "Error or 30 s: Try again",
+      "explanation": "The finish route answers 500 first_feed_failed when the feed can't be made; runShowtime also fails after 30 s (FAIL_MS). The screen shows Try again, which reruns the finish.",
+      "sources": [
+        {
+          "path": "src/app/api/onboarding/finish/route.ts",
+          "line": 29
+        },
+        {
+          "path": "src/app/onboarding/lib/showtime.ts",
+          "line": 13
+        },
+        {
+          "path": "src/app/onboarding/components/OnboardingApp.tsx",
+          "line": 296
+        }
+      ]
+    },
+    {
+      "id": "b-sync",
+      "lane": "bg",
+      "col": 1,
+      "type": "backend",
+      "tag": "Next.js after · gemini-embedding-001",
+      "label": "Update taste profile",
+      "sublabel": "Genres, Never rules, gemini-embedding-001",
+      "explanation": "syncPlayToDNA when a milestone passed: genre Nevers on the 16 become exact genre16 rules, loves and likes become genre_affinity. Taste version bumped; the fingerprint embedding is regenerated with Gemini gemini-embedding-001.",
+      "sources": [
+        {
+          "path": "src/modules/dna/update-from-play.ts",
+          "line": 426
+        },
+        {
+          "path": "src/modules/dna/update-from-play.ts",
+          "line": 314
+        },
+        {
+          "path": "src/modules/dna/update-from-play.ts",
+          "line": 454
+        }
+      ]
+    },
+    {
+      "id": "b-build",
+      "lane": "bg",
+      "col": 3,
+      "type": "backend",
+      "tag": "Next.js after · kickFirstFeed",
+      "label": "Build a feed in the background",
+      "sublabel": "One build per user at a time",
+      "explanation": "kickFirstFeed makes sure a fingerprint exists, then precomputeNextBatch parks a batch. A burst of answers is coalesced into one more run, so the last answer's state is what gets parked.",
+      "sources": [
+        {
+          "path": "src/modules/engine/first-feed.ts",
+          "line": 72
+        },
+        {
+          "path": "src/app/api/onboarding/cards/route.ts",
+          "line": 108
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "p-open",
-   "lane": "phone",
-   "col": 0,
-   "type": "frontend",
-   "tag": "Next.js page · server render",
-   "label": "First run page",
-   "sublabel": "Sent here until the finish time is saved",
-   "explanation": "The home page redirects to /onboarding when needsOnboarding is true: not done, and either started or under 10 signals (EXISTING_USER_SIGNALS). The page sends anyone done back to /. With ONBOARDING_V2 off it is a 404 outside local development.",
-   "sources": [
+  ],
+  "edges": [
     {
-     "path": "src/app/page.tsx",
-     "line": 43
+      "from": "p-open",
+      "to": "p-genres",
+      "role": "main",
+      "label": "needs it"
     },
     {
-     "path": "src/lib/onboarding-route.ts",
-     "line": 13,
-     "end_line": 24
+      "from": "p-genres",
+      "to": "p-cards",
+      "role": "main",
+      "label": "genre answers"
     },
     {
-     "path": "src/app/onboarding/page.tsx",
-     "line": 27
+      "from": "p-cards",
+      "to": "p-picks",
+      "role": "main",
+      "label": "cards ended"
+    },
+    {
+      "from": "p-picks",
+      "to": "p-show",
+      "role": "main",
+      "label": "last pick or Skip"
+    },
+    {
+      "from": "p-show",
+      "to": "p-feed",
+      "role": "main",
+      "label": "feed ready"
+    },
+    {
+      "from": "g-genres",
+      "to": "p-genres",
+      "role": "branch"
+    },
+    {
+      "from": "g-cards",
+      "to": "p-cards",
+      "role": "branch"
+    },
+    {
+      "from": "g-picks",
+      "to": "p-picks",
+      "role": "branch"
+    },
+    {
+      "from": "p-genres",
+      "to": "r-state",
+      "role": "branch",
+      "label": "progress"
+    },
+    {
+      "from": "p-cards",
+      "to": "r-cards",
+      "role": "branch",
+      "label": "up to 10 answers"
+    },
+    {
+      "from": "p-picks",
+      "to": "r-events",
+      "role": "branch",
+      "label": "duel events"
+    },
+    {
+      "from": "p-show",
+      "to": "r-finish",
+      "role": "branch",
+      "label": "finish"
+    },
+    {
+      "from": "r-call",
+      "to": "r-state",
+      "role": "branch",
+      "label": "Never taken back"
+    },
+    {
+      "from": "r-state",
+      "to": "b-sync",
+      "role": "async",
+      "label": "milestone"
+    },
+    {
+      "from": "r-cards",
+      "to": "b-build",
+      "role": "async",
+      "label": "ratings saved"
+    },
+    {
+      "from": "r-events",
+      "to": "b-build",
+      "role": "async",
+      "label": "pick saved"
+    },
+    {
+      "from": "b-build",
+      "to": "r-finish",
+      "role": "async",
+      "label": "parked batch"
+    },
+    {
+      "from": "r-call",
+      "to": "f-call",
+      "role": "error",
+      "label": "409 or 429"
+    },
+    {
+      "from": "r-cards",
+      "to": "f-cards",
+      "role": "error",
+      "label": "409 or 5xx"
+    },
+    {
+      "from": "r-finish",
+      "to": "f-finish",
+      "role": "error",
+      "label": "500 or 30 s"
     }
-   ]
-  },
-  {
-   "id": "p-genres",
-   "lane": "phone",
-   "col": 1,
-   "type": "frontend",
-   "tag": "React · client",
-   "label": "Genre screen",
-   "sublabel": "16 genres, saved before the cards",
-   "explanation": "startCards: applyGenreStep turns the 16 answers into the 13 game genres (Love 2, Like 1, Never -9), sets state.onboarding.genres16 and step cards, then flushes the save before moving on.",
-   "sources": [
+  ],
+  "mainPath": [
+    "p-open",
+    "p-genres",
+    "p-cards",
+    "p-picks",
+    "p-show",
+    "p-feed"
+  ],
+  "cards": [
     {
-     "path": "src/app/onboarding/components/OnboardingApp.tsx",
-     "line": 177
+      "dot": "cyan",
+      "title": "Who goes through it",
+      "items": [
+        "Accounts under 10 signals, or anyone who has started it",
+        "Done once the picks end or are skipped: the finish time is saved"
+      ]
     },
     {
-     "path": "src/app/onboarding/lib/genre-step.ts",
-     "line": 38
+      "dot": "emerald",
+      "title": "Cards end at 30 or 90",
+      "items": [
+        "30 rated, 90 shown, Skip or Go to quick picks",
+        "Haven't seen is not a rating: the title can still be recommended"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "No answer is lost",
+      "items": [
+        "Each answer stays on the phone until the server confirms it",
+        "A repeated batch is written once"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "First feed is ready fast",
+      "items": [
+        "Built in the background after every batch and pick",
+        "Showtime holds at least 3 s and gives up at 30 s"
+      ]
     }
-   ]
-  },
-  {
-   "id": "p-cards",
-   "lane": "phone",
-   "col": 2,
-   "type": "frontend",
-   "tag": "React · client",
-   "label": "Rating cards",
-   "sublabel": "Learner order, Never genres skipped",
-   "explanation": "Cards come in the order of learner-cards.json, skipping any title blocked by a Never (by the 16 genres in genres16.json and by the 13). Ends at 30 rated (TARGET) or 90 shown (CAP). Messages after 10 and 20 shown with few ratings. Posters load from the TMDB image server.",
-   "sources": [
-    {
-     "path": "src/app/onboarding/lib/cards.ts",
-     "line": 52
-    },
-    {
-     "path": "src/app/onboarding/lib/cards.ts",
-     "line": 20,
-     "end_line": 21
-    },
-    {
-     "path": "src/app/onboarding/lib/flow.ts",
-     "line": 84
-    }
-   ]
-  },
-  {
-   "id": "p-picks",
-   "lane": "phone",
-   "col": 3,
-   "type": "frontend",
-   "tag": "React · client",
-   "label": "Quick picks",
-   "sublabel": "12 picks or 18 pairs",
-   "explanation": "Pairs come from the season's picker (nextPair) on a fresh state seeded with the genre answers, from the game titles minus anything a Never rules out. Each pick is a duel event with source onboarding, sent through the games' save queue.",
-   "sources": [
-    {
-     "path": "src/app/onboarding/lib/quick-picks.ts",
-     "line": 73
-    },
-    {
-     "path": "src/app/onboarding/components/OnboardingApp.tsx",
-     "line": 232
-    }
-   ]
-  },
-  {
-   "id": "p-show",
-   "lane": "phone",
-   "col": 4,
-   "type": "frontend",
-   "tag": "React · client · runShowtime",
-   "label": "It's Showtime",
-   "sublabel": "Hold 3 s, quiet line at 8 s, fail at 30 s",
-   "explanation": "Flushes the saved state and the card queue, prefetches the feed page, then POSTs to /api/onboarding/finish. runShowtime moves on only when both the 3 s hold and the feed are done.",
-   "sources": [
-    {
-     "path": "src/app/onboarding/lib/showtime.ts",
-     "line": 9,
-     "end_line": 13
-    },
-    {
-     "path": "src/app/onboarding/components/OnboardingApp.tsx",
-     "line": 288
-    }
-   ]
-  },
-  {
-   "id": "p-feed",
-   "lane": "phone",
-   "col": 5,
-   "type": "frontend",
-   "tag": "Next.js router · replace",
-   "label": "For you feed",
-   "sublabel": "Opened straight, not the home screen",
-   "explanation": "router.replace to FEED_HREF (/?stage=recommendations). The feed reads the cache the finish route left at the new taste version.",
-   "sources": [
-    {
-     "path": "src/app/onboarding/components/OnboardingApp.tsx",
-     "line": 294
-    },
-    {
-     "path": "src/app/onboarding/lib/showtime.ts",
-     "line": 11
-    }
-   ]
-  },
-  {
-   "id": "r-call",
-   "lane": "server",
-   "col": 0,
-   "type": "backend",
-   "tag": "Next.js route · POST · genre call",
-   "label": "Change a genre call",
-   "sublabel": "From the Taste page, 30 per 10 minutes",
-   "explanation": "POST /api/dna/genre-call {genre, call}. Rate limited per user and IP. A call other than never first removes that genre's Never from play_state (releaseGameNever, compare-and-set, 3 tries), then writes contextual_logic in the DNA and bumps taste_version.",
-   "sources": [
-    {
-     "path": "src/app/api/dna/genre-call/route.ts",
-     "line": 23
-    },
-    {
-     "path": "src/app/api/dna/genre-call/route.ts",
-     "line": 54
-    },
-    {
-     "path": "src/app/profile/dna/TastePage.tsx",
-     "line": 208
-    }
-   ]
-  },
-  {
-   "id": "r-state",
-   "lane": "server",
-   "col": 1,
-   "type": "database",
-   "tag": "Next.js route · PUT · Supabase",
-   "label": "Save progress",
-   "sublabel": "Supabase play state, version checked",
-   "explanation": "PUT /api/play/state {state, version}. A save carrying an older version is refused with 409. Onboarding progress lives in state.onboarding of the same row the games use.",
-   "sources": [
-    {
-     "path": "src/app/api/play/state/route.ts",
-     "line": 46
-    },
-    {
-     "path": "src/app/api/play/state/route.ts",
-     "line": 86
-    }
-   ]
-  },
-  {
-   "id": "r-cards",
-   "lane": "server",
-   "col": 2,
-   "type": "backend",
-   "tag": "Next.js route · POST · Supabase",
-   "label": "Record card answers",
-   "sublabel": "Up to 10 a batch, one version bump",
-   "explanation": "POST /api/onboarding/cards. Ratings go through the feed's write path: recommendation_history in the DNA (applyFeedbackToDNA), the light merge into signals, then recommendation_feedback for My ratings. Haven't seen is a card_unseen play event, not a signal. A repeat writes once.",
-   "sources": [
-    {
-     "path": "src/app/api/onboarding/cards/route.ts",
-     "line": 43
-    },
-    {
-     "path": "src/app/api/onboarding/cards/route.ts",
-     "line": 79
-    },
-    {
-     "path": "src/app/api/onboarding/cards/route.ts",
-     "line": 102
-    }
-   ]
-  },
-  {
-   "id": "r-events",
-   "lane": "server",
-   "col": 3,
-   "type": "backend",
-   "tag": "Next.js route · POST · Supabase",
-   "label": "Record the picks",
-   "sublabel": "Supabase play events, append only",
-   "explanation": "POST /api/play/events, up to 50 events a request. A duel with source onboarding starts a first-feed build after the response.",
-   "sources": [
-    {
-     "path": "src/app/api/play/events/route.ts",
-     "line": 48
-    },
-    {
-     "path": "src/app/api/play/events/route.ts",
-     "line": 55
-    }
-   ]
-  },
-  {
-   "id": "r-finish",
-   "lane": "server",
-   "col": 4,
-   "type": "backend",
-   "tag": "Next.js route · POST · 60 s",
-   "label": "Make the first feed",
-   "sublabel": "Adopts the batch built during the cards",
-   "explanation": "POST /api/onboarding/finish, maxDuration 60. finishFirstFeed waits for a build still running, then promotes the parked batch under a new taste_version (refreshLiveBatch), or bumps and generates. Timings go to Upstash Redis.",
-   "sources": [
-    {
-     "path": "src/app/api/onboarding/finish/route.ts",
-     "line": 14
-    },
-    {
-     "path": "src/app/api/onboarding/finish/route.ts",
-     "line": 25
-    },
-    {
-     "path": "src/modules/engine/first-feed.ts",
-     "line": 168
-    }
-   ]
-  },
-  {
-   "id": "f-call",
-   "lane": "fail",
-   "col": 0,
-   "type": "security",
-   "tag": "HTTP 409 · 429",
-   "label": "Busy or too many",
-   "sublabel": "Choice rolls back on the page",
-   "explanation": "409 'Busy, try again' after three lost compare-and-sets, 404 with no taste profile yet, 429 from the rate limit. TastePage restores the previous calls.",
-   "sources": [
-    {
-     "path": "src/app/api/dna/genre-call/route.ts",
-     "line": 60
-    },
-    {
-     "path": "src/app/api/dna/genre-call/route.ts",
-     "line": 32
-    }
-   ]
-  },
-  {
-   "id": "f-cards",
-   "lane": "fail",
-   "col": 2,
-   "type": "security",
-   "tag": "client queue · retry",
-   "label": "Not saved yet",
-   "sublabel": "Stays on the phone, resent later",
-   "explanation": "A 409 (every compare-and-set lost) or 5xx leaves the batch in localStorage; the next answer or the next visit retries, and leaving the page sends it with keepalive. A save note shows meanwhile.",
-   "sources": [
-    {
-     "path": "src/app/onboarding/lib/card-queue.ts",
-     "line": 70
-    },
-    {
-     "path": "src/app/api/onboarding/cards/route.ts",
-     "line": 89
-    }
-   ]
-  },
-  {
-   "id": "f-finish",
-   "lane": "fail",
-   "col": 4,
-   "type": "security",
-   "tag": "HTTP 500 · 30 s timer",
-   "label": "Almost showtime",
-   "sublabel": "Error or 30 s: Try again",
-   "explanation": "The finish route answers 500 first_feed_failed when the feed can't be made; runShowtime also fails after 30 s (FAIL_MS). The screen shows Try again, which reruns the finish.",
-   "sources": [
-    {
-     "path": "src/app/api/onboarding/finish/route.ts",
-     "line": 29
-    },
-    {
-     "path": "src/app/onboarding/lib/showtime.ts",
-     "line": 13
-    },
-    {
-     "path": "src/app/onboarding/components/OnboardingApp.tsx",
-     "line": 296
-    }
-   ]
-  },
-  {
-   "id": "b-sync",
-   "lane": "bg",
-   "col": 1,
-   "type": "backend",
-   "tag": "Next.js after · gemini-embedding-001",
-   "label": "Update taste profile",
-   "sublabel": "Genres, Never rules, gemini-embedding-001",
-   "explanation": "syncPlayToDNA when a milestone passed: genre Nevers on the 16 become exact genre16 rules, loves and likes become genre_affinity. Taste version bumped; the fingerprint embedding is regenerated with Gemini gemini-embedding-001.",
-   "sources": [
-    {
-     "path": "src/modules/dna/update-from-play.ts",
-     "line": 426
-    },
-    {
-     "path": "src/modules/dna/update-from-play.ts",
-     "line": 314
-    },
-    {
-     "path": "src/modules/dna/update-from-play.ts",
-     "line": 454
-    }
-   ]
-  },
-  {
-   "id": "b-build",
-   "lane": "bg",
-   "col": 3,
-   "type": "backend",
-   "tag": "Next.js after · kickFirstFeed",
-   "label": "Build a feed in the background",
-   "sublabel": "One build per user at a time",
-   "explanation": "kickFirstFeed makes sure a fingerprint exists, then precomputeNextBatch parks a batch. A burst of answers is coalesced into one more run, so the last answer's state is what gets parked.",
-   "sources": [
-    {
-     "path": "src/modules/engine/first-feed.ts",
-     "line": 72
-    },
-    {
-     "path": "src/app/api/onboarding/cards/route.ts",
-     "line": 108
-    }
-   ]
-  }
- ],
- "edges": [
-  {
-   "from": "p-open",
-   "to": "p-genres",
-   "role": "main",
-   "label": "needs it"
-  },
-  {
-   "from": "p-genres",
-   "to": "p-cards",
-   "role": "main",
-   "label": "genre answers"
-  },
-  {
-   "from": "p-cards",
-   "to": "p-picks",
-   "role": "main",
-   "label": "cards ended"
-  },
-  {
-   "from": "p-picks",
-   "to": "p-show",
-   "role": "main",
-   "label": "last pick or Skip"
-  },
-  {
-   "from": "p-show",
-   "to": "p-feed",
-   "role": "main",
-   "label": "feed ready"
-  },
-  {
-   "from": "g-genres",
-   "to": "p-genres",
-   "role": "branch"
-  },
-  {
-   "from": "g-cards",
-   "to": "p-cards",
-   "role": "branch"
-  },
-  {
-   "from": "g-picks",
-   "to": "p-picks",
-   "role": "branch"
-  },
-  {
-   "from": "p-genres",
-   "to": "r-state",
-   "role": "branch",
-   "label": "progress"
-  },
-  {
-   "from": "p-cards",
-   "to": "r-cards",
-   "role": "branch",
-   "label": "up to 10 answers"
-  },
-  {
-   "from": "p-picks",
-   "to": "r-events",
-   "role": "branch",
-   "label": "duel events"
-  },
-  {
-   "from": "p-show",
-   "to": "r-finish",
-   "role": "branch",
-   "label": "finish"
-  },
-  {
-   "from": "r-call",
-   "to": "r-state",
-   "role": "branch",
-   "label": "Never taken back"
-  },
-  {
-   "from": "r-state",
-   "to": "b-sync",
-   "role": "async",
-   "label": "milestone"
-  },
-  {
-   "from": "r-cards",
-   "to": "b-build",
-   "role": "async",
-   "label": "ratings saved"
-  },
-  {
-   "from": "r-events",
-   "to": "b-build",
-   "role": "async",
-   "label": "pick saved"
-  },
-  {
-   "from": "b-build",
-   "to": "r-finish",
-   "role": "async",
-   "label": "parked batch"
-  },
-  {
-   "from": "r-call",
-   "to": "f-call",
-   "role": "error",
-   "label": "409 or 429"
-  },
-  {
-   "from": "r-cards",
-   "to": "f-cards",
-   "role": "error",
-   "label": "409 or 5xx"
-  },
-  {
-   "from": "r-finish",
-   "to": "f-finish",
-   "role": "error",
-   "label": "500 or 30 s"
-  }
- ],
- "mainPath": [
-  "p-open",
-  "p-genres",
-  "p-cards",
-  "p-picks",
-  "p-show",
-  "p-feed"
- ],
- "cards": [
-  {
-   "dot": "cyan",
-   "title": "Who goes through it",
-   "items": [
-    "Accounts under 10 signals, or anyone who has started it",
-    "Done once the picks end or are skipped: the finish time is saved"
-   ]
-  },
-  {
-   "dot": "emerald",
-   "title": "Cards end at 30 or 90",
-   "items": [
-    "30 rated, 90 shown, Skip or Go to quick picks",
-    "Haven't seen is not a rating: the title can still be recommended"
-   ]
-  },
-  {
-   "dot": "violet",
-   "title": "No answer is lost",
-   "items": [
-    "Each answer stays on the phone until the server confirms it",
-    "A repeated batch is written once"
-   ]
-  },
-  {
-   "dot": "amber",
-   "title": "First feed is ready fast",
-   "items": [
-    "Built in the background after every batch and pick",
-    "Showtime holds at least 3 s and gives up at 30 s"
-   ]
-  }
- ]
+  ]
 }

@@ -8,15 +8,28 @@
     "parentHref": "wtw.simple.html",
     "repository": {
       "url": "https://github.com/BloodyDeathRoll/wtw",
-      "revision": "7811a8fae7ec4163e9cc57ac4c1a1e17ffaefac5",
+      "revision": "f95d277da5bcc73473e0733690c28ca8885e1301",
       "provider": "github"
     }
   },
   "lanes": [
-    { "id": "save", "label": "Save and watch" },
-    { "id": "later", "label": "Profile and Seen" }
+    {
+      "id": "save",
+      "label": "Save and watch"
+    },
+    {
+      "id": "later",
+      "label": "Profile and Seen"
+    }
   ],
-  "mainPath": ["link", "keep", "sync", "tab", "page", "rate"],
+  "mainPath": [
+    "link",
+    "keep",
+    "sync",
+    "tab",
+    "page",
+    "rate"
+  ],
   "nodes": [
     {
       "id": "link",
@@ -27,8 +40,16 @@
       "sublabel": "One title, signed in or not",
       "explanation": "A shared link opens one title from the catalogue, or from TMDB when it is not there. Saving it while signed out asks for Google sign-in first.",
       "sources": [
-        { "path": "src/app/t/[key]/page.tsx", "line": 61, "end_line": 84 },
-        { "path": "src/app/t/[key]/SharedTitleView.tsx", "line": 57, "end_line": 100 }
+        {
+          "path": "src/app/t/[key]/page.tsx",
+          "line": 61,
+          "end_line": 84
+        },
+        {
+          "path": "src/app/t/[key]/SharedTitleView.tsx",
+          "line": 57,
+          "end_line": 100
+        }
       ]
     },
     {
@@ -40,8 +61,16 @@
       "sublabel": "Kept on the phone, up to 200",
       "explanation": "Save works on a For you card, a search result or a shared link. The whole card is kept on the phone at once.",
       "sources": [
-        { "path": "src/lib/watchlist.ts", "line": 121, "end_line": 150 },
-        { "path": "src/modules/session/recommendations/RecommendationsView.tsx", "line": 754, "end_line": 805 }
+        {
+          "path": "src/lib/watchlist.ts",
+          "line": 121,
+          "end_line": 150
+        },
+        {
+          "path": "src/modules/session/recommendations/RecommendationsView.tsx",
+          "line": 754,
+          "end_line": 805
+        }
       ]
     },
     {
@@ -53,8 +82,16 @@
       "sublabel": "Supabase, on every device",
       "explanation": "The list is synced to your account, so it follows you to other devices. Each read also looks up the Israeli streaming service on TMDB for a few titles.",
       "sources": [
-        { "path": "src/app/api/watchlist/route.ts", "line": 126, "end_line": 200 },
-        { "path": "src/lib/watchlist.ts", "line": 508, "end_line": 534 }
+        {
+          "path": "src/app/api/watchlist/route.ts",
+          "line": 126,
+          "end_line": 200
+        },
+        {
+          "path": "src/lib/watchlist.ts",
+          "line": 508,
+          "end_line": 534
+        }
       ]
     },
     {
@@ -66,8 +103,14 @@
       "sublabel": "Fresh why lines, today's match",
       "explanation": "The Watchlist tab rebuilds each title's short why from facts and asks for today's match.",
       "sources": [
-        { "path": "src/app/api/recommendations/why-lines/route.ts", "line": 25 },
-        { "path": "src/app/api/recommendations/score/route.ts", "line": 55 }
+        {
+          "path": "src/app/api/recommendations/why-lines/route.ts",
+          "line": 25
+        },
+        {
+          "path": "src/app/api/recommendations/score/route.ts",
+          "line": 55
+        }
       ]
     },
     {
@@ -79,8 +122,15 @@
       "sublabel": "Why by Groq qwen3.8-27b",
       "explanation": "A saved title's page scores it against your profile today and shows the written why.",
       "sources": [
-        { "path": "src/app/api/recommendations/score/route.ts", "line": 27 },
-        { "path": "src/modules/session/recommendations/RecommendationsView.tsx", "line": 2910, "end_line": 2928 }
+        {
+          "path": "src/app/api/recommendations/score/route.ts",
+          "line": 27
+        },
+        {
+          "path": "src/modules/session/recommendations/RecommendationsView.tsx",
+          "line": 2910,
+          "end_line": 2928
+        }
       ]
     },
     {
@@ -92,7 +142,11 @@
       "sublabel": "Into your taste profile",
       "explanation": "Rating a title from the Watchlist means you watched it. It stays on the list, tagged with your rating.",
       "sources": [
-        { "path": "src/modules/session/recommendations/RecommendationsView.tsx", "line": 941, "end_line": 965 }
+        {
+          "path": "src/modules/session/recommendations/RecommendationsView.tsx",
+          "line": 941,
+          "end_line": 965
+        }
       ]
     },
     {
@@ -104,8 +158,15 @@
       "sublabel": "Asked 48 hours later",
       "explanation": "Two days after a loved or liked rating, WTW asks whether you are glad you watched it. The answer nudges your profile a little.",
       "sources": [
-        { "path": "src/app/components/RegretPrompt.tsx", "line": 62, "end_line": 84 },
-        { "path": "src/lib/regret-queue.ts", "line": 13 }
+        {
+          "path": "src/app/components/RegretPrompt.tsx",
+          "line": 62,
+          "end_line": 84
+        },
+        {
+          "path": "src/lib/regret-queue.ts",
+          "line": 13
+        }
       ]
     },
     {
@@ -117,7 +178,11 @@
       "sublabel": "Every rating and hidden title",
       "explanation": "Seen lists what you rated and what you hid from For you, with posters from the catalogue.",
       "sources": [
-        { "path": "src/app/api/recommendations/ratings/route.ts", "line": 94, "end_line": 127 }
+        {
+          "path": "src/app/api/recommendations/ratings/route.ts",
+          "line": 94,
+          "end_line": 127
+        }
       ]
     },
     {
@@ -129,8 +194,15 @@
       "sublabel": "The title can return to For you",
       "explanation": "Pick a new rating, or restore a hidden title so For you may show it again.",
       "sources": [
-        { "path": "src/modules/session/ratings/SeenView.tsx", "line": 372, "end_line": 385 },
-        { "path": "src/app/api/recommendations/removed/route.ts", "line": 90 }
+        {
+          "path": "src/modules/session/ratings/SeenView.tsx",
+          "line": 372,
+          "end_line": 385
+        },
+        {
+          "path": "src/app/api/recommendations/removed/route.ts",
+          "line": 90
+        }
       ]
     },
     {
@@ -142,20 +214,72 @@
       "sublabel": "Noted in your profile, not a rating",
       "explanation": "Your taste profile notes the save so For you leaves the title out. From For you this goes with the next Find more; from Search it is sent at once.",
       "sources": [
-        { "path": "src/app/api/watchlist/saved/route.ts", "line": 35 },
-        { "path": "src/app/api/session/end/route.ts", "line": 176, "end_line": 205 }
+        {
+          "path": "src/app/api/watchlist/saved/route.ts",
+          "line": 35
+        },
+        {
+          "path": "src/app/api/session/end/route.ts",
+          "line": 176,
+          "end_line": 205
+        }
       ]
     }
   ],
   "edges": [
-    { "from": "link", "to": "keep", "label": "Save", "role": "main" },
-    { "from": "keep", "to": "sync", "label": "change", "role": "main" },
-    { "from": "sync", "to": "tab", "label": "your list", "role": "main" },
-    { "from": "tab", "to": "page", "label": "open", "role": "main" },
-    { "from": "page", "to": "rate", "label": "watched", "role": "main" },
-    { "from": "rate", "to": "regret", "label": "two days later", "role": "main" },
-    { "from": "rate", "to": "seen", "label": "listed", "role": "main" },
-    { "from": "seen", "to": "change", "label": "a row", "role": "main" },
-    { "from": "keep", "to": "mark", "label": "saved", "role": "branch" }
+    {
+      "from": "link",
+      "to": "keep",
+      "label": "Save",
+      "role": "main"
+    },
+    {
+      "from": "keep",
+      "to": "sync",
+      "label": "change",
+      "role": "main"
+    },
+    {
+      "from": "sync",
+      "to": "tab",
+      "label": "your list",
+      "role": "main"
+    },
+    {
+      "from": "tab",
+      "to": "page",
+      "label": "open",
+      "role": "main"
+    },
+    {
+      "from": "page",
+      "to": "rate",
+      "label": "watched",
+      "role": "main"
+    },
+    {
+      "from": "rate",
+      "to": "regret",
+      "label": "two days later",
+      "role": "main"
+    },
+    {
+      "from": "rate",
+      "to": "seen",
+      "label": "listed",
+      "role": "main"
+    },
+    {
+      "from": "seen",
+      "to": "change",
+      "label": "a row",
+      "role": "main"
+    },
+    {
+      "from": "keep",
+      "to": "mark",
+      "label": "saved",
+      "role": "branch"
+    }
   ]
 }
