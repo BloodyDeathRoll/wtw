@@ -1,0 +1,636 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "How a change reaches users",
+    "subtitle": "Pull request checks, the Claude review, the merge, the production deploy to Vercel, the weekly scan and the checks run by hand. Not in code: which check is required and that no approval is needed live in GitHub's settings for main (written down in GITGUIDE.md); the Vercel build command is not set in the repo, so Vercel's Next.js default runs the build script.",
+    "output": "wtw.advanced.ship.html",
+    "repository": {
+      "url": "https://github.com/BloodyDeathRoll/wtw",
+      "revision": "7811a8fae7ec4163e9cc57ac4c1a1e17ffaefac5",
+      "provider": "github"
+    }
+  },
+  "lanes": [
+    {
+      "id": "ask",
+      "label": "On request"
+    },
+    {
+      "id": "human",
+      "label": "Human"
+    },
+    {
+      "id": "gh",
+      "label": "Pull request to production"
+    },
+    {
+      "id": "ghx",
+      "label": "Failures",
+      "variant": "exception"
+    },
+    {
+      "id": "hand",
+      "label": "Weekly and by hand"
+    },
+    {
+      "id": "handx",
+      "label": "Failures",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "pr",
+    "review",
+    "merge",
+    "deploy",
+    "build"
+  ],
+  "nodes": [
+    {
+      "id": "ask",
+      "lane": "ask",
+      "col": 2,
+      "type": "external",
+      "label": "Claude answers a comment",
+      "sublabel": "comment, review or issue that mentions @claude",
+      "tag": "GitHub Actions · claude.yml",
+      "explanation": "claude.yml runs on issue_comment, pull_request_review_comment, pull_request_review and issues events, only when the body (or an issue's title) contains @claude. It runs anthropics/claude-code-action with CLAUDE_CODE_OAUTH_TOKEN and may read CI results (actions: read). Dependabot PRs skip the automatic review, so they are reviewed by commenting @claude review.",
+      "sources": [
+        {
+          "path": ".github/workflows/claude.yml",
+          "line": 3,
+          "end_line": 19,
+          "label": "events and @claude filter"
+        },
+        {
+          "path": ".github/workflows/claude.yml",
+          "line": 33,
+          "end_line": 41,
+          "label": "claude-code-action"
+        },
+        {
+          "path": ".github/workflows/claude-code-review.yml",
+          "line": 15,
+          "end_line": 17,
+          "label": "Dependabot: ask by comment"
+        }
+      ]
+    },
+    {
+      "id": "screens",
+      "lane": "human",
+      "col": 2,
+      "type": "frontend",
+      "label": "◆ Gate · Eran's screen OK",
+      "sublabel": "screen PRs: screenshot beside the JPEG",
+      "tag": "human",
+      "icon": "person",
+      "explanation": "v3 rule (Eran, 2026-11-18): the approved JPEG and the part file's words are the spec. No mock, no build. The PR shows a 375 px screenshot of each state next to its JPEG, carries the ui-signoff label and requests a review from eran-manor. A PR that changes no screen does not need it. Bug fixes that change what users see get the same label.",
+      "sources": [
+        {
+          "path": "docs/plan/v3/PLAN.md",
+          "line": 74,
+          "end_line": 83,
+          "label": "screen sign-off rule"
+        },
+        {
+          "path": "CLAUDE.md",
+          "line": 57,
+          "label": "ui-signoff on bugs"
+        }
+      ]
+    },
+    {
+      "id": "merge",
+      "lane": "human",
+      "col": 3,
+      "type": "frontend",
+      "label": "◆ Gate · Fix and merge",
+      "sublabel": "any teammate, threads resolved, squash",
+      "tag": "human",
+      "icon": "person",
+      "explanation": "Wait for the claude-review check on the final commit, read the review, fix what is real and resolve the threads. No teammate approval is needed: any of the three can squash and merge, then delete the branch. Tell the group first when src/types/dna.ts changed.",
+      "sources": [
+        {
+          "path": "GITGUIDE.md",
+          "line": 144,
+          "end_line": 146,
+          "label": "review, fix, merge"
+        }
+      ]
+    },
+    {
+      "id": "pr",
+      "lane": "gh",
+      "col": 0,
+      "type": "frontend",
+      "label": "Open a pull request",
+      "sublabel": "short branch off main, one task",
+      "tag": "git · GitHub pull request",
+      "explanation": "Nobody commits to main directly: everything lands via a PR. One task is one short-lived branch named by the work (feat/, fix/, test/, chore/) and one small PR.",
+      "sources": [
+        {
+          "path": "GITGUIDE.md",
+          "line": 62,
+          "end_line": 63,
+          "label": "everything lands via a PR"
+        }
+      ]
+    },
+    {
+      "id": "ci",
+      "lane": "gh",
+      "col": 1,
+      "type": "backend",
+      "label": "Type check, lint, unit tests",
+      "sublabel": "Node 24, no secrets, newer push cancels",
+      "tag": "GitHub Actions · ci.yml · job verify",
+      "explanation": "Runs on every pull request and every push to main: npm ci, npm run type-check (tsc --noEmit), npm run lint (eslint), npm test (vitest run in jsdom, with Supabase, Redis and the LLMs stubbed). Read-only token, no persisted credentials. It does not run next build: that needs the real env vars and runs on the production deploy. concurrency ci-<ref> cancels the older run.",
+      "sources": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "line": 10,
+          "end_line": 24,
+          "label": "triggers, no build"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "line": 41,
+          "end_line": 59,
+          "label": "the steps"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "lane": "gh",
+      "col": 2,
+      "type": "external",
+      "label": "Claude reviews the change",
+      "sublabel": "Claude Code review plugin, every push",
+      "tag": "GitHub Actions · claude-code-review.yml",
+      "explanation": "On opened, synchronize, ready_for_review and reopened, anthropics/claude-code-action runs the code-review plugin from the claude-code marketplace with the prompt /code-review:code-review <repo>/pull/<n>. Skipped for PRs opened by dependabot[bot], which get no Actions secrets.",
+      "sources": [
+        {
+          "path": ".github/workflows/claude-code-review.yml",
+          "line": 3,
+          "end_line": 17,
+          "label": "triggers, Dependabot skip"
+        },
+        {
+          "path": ".github/workflows/claude-code-review.yml",
+          "line": 32,
+          "end_line": 39,
+          "label": "the review"
+        }
+      ]
+    },
+    {
+      "id": "deploy",
+      "lane": "gh",
+      "col": 4,
+      "type": "cloud",
+      "label": "Upload main to Vercel",
+      "sublabel": "Vercel CLI, no git folder, one at a time",
+      "tag": "GitHub Actions · deploy-production.yml",
+      "explanation": "On push to main (or a manual run, only on main), checks out main, deletes .git and runs npx vercel deploy --prod with VERCEL_TOKEN. With no git metadata Vercel has no commit author to block on, which the Hobby plan does for teammates; git deploys are off in vercel.json (git.deploymentEnabled false). concurrency vercel-production runs one deploy at a time and does not cancel a running one.",
+      "sources": [
+        {
+          "path": ".github/workflows/deploy-production.yml",
+          "line": 24,
+          "end_line": 40,
+          "label": "trigger, main only"
+        },
+        {
+          "path": ".github/workflows/deploy-production.yml",
+          "line": 49,
+          "end_line": 61,
+          "label": "vercel deploy --prod"
+        },
+        {
+          "path": "vercel.json",
+          "line": 3,
+          "end_line": 5,
+          "label": "git deploys off"
+        }
+      ]
+    },
+    {
+      "id": "build",
+      "lane": "gh",
+      "col": 5,
+      "type": "cloud",
+      "label": "Vercel builds and serves",
+      "sublabel": "next build with webpack for next-pwa",
+      "tag": "Vercel build · npm run build",
+      "explanation": "Vercel builds the upload with the package build script, next build --webpack (next-pwa needs webpack), and serves it as production. Node 24 (.nvmrc, engines). The service worker is off only in development.",
+      "sources": [
+        {
+          "path": "package.json",
+          "line": 10,
+          "label": "build script"
+        },
+        {
+          "path": "next.config.ts",
+          "line": 45,
+          "end_line": 47,
+          "label": "next-pwa"
+        }
+      ]
+    },
+    {
+      "id": "ciFail",
+      "lane": "ghx",
+      "col": 1,
+      "type": "backend",
+      "label": "Checks red",
+      "sublabel": "shown on the PR, not a required check",
+      "tag": "job exit code",
+      "explanation": "A failing type-check, lint or test step fails the verify job. GitHub's rule for main requires only claude-review, so a red CI shows on the PR but does not block the merge by itself.",
+      "sources": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "line": 52,
+          "end_line": 59,
+          "label": "failing step"
+        }
+      ]
+    },
+    {
+      "id": "reviewFail",
+      "lane": "ghx",
+      "col": 2,
+      "type": "external",
+      "label": "Review not green",
+      "sublabel": "merge blocked until it passes",
+      "tag": "required check · claude-review",
+      "explanation": "claude-review is the required status check on main, so GitHub blocks the merge until it passes on the final commit. Pushing again re-runs it.",
+      "sources": [
+        {
+          "path": "GITGUIDE.md",
+          "line": 144,
+          "label": "required status check"
+        }
+      ]
+    },
+    {
+      "id": "deployFail",
+      "lane": "ghx",
+      "col": 4,
+      "type": "cloud",
+      "label": "Deploy failed",
+      "sublabel": "no token or build error, job turns red",
+      "tag": "exit 1 · workflow error",
+      "explanation": "When the VERCEL_TOKEN secret is empty the job prints an error and exits 1. A failing vercel deploy fails the step. Either way the workflow run is red and nothing new reaches production.",
+      "sources": [
+        {
+          "path": ".github/workflows/deploy-production.yml",
+          "line": 55,
+          "end_line": 61,
+          "label": "token check, deploy"
+        }
+      ]
+    },
+    {
+      "id": "osv",
+      "lane": "hand",
+      "col": 0,
+      "type": "security",
+      "label": "Weekly vulnerability scan",
+      "sublabel": "OSV-Scanner, Mondays 06:00 UTC",
+      "tag": "GitHub Actions cron · 0 6 * * 1",
+      "explanation": "Scheduled (and manual) scan of package-lock.json with google/osv-scanner-action. Not a PR gate (swarm audit 2026-09-11, RULES C3).",
+      "sources": [
+        {
+          "path": ".github/workflows/osv-scan.yml",
+          "line": 1,
+          "end_line": 11,
+          "label": "weekly cron"
+        },
+        {
+          "path": ".github/workflows/osv-scan.yml",
+          "line": 23,
+          "end_line": 26,
+          "label": "OSV-Scanner"
+        }
+      ]
+    },
+    {
+      "id": "eval",
+      "lane": "hand",
+      "col": 1,
+      "type": "backend",
+      "label": "Eval on testers' answers",
+      "sublabel": "Supabase DNA, live, new-user or Jev mode",
+      "tag": "node tsx · npm run eval",
+      "explanation": "npm run eval -- --user <uuid> --sheet .eval-data/<name>.json --mode live|new|jev. Scores one tester's own loved/liked/disliked sheet: live runs step 2 (v1) and formula v2 on their DNA; new starts from a blank DNA; jev asks Jev (Typesafe) at 0.7, 0.8 and 0.9. Metric: pairwise concordance, 50 is a coin flip. Sheets live in .eval-data/, gitignored. Trust check: v1 within 3 points of the deck (57 / 47 / 47).",
+      "sources": [
+        {
+          "path": "package.json",
+          "line": 29,
+          "label": "eval script"
+        },
+        {
+          "path": "scripts/eval/harness.mts",
+          "line": 1,
+          "end_line": 34,
+          "label": "modes"
+        },
+        {
+          "path": "docs/plan/PLAN.md",
+          "line": 436,
+          "end_line": 448,
+          "label": "why and trust check"
+        }
+      ]
+    },
+    {
+      "id": "live",
+      "lane": "hand",
+      "col": 2,
+      "type": "backend",
+      "label": "Live score on real use",
+      "sublabel": "served score against reactions, last 7 days",
+      "tag": "node tsx · npm run live-score",
+      "explanation": "Reads served_titles.last_score and recommendation_feedback from Supabase. Per user and per formula (v1 / v2): concordance between the served score and the reaction, for users with at least 10 scored reactions (--min), over the last 7 days (--days). Also the shares served: loved, liked, disliked, unknown. Read-only; users show as a short hash, never an email. --json for the digest.",
+      "sources": [
+        {
+          "path": "package.json",
+          "line": 30,
+          "label": "live-score script"
+        },
+        {
+          "path": "scripts/live-score.mts",
+          "line": 1,
+          "end_line": 21,
+          "label": "what it measures"
+        },
+        {
+          "path": "scripts/live-score.mts",
+          "line": 33,
+          "end_line": 34,
+          "label": "7 days, min 10"
+        }
+      ]
+    },
+    {
+      "id": "budget",
+      "lane": "hand",
+      "col": 3,
+      "type": "database",
+      "label": "Free-tier budget check",
+      "sublabel": "Supabase size, Groq and Jev marks in Redis",
+      "tag": "node tsx · npm run budget-check",
+      "explanation": "Reads pg_database_size (SUPABASE_DB_URL) and, from Upstash Redis, the why_model_out:* keys (Groq models the Why writer marked out of budget), jev:failures in the last 24 h, DBSIZE and the last 5 first_feed:timings (target 3 s). Costs nothing, writes nothing. --json for the digest.",
+      "sources": [
+        {
+          "path": "package.json",
+          "line": 32,
+          "label": "budget-check script"
+        },
+        {
+          "path": "scripts/budget-check.mts",
+          "line": 1,
+          "end_line": 16,
+          "label": "what it reads"
+        },
+        {
+          "path": "scripts/budget-check.mts",
+          "line": 72,
+          "end_line": 74,
+          "label": "the report"
+        }
+      ]
+    },
+    {
+      "id": "jev",
+      "lane": "hand",
+      "col": 4,
+      "type": "external",
+      "label": "Jev threshold probe",
+      "sublabel": "8 titles, 4 fit and 4 avoided, cut-off 0.8",
+      "tag": "node tsx · jev-threshold-probe.mts",
+      "explanation": "Run before changing JEV_DISLIKE_THRESHOLD (0.8 in step4-llm-rerank.ts). One made-up viewer and 8 hand-written titles; Jev answers the dislike probability for each, and every avoided title must land at or above the threshold and every fitting one below. --show-state <user-id> prints the viewer text step 4 sends, with no Jev call.",
+      "sources": [
+        {
+          "path": "scripts/jev-threshold-probe.mts",
+          "line": 1,
+          "end_line": 25,
+          "label": "what it checks"
+        },
+        {
+          "path": "src/modules/engine/pipeline/step4-llm-rerank.ts",
+          "line": 166,
+          "label": "threshold 0.8"
+        }
+      ]
+    },
+    {
+      "id": "osvFail",
+      "lane": "handx",
+      "col": 0,
+      "type": "security",
+      "label": "Advisory open",
+      "sublabel": "scan stays red until a bump lands",
+      "tag": "workflow fails",
+      "explanation": "The scan fails while any advisory is open; that failure is the signal. The remaining ones need major version bumps.",
+      "sources": [
+        {
+          "path": ".github/workflows/osv-scan.yml",
+          "line": 3,
+          "end_line": 6,
+          "label": "red is the signal"
+        }
+      ]
+    },
+    {
+      "id": "evalBad",
+      "lane": "handx",
+      "col": 1,
+      "type": "backend",
+      "label": "Bad sheet refused",
+      "sublabel": "a typo would score a wrong number",
+      "tag": "throws",
+      "explanation": "Keys must be movie:<id> or tv:<id> and values loved, liked, disliked or unseen; anything else stops the run before scoring, as does a user id with no DNA.",
+      "sources": [
+        {
+          "path": "scripts/eval/harness.mts",
+          "line": 107,
+          "end_line": 116,
+          "label": "sheet and DNA checks"
+        }
+      ]
+    },
+    {
+      "id": "budgetWarn",
+      "lane": "handx",
+      "col": 3,
+      "type": "database",
+      "label": "Budget needs a look",
+      "sublabel": "database at 80% of 500 MB, model out, Jev failing",
+      "tag": "warnings · budget.ts",
+      "explanation": "budgetReport warns at 80% of Supabase's free 500 MB (read-only at 100%), for each Groq model out of budget, for any Jev failure in 24 h, and when the database size could not be read.",
+      "sources": [
+        {
+          "path": "src/lib/budget.ts",
+          "line": 13,
+          "end_line": 16,
+          "label": "500 MB, warn at 80%"
+        },
+        {
+          "path": "src/lib/budget.ts",
+          "line": 37,
+          "end_line": 54,
+          "label": "the warnings"
+        }
+      ]
+    },
+    {
+      "id": "jevWrong",
+      "lane": "handx",
+      "col": 4,
+      "type": "external",
+      "label": "Title on the wrong side",
+      "sublabel": "do not trust the threshold as is",
+      "tag": "exit 1",
+      "explanation": "If any of the 8 titles lands on the wrong side of the threshold, the probe prints how many and exits 1.",
+      "sources": [
+        {
+          "path": "scripts/jev-threshold-probe.mts",
+          "line": 76,
+          "end_line": 85,
+          "label": "verdict and exit"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "pr",
+      "to": "ci",
+      "label": "each push",
+      "role": "branch"
+    },
+    {
+      "from": "pr",
+      "to": "review",
+      "label": "the diff",
+      "role": "main",
+      "fromSide": "top",
+      "toSide": "top"
+    },
+    {
+      "from": "review",
+      "to": "merge",
+      "label": "review comments",
+      "role": "main"
+    },
+    {
+      "from": "ask",
+      "to": "review",
+      "label": "review on request",
+      "role": "branch"
+    },
+    {
+      "from": "screens",
+      "to": "merge",
+      "label": "approval",
+      "role": "branch"
+    },
+    {
+      "from": "merge",
+      "to": "deploy",
+      "label": "push to main",
+      "role": "main"
+    },
+    {
+      "from": "deploy",
+      "to": "build",
+      "label": "main's files",
+      "role": "main"
+    },
+    {
+      "from": "ci",
+      "to": "ciFail",
+      "label": "step fails",
+      "role": "error"
+    },
+    {
+      "from": "review",
+      "to": "reviewFail",
+      "label": "check not passed",
+      "role": "error"
+    },
+    {
+      "from": "deploy",
+      "to": "deployFail",
+      "label": "exit 1",
+      "role": "error"
+    },
+    {
+      "from": "osv",
+      "to": "osvFail",
+      "label": "advisory found",
+      "role": "error"
+    },
+    {
+      "from": "eval",
+      "to": "evalBad",
+      "label": "bad entry",
+      "role": "error"
+    },
+    {
+      "from": "budget",
+      "to": "budgetWarn",
+      "label": "warnings",
+      "role": "error"
+    },
+    {
+      "from": "jev",
+      "to": "jevWrong",
+      "label": "wrong side",
+      "role": "error"
+    },
+    {
+      "from": "build",
+      "to": "live",
+      "label": "served cards and reactions",
+      "role": "branch"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Merging into main",
+      "items": [
+        "The Claude review is the one required check; the type check, lint and tests are not",
+        "No approval needed: any of the three merges once threads are resolved"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Production deploys",
+      "items": [
+        "Only a push to main, or a manual run on main, deploys",
+        "Uploaded without git history, so Vercel has no commit author to block"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Screens",
+      "items": [
+        "A PR that changes a screen waits for Eran's approval",
+        "Proof is a phone-width screenshot beside the approved JPEG"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Checks outside the PR",
+      "items": [
+        "Live score and budget check only read: no writes",
+        "The weekly scan is not a PR gate: it stays red while an advisory is open"
+      ]
+    }
+  ]
+}

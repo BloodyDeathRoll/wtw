@@ -1,0 +1,643 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "You tab, every step",
+    "subtitle": "The You tab and its pages: your taste profile read from Supabase, Send us feedback (saved, then emailed through Resend), and Account: start your taste over, sign out, or delete the account. You, Account and Feedback need the tab bar switch on. Two taste endpoints are kept that no screen calls, and two team scripts work on the same code.",
+    "output": "wtw.advanced.you.html",
+    "repository": {
+      "url": "https://github.com/BloodyDeathRoll/wtw",
+      "revision": "7811a8fae7ec4163e9cc57ac4c1a1e17ffaefac5",
+      "provider": "github"
+    }
+  },
+  "lanes": [
+    {
+      "id": "phone",
+      "label": "On the phone"
+    },
+    {
+      "id": "human",
+      "label": "Your decision"
+    },
+    {
+      "id": "server",
+      "label": "WTW server"
+    },
+    {
+      "id": "fail",
+      "label": "Failures",
+      "variant": "exception"
+    },
+    {
+      "id": "team",
+      "label": "Team scripts"
+    },
+    {
+      "id": "unused",
+      "label": "Kept, no screen calls them"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "you",
+      "lane": "phone",
+      "col": 1,
+      "type": "frontend",
+      "label": "You tab",
+      "sublabel": "taste, people, genres, Seen",
+      "tag": "Next.js page · server",
+      "explanation": "/you, only with NAV_TABS on (else it redirects to /profile/dna); signed out goes to /login. Shows your name and ratings count, then How WTW sees you, People who pull you in and Genres in your feed, each with See all into My taste, then Seen (your newest rated posters, See all opens the ratings list), then a card with Send us feedback (only when the email keys are set) and Account.",
+      "sources": [
+        {
+          "path": "src/app/you/page.tsx",
+          "line": 25,
+          "end_line": 76,
+          "label": "You page"
+        },
+        {
+          "path": "src/app/you/YouCards.tsx",
+          "line": 25,
+          "end_line": 58,
+          "label": "SeenCard"
+        },
+        {
+          "path": "src/app/you/YouCards.tsx",
+          "line": 83,
+          "end_line": 99,
+          "label": "feedback and Account rows"
+        }
+      ]
+    },
+    {
+      "id": "mytaste",
+      "lane": "phone",
+      "col": 0,
+      "type": "frontend",
+      "label": "My taste page",
+      "sublabel": "the full taste profile",
+      "tag": "Next.js page · server",
+      "explanation": "/profile/dna, the full version of You's taste cards: the taste model's leans, the people you keep coming back to, and your ratings on the 16 genres with your call on each (genre calls are saved by another route). Works with or without the tab bar.",
+      "sources": [
+        {
+          "path": "src/app/profile/dna/page.tsx",
+          "line": 23,
+          "end_line": 61,
+          "label": "My taste page"
+        },
+        {
+          "path": "src/app/profile/dna/TastePage.tsx",
+          "line": 53,
+          "end_line": 55,
+          "label": "the three parts"
+        }
+      ]
+    },
+    {
+      "id": "fbpage",
+      "lane": "phone",
+      "col": 2,
+      "type": "frontend",
+      "label": "Feedback page",
+      "sublabel": "a note of up to 2,000 letters",
+      "tag": "Next.js page · client form",
+      "explanation": "/you/feedback, only with NAV_TABS and the email keys (RESEND_API_KEY, FEEDBACK_TO) set, else back to /you. Send is dimmed until there is text and cannot be tapped twice. Sent: the box goes and a thanks shows with Back to You. On any error the note stays in the box with a red line.",
+      "sources": [
+        {
+          "path": "src/app/you/feedback/page.tsx",
+          "line": 21,
+          "end_line": 26,
+          "label": "switches, sign-in"
+        },
+        {
+          "path": "src/app/you/feedback/FeedbackForm.tsx",
+          "line": 11,
+          "end_line": 33,
+          "label": "send"
+        }
+      ]
+    },
+    {
+      "id": "account",
+      "lane": "phone",
+      "col": 3,
+      "type": "frontend",
+      "label": "Account page",
+      "sublabel": "start over, sign out, delete",
+      "tag": "Next.js page · client sheets",
+      "explanation": "/you/account, only with NAV_TABS on. Three rows: Start my taste over, Sign out, and Delete my account in red, last. Start over and Delete each open a sheet where Cancel is the big button.",
+      "sources": [
+        {
+          "path": "src/app/you/account/page.tsx",
+          "line": 20,
+          "end_line": 49,
+          "label": "Account page"
+        },
+        {
+          "path": "src/app/you/YouCards.tsx",
+          "line": 105,
+          "end_line": 149,
+          "label": "AccountRows"
+        }
+      ]
+    },
+    {
+      "id": "signout",
+      "lane": "phone",
+      "col": 4,
+      "type": "security",
+      "label": "Sign out",
+      "sublabel": "back to the sign-in screen",
+      "tag": "Supabase JS · signOut",
+      "explanation": "Acts at once, with no sheet: signs this browser out of Supabase and replaces the page with /login.",
+      "sources": [
+        {
+          "path": "src/app/you/YouCards.tsx",
+          "line": 121,
+          "end_line": 134,
+          "label": "Sign out row"
+        }
+      ]
+    },
+    {
+      "id": "gate_over",
+      "lane": "human",
+      "col": 3,
+      "type": "frontend",
+      "label": "◆ Gate · Start over?",
+      "sublabel": "Cancel is the big button",
+      "tag": "human",
+      "icon": "person",
+      "explanation": "The sheet says what goes (ratings, taste profile, onboarding and game answers) and what stays (Watchlist, game scores), and that it cannot be undone. Start over posts confirm: 'start-over'.",
+      "sources": [
+        {
+          "path": "src/app/you/YouCards.tsx",
+          "line": 156,
+          "end_line": 194,
+          "label": "StartOverSheet"
+        }
+      ]
+    },
+    {
+      "id": "gate_delete",
+      "lane": "human",
+      "col": 4,
+      "type": "frontend",
+      "label": "◆ Gate · Delete for good?",
+      "sublabel": "Cancel is the big button",
+      "tag": "human",
+      "icon": "person",
+      "explanation": "The sheet lists everything that goes: ratings, taste profile, Watchlist, game scores, chats and the notes you sent. Delete my account posts confirm: 'delete-account'.",
+      "sources": [
+        {
+          "path": "src/app/you/YouCards.tsx",
+          "line": 203,
+          "end_line": 245,
+          "label": "DeleteAccountSheet"
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "lane": "server",
+      "col": 1,
+      "type": "database",
+      "label": "Read your taste profile",
+      "sublabel": "Supabase, cached in Upstash Redis",
+      "tag": "Next.js server · loadDNA + loadTastePage",
+      "explanation": "loadDNA reads the users row's DNA from Supabase (cached in Upstash Redis; a blank DNA when none). loadTastePage keeps the latest reaction per title, trains the taste model, reads the rated titles from the catalogue and the people's photos from TMDB, and writes the summary line from the numbers with no AI. You and My taste both use it.",
+      "sources": [
+        {
+          "path": "src/modules/dna/lib/load-save.ts",
+          "line": 33,
+          "end_line": 49,
+          "label": "loadDNA"
+        },
+        {
+          "path": "src/app/profile/dna/lib/taste-page.ts",
+          "line": 77,
+          "end_line": 86,
+          "label": "loadTastePage"
+        }
+      ]
+    },
+    {
+      "id": "note",
+      "lane": "server",
+      "col": 2,
+      "type": "backend",
+      "label": "Save and email the note",
+      "sublabel": "Supabase first, then Resend",
+      "tag": "Next.js route · POST",
+      "explanation": "POST /api/feedback. Signed in, email keys set, body trimmed, 1 to FEEDBACK_MAX_CHARS (2000). Rate limit FEEDBACK_PER_HOUR (5) per user in Upstash Redis. The note is saved to the feedback table with the browser's user agent and the answer is 200 at once; after the response it is emailed through Resend's send endpoint to the team inbox, Reply-To the sender. A failed email leaves emailed_at empty for the nightly retry (retryUnsent, up to MAX_ATTEMPTS 5).",
+      "sources": [
+        {
+          "path": "src/app/api/feedback/route.ts",
+          "line": 23,
+          "end_line": 67,
+          "label": "route"
+        },
+        {
+          "path": "src/lib/feedback.ts",
+          "line": 18,
+          "end_line": 26,
+          "label": "limits, keys"
+        },
+        {
+          "path": "src/lib/feedback.ts",
+          "line": 63,
+          "end_line": 117,
+          "label": "Resend, retry"
+        }
+      ]
+    },
+    {
+      "id": "wipe",
+      "lane": "server",
+      "col": 3,
+      "type": "database",
+      "label": "Wipe your taste",
+      "sublabel": "lists and game scores kept",
+      "tag": "Next.js route · POST",
+      "explanation": "POST /api/account/start-over, NAV_TABS only, signed in, confirm 'start-over'. resetTaste with keepLists and keepGames: snapshot the current DNA (no snapshot, no reset), rewrite the games' state to scores only, delete play events, served titles, ratings feedback, the fingerprint embedding and conversations, write a blank DNA with taste_version still counting up, then delete every Redis key holding the user id. The phone then opens / and the onboarding starts again.",
+      "sources": [
+        {
+          "path": "src/app/api/account/start-over/route.ts",
+          "line": 19,
+          "end_line": 44,
+          "label": "route"
+        },
+        {
+          "path": "src/lib/reset-taste.ts",
+          "line": 74,
+          "end_line": 123,
+          "label": "resetTaste"
+        },
+        {
+          "path": "src/lib/reset-taste.ts",
+          "line": 37,
+          "end_line": 44,
+          "label": "which tables"
+        }
+      ]
+    },
+    {
+      "id": "erase",
+      "lane": "server",
+      "col": 4,
+      "type": "database",
+      "label": "Erase the account",
+      "sublabel": "Redis, then the login and all rows",
+      "tag": "Next.js route · POST",
+      "explanation": "POST /api/account/delete, NAV_TABS only, signed in, confirm 'delete-account'. deleteAccount clears every Upstash Redis key holding the user id first (a failure stops here), then deletes the Supabase login with the admin API; every user table cascades from it. A second Redis sweep catches a key written in between. The phone signs out and loads /login in full.",
+      "sources": [
+        {
+          "path": "src/app/api/account/delete/route.ts",
+          "line": 14,
+          "end_line": 39,
+          "label": "route"
+        },
+        {
+          "path": "src/lib/delete-account.ts",
+          "line": 24,
+          "end_line": 49,
+          "label": "deleteAccount"
+        }
+      ]
+    },
+    {
+      "id": "readfail",
+      "lane": "fail",
+      "col": 1,
+      "type": "frontend",
+      "label": "Taste did not load",
+      "sublabel": "note shown, Account still there",
+      "tag": "try/catch · page note",
+      "explanation": "If loading the taste profile throws, the page logs it and shows 'Couldn't load your taste right now. Try again in a moment.' On You, the feedback and Account rows still show.",
+      "sources": [
+        {
+          "path": "src/app/you/page.tsx",
+          "line": 46,
+          "end_line": 50,
+          "label": "catch"
+        },
+        {
+          "path": "src/app/you/page.tsx",
+          "line": 66,
+          "end_line": 70,
+          "label": "note and rows"
+        }
+      ]
+    },
+    {
+      "id": "notefail",
+      "lane": "fail",
+      "col": 2,
+      "type": "frontend",
+      "label": "Note not sent",
+      "sublabel": "red line, the note stays",
+      "tag": "HTTP 400 · 401 · 429 · 503 · 500",
+      "explanation": "Empty or too long (400), signed out (401), over the hourly limit (429), limiter down or keys missing (503), or the save failed (500). The form keeps the text and says 'Couldn't send it. Your note is still here; try again in a moment.'",
+      "sources": [
+        {
+          "path": "src/app/api/feedback/route.ts",
+          "line": 30,
+          "end_line": 58,
+          "label": "refusals"
+        },
+        {
+          "path": "src/app/you/feedback/FeedbackForm.tsx",
+          "line": 57,
+          "end_line": 59,
+          "label": "red line"
+        }
+      ]
+    },
+    {
+      "id": "overfail",
+      "lane": "fail",
+      "col": 3,
+      "type": "database",
+      "label": "Start over failed",
+      "sublabel": "red line; safe to try again",
+      "tag": "HTTP 500 · reset_failed",
+      "explanation": "Any step's error stops the reset. The DNA is written last, so a failed run can simply be run again. The sheet stays open with 'Couldn't start over just now.'",
+      "sources": [
+        {
+          "path": "src/app/api/account/start-over/route.ts",
+          "line": 40,
+          "end_line": 43,
+          "label": "500"
+        },
+        {
+          "path": "src/lib/reset-taste.ts",
+          "line": 5,
+          "end_line": 6,
+          "label": "re-run is safe"
+        }
+      ]
+    },
+    {
+      "id": "delfail",
+      "lane": "fail",
+      "col": 4,
+      "type": "database",
+      "label": "Delete failed",
+      "sublabel": "nothing deleted, try again",
+      "tag": "HTTP 500 · delete_failed",
+      "explanation": "If the first Redis sweep or the login delete fails, the route answers 500 and the sheet stays open with 'Couldn't delete your account just now.'",
+      "sources": [
+        {
+          "path": "src/app/api/account/delete/route.ts",
+          "line": 35,
+          "end_line": 38,
+          "label": "500"
+        },
+        {
+          "path": "src/lib/delete-account.ts",
+          "line": 37,
+          "end_line": 42,
+          "label": "Redis first"
+        }
+      ]
+    },
+    {
+      "id": "reset_script",
+      "lane": "team",
+      "col": 3,
+      "type": "backend",
+      "label": "Reset a test account",
+      "sublabel": "dry run unless the id is typed twice",
+      "tag": "npm run reset-account · reset-account.mts",
+      "explanation": "The same resetTaste, run by hand on a test account by user id, with games included (keepGames false). Without --apply it only counts what would go; --apply needs --confirm with the same id. --keep-lists keeps the Watchlist and hidden titles.",
+      "sources": [
+        {
+          "path": "scripts/reset-account.mts",
+          "line": 1,
+          "end_line": 8,
+          "label": "usage"
+        },
+        {
+          "path": "scripts/reset-account.mts",
+          "line": 37,
+          "end_line": 63,
+          "label": "guards and run"
+        },
+        {
+          "path": "package.json",
+          "line": 35,
+          "label": "npm run reset-account"
+        }
+      ]
+    },
+    {
+      "id": "delete_check",
+      "lane": "team",
+      "col": 4,
+      "type": "backend",
+      "label": "Account delete check",
+      "sublabel": "a throwaway account, nothing left",
+      "tag": "node · check-account-delete.mts",
+      "explanation": "Reads every table that references users from the live schema, checks each deletes by cascade and matches USER_TABLES, makes a throwaway login with a row in every table and a Redis key, runs the same deleteAccount, and checks nothing is left and the same email can sign up fresh. Needs SUPABASE_DB_URL.",
+      "sources": [
+        {
+          "path": "scripts/check-account-delete.mts",
+          "line": 1,
+          "end_line": 12,
+          "label": "what it checks"
+        },
+        {
+          "path": "scripts/check-account-delete.mts",
+          "line": 90,
+          "end_line": 109,
+          "label": "delete and verify"
+        }
+      ]
+    },
+    {
+      "id": "rules",
+      "lane": "unused",
+      "col": 0,
+      "type": "backend",
+      "label": "Standing rules",
+      "sublabel": "add or remove one; 30 per 10 min",
+      "tag": "Next.js route · POST + DELETE",
+      "explanation": "/api/dna/rules. POST adds an exclusion or soft preference by hand (name up to 60 letters) through the same merge the chat used; DELETE removes one. Each change bumps taste_version so the feed's cache is rebuilt. Rate limit 30 per user and 60 per IP in 10 minutes. The rules list left the My taste page, and no file in src calls this route now.",
+      "sources": [
+        {
+          "path": "src/app/api/dna/rules/route.ts",
+          "line": 38,
+          "end_line": 55,
+          "label": "limits, POST"
+        },
+        {
+          "path": "src/app/api/dna/rules/route.ts",
+          "line": 114,
+          "end_line": 165,
+          "label": "DELETE"
+        },
+        {
+          "path": "src/app/profile/dna/page.tsx",
+          "line": 17,
+          "end_line": 22,
+          "label": "rules list left the page"
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "lane": "unused",
+      "col": 1,
+      "type": "external",
+      "label": "Taste summary for outside use",
+      "sublabel": "Groq gpt-oss-120b, cached 1 hour",
+      "tag": "Next.js route · GET · Groq",
+      "explanation": "GET /api/dna/summary returns the DNA plus a 2 to 3 sentence summary written by MODELS.text (openai/gpt-oss-120b on Groq), cached in Upstash Redis for an hour per taste_version; under 3 signals it returns a fixed line instead. Kept on purpose as a seam for callers outside the app; the pages read the DNA directly.",
+      "sources": [
+        {
+          "path": "src/app/api/dna/summary/route.ts",
+          "line": 13,
+          "end_line": 19,
+          "label": "deliberately unconsumed"
+        },
+        {
+          "path": "src/app/api/dna/summary/route.ts",
+          "line": 84,
+          "end_line": 101,
+          "label": "Groq, Redis"
+        },
+        {
+          "path": "src/lib/ai-models.ts",
+          "line": 53,
+          "label": "MODELS.text"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "read",
+      "to": "you",
+      "label": "your taste profile",
+      "role": "main"
+    },
+    {
+      "from": "read",
+      "to": "mytaste",
+      "label": "same reads",
+      "role": "branch"
+    },
+    {
+      "from": "you",
+      "to": "mytaste",
+      "label": "See all",
+      "role": "branch"
+    },
+    {
+      "from": "you",
+      "to": "fbpage",
+      "label": "Send us feedback",
+      "role": "branch"
+    },
+    {
+      "from": "you",
+      "to": "account",
+      "label": "Account",
+      "role": "main"
+    },
+    {
+      "from": "fbpage",
+      "to": "note",
+      "label": "your note",
+      "role": "main"
+    },
+    {
+      "from": "account",
+      "to": "signout",
+      "label": "Sign out",
+      "role": "branch"
+    },
+    {
+      "from": "account",
+      "to": "gate_over",
+      "label": "Start my taste over",
+      "role": "branch"
+    },
+    {
+      "from": "account",
+      "to": "gate_delete",
+      "label": "Delete my account",
+      "role": "branch"
+    },
+    {
+      "from": "gate_over",
+      "to": "wipe",
+      "label": "confirmed",
+      "role": "main"
+    },
+    {
+      "from": "gate_delete",
+      "to": "erase",
+      "label": "confirmed",
+      "role": "main"
+    },
+    {
+      "from": "read",
+      "to": "readfail",
+      "label": "load error",
+      "role": "error"
+    },
+    {
+      "from": "note",
+      "to": "notefail",
+      "label": "refused or not saved",
+      "role": "error"
+    },
+    {
+      "from": "wipe",
+      "to": "overfail",
+      "label": "a step failed",
+      "role": "error"
+    },
+    {
+      "from": "erase",
+      "to": "delfail",
+      "label": "Redis or login delete failed",
+      "role": "error"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Start over keeps your lists",
+      "items": [
+        "Ratings, the taste profile and onboarding, chat and game answers are wiped.",
+        "Your Watchlist, hidden titles and game scores stay; the old profile is saved first."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Delete removes everything",
+      "items": [
+        "Deleting the login removes every user table with it.",
+        "Redis is cleared first; if that fails nothing is deleted and you can try again."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "A note is never lost",
+      "items": [
+        "A note counts as sent once it is saved; the email goes after.",
+        "A failed email is tried again nightly, up to 5 tries in all."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Limits and switches",
+      "items": [
+        "5 notes an hour per person; if the limiter is down, sending is refused.",
+        "You, Account and Feedback need the tab bar on; Feedback also needs the email keys."
+      ]
+    }
+  ]
+}

@@ -308,6 +308,10 @@ Found, not fixed (report only): chat-extracted signals duplicate per session (`m
 - DNA Writer reads from two tables: `messages` (user role) + `recommendation_feedback`.
 - "Skip calibration" maturity heuristic is `>= 10 total signals` — `MATURE_THRESHOLD` in `src/lib/welcome.ts`. Tunable.
 
+### 2026-12-08 — Flowchart of the whole product (`chore/flowchart`)
+- **What:** the Flowchart plugin is on for this repo (`.claude/settings.json`). `flowchart/` holds every flow, drawn from the code at `7811a8f`; Claude updates it after commits that change drawn code. Published by `.github/workflows/flowchart-pages.yml` to https://bloodydeathroll.github.io/wtw/, linked from `README.md`.
+- **Checked:** coverage 100 of 130 parts drawn, 30 not drawn with reasons (`flowchart/wtw.coverage.json`); the page works in Firefox and Chrome.
+
 ### 2026-12-07 — Fix: Cast Call and Line-up's Time's up was a solid red screen on reduce-motion phones (`fix/cast-end-screen`)
 - **What:** seen on a friend's phone (new account). The buzzer's red flash only fades by animation; with the phone set to reduce motion the animation is off, so the flash stayed at full red over Time's up and its "See my score" button. Since Cast Call shipped (#153). Fix: the flash rests at opacity 0. Before/after: `docs/prototypes/cast-five/bug-red-screen/`.
 - **Checked:** both games played to Time's up with reduce motion on and off; the score screen comes up every time.

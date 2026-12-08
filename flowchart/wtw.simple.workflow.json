@@ -1,0 +1,365 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "WTW",
+  "subtitle": "WTW is an AI film and TV recommender, a phone web app that learns your taste from every rating, game and chat and tells you what to watch and why. It runs whenever someone opens it; the catalog and the nightly jobs run on their own each night.",
+  "output": "wtw.simple.html",
+  "repository": {
+   "url": "https://github.com/BloodyDeathRoll/wtw",
+   "revision": "7811a8fae7ec4163e9cc57ac4c1a1e17ffaefac5",
+   "provider": "github"
+  }
+ },
+ "lanes": [
+  {
+   "id": "use",
+   "label": "Using the app"
+  },
+  {
+   "id": "more",
+   "label": "More screens"
+  },
+  {
+   "id": "back",
+   "label": "Behind the scenes"
+  }
+ ],
+ "mainPath": [
+  "sign-in",
+  "onboarding",
+  "for-you",
+  "watchlist"
+ ],
+ "nodes": [
+  {
+   "id": "for-you",
+   "lane": "use",
+   "col": 3,
+   "type": "frontend",
+   "label": "For you",
+   "sublabel": "picks that learn from every rating",
+   "explanation": "The main feed: a batch of picks from the Supabase catalogue, scored against your taste profile, filtered by Jev, explained with Gemini 3.1 Flash-Lite, cached in Upstash Redis. Every rating updates the profile.",
+   "sources": [
+    {
+     "path": "src/app/page.tsx",
+     "line": 29,
+     "end_line": 48
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "wtw.simple.for-you.html",
+     "label": "For you"
+    }
+   ]
+  },
+  {
+   "id": "sign-in",
+   "lane": "use",
+   "col": 0,
+   "type": "security",
+   "label": "Sign in",
+   "sublabel": "Google through Supabase",
+   "explanation": "One Google button through Supabase Auth; the closed beta list is checked at sign-in.",
+   "sources": [
+    {
+     "path": "src/app/login/page.tsx",
+     "line": 6
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "wtw.simple.sign-in.html",
+     "label": "Sign in"
+    }
+   ]
+  },
+  {
+   "id": "onboarding",
+   "lane": "use",
+   "col": 1,
+   "type": "frontend",
+   "label": "First run",
+   "sublabel": "genres, ratings, quick picks",
+   "explanation": "A new user calls 16 genres, rates well-known titles and makes quick picks; the first feed is built while they answer.",
+   "sources": [
+    {
+     "path": "src/app/onboarding/page.tsx",
+     "line": 26
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "wtw.simple.onboarding.html",
+     "label": "First run"
+    }
+   ]
+  },
+  {
+   "id": "taste-games",
+   "lane": "use",
+   "col": 2,
+   "type": "frontend",
+   "label": "Taste games",
+   "sublabel": "the season and the arcade",
+   "explanation": "Games at the play page that teach the taste profile; their data is built beforehand by hand-run scripts.",
+   "sources": [
+    {
+     "path": "src/app/play/page.tsx",
+     "line": 28
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "wtw.simple.taste-games.html",
+     "label": "Taste games"
+    }
+   ]
+  },
+  {
+   "id": "watchlist",
+   "lane": "use",
+   "col": 4,
+   "type": "frontend",
+   "label": "Watchlist and Seen",
+   "sublabel": "saved titles and past ratings",
+   "explanation": "Saved titles synced to Supabase with streaming services from TMDB; Seen lists every rating; a glad-or-regret check-in comes 48 hours after a loved title.",
+   "sources": [
+    {
+     "path": "src/app/api/watchlist/route.ts",
+     "line": 1
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "wtw.simple.watchlist.html",
+     "label": "Watchlist and Seen"
+    }
+   ]
+  },
+  {
+   "id": "search",
+   "lane": "use",
+   "col": 5,
+   "type": "frontend",
+   "label": "Search",
+   "sublabel": "titles and people",
+   "explanation": "Search TMDB and the WTW catalogue for titles and people, see a match %, save to the Watchlist.",
+   "sources": [
+    {
+     "path": "src/app/search/page.tsx",
+     "line": 16
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "wtw.simple.search.html",
+     "label": "Search"
+    }
+   ]
+  },
+  {
+   "id": "chat",
+   "lane": "more",
+   "col": 3,
+   "type": "frontend",
+   "label": "Chat with WTW",
+   "sublabel": "ask what to watch",
+   "explanation": "Typed questions answered by Groq gpt-oss-120b and checked against TMDB and the catalogue; voice runs on Gemini Live.",
+   "sources": [
+    {
+     "path": "src/app/api/conversation/message/route.ts",
+     "line": 1
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "wtw.simple.chat.html",
+     "label": "Chat with WTW"
+    }
+   ]
+  },
+  {
+   "id": "you",
+   "lane": "more",
+   "col": 4,
+   "type": "frontend",
+   "label": "You",
+   "sublabel": "taste, account, feedback",
+   "explanation": "The taste profile page, start over, delete account, and Send us feedback (emailed through Resend).",
+   "sources": [
+    {
+     "path": "src/app/you/page.tsx",
+     "line": 25
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "wtw.simple.you.html",
+     "label": "You"
+    }
+   ]
+  },
+  {
+   "id": "co-watch",
+   "lane": "more",
+   "col": 5,
+   "type": "backend",
+   "label": "Watch together",
+   "sublabel": "a 4-digit room for two",
+   "explanation": "Two taste profiles in one room get shared picks. No screen reaches it at this commit.",
+   "sources": [
+    {
+     "path": "src/app/api/cowatch/room/route.ts",
+     "line": 1,
+     "end_line": 3
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "wtw.simple.co-watch.html",
+     "label": "Watch together"
+    }
+   ]
+  },
+  {
+   "id": "ship",
+   "lane": "back",
+   "col": 0,
+   "type": "cloud",
+   "label": "How a change ships",
+   "sublabel": "checks, review, deploy",
+   "explanation": "Pull request checks and Claude review, then a GitHub Action deploys main to Vercel.",
+   "sources": [
+    {
+     "path": ".github/workflows/deploy-production.yml",
+     "line": 1
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "wtw.simple.ship.html",
+     "label": "How a change ships"
+    }
+   ]
+  },
+  {
+   "id": "catalog",
+   "lane": "back",
+   "col": 1,
+   "type": "database",
+   "label": "Title catalog",
+   "sublabel": "built each night from TMDB and OMDB",
+   "explanation": "Finds new titles on TMDB, fetches details and OMDB ratings, describes and embeds them with Gemini, places them on the taste scales.",
+   "sources": [
+    {
+     "path": "package.json",
+     "line": 19
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "wtw.simple.catalog.html",
+     "label": "Title catalog"
+    }
+   ]
+  },
+  {
+   "id": "nightly",
+   "lane": "back",
+   "col": 2,
+   "type": "cloud",
+   "label": "Nightly jobs",
+   "sublabel": "ratings fade, feedback resent",
+   "explanation": "Vercel crons: old ratings lose weight at 04:00 UTC; unsent feedback emails are retried at 04:30 UTC.",
+   "sources": [
+    {
+     "path": "vercel.json",
+     "line": 6,
+     "end_line": 13
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "wtw.simple.nightly.html",
+     "label": "Nightly jobs"
+    }
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "sign-in",
+   "to": "onboarding",
+   "label": "session",
+   "role": "main"
+  },
+  {
+   "from": "onboarding",
+   "to": "for-you",
+   "label": "first feed",
+   "role": "main"
+  },
+  {
+   "from": "taste-games",
+   "to": "onboarding",
+   "label": "game titles",
+   "role": "branch"
+  },
+  {
+   "from": "taste-games",
+   "to": "for-you",
+   "label": "taste profile",
+   "role": "branch"
+  },
+  {
+   "from": "for-you",
+   "to": "watchlist",
+   "label": "ratings and saves",
+   "role": "main"
+  },
+  {
+   "from": "search",
+   "to": "watchlist",
+   "label": "saves",
+   "role": "branch"
+  },
+  {
+   "from": "for-you",
+   "to": "chat",
+   "label": "cached feed",
+   "role": "branch"
+  },
+  {
+   "from": "for-you",
+   "to": "co-watch",
+   "label": "scoring steps",
+   "role": "branch"
+  },
+  {
+   "from": "you",
+   "to": "nightly",
+   "label": "unsent notes",
+   "role": "branch"
+  },
+  {
+   "from": "catalog",
+   "to": "for-you",
+   "label": "titles",
+   "role": "branch"
+  },
+  {
+   "from": "nightly",
+   "to": "for-you",
+   "label": "faded ratings",
+   "role": "branch"
+  },
+  {
+   "from": "ship",
+   "to": "sign-in",
+   "label": "the deployed app",
+   "role": "branch"
+  }
+ ]
+}

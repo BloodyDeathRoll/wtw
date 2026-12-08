@@ -1,0 +1,677 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Nightly jobs",
+    "subtitle": "What runs on a schedule: Vercel calls fingerprint decay at 04:00 UTC and the feedback email retry at 04:30 UTC. Title enrichment is not on the Vercel schedule: it runs inside the nightly catalog job, which the Dream automation starts from outside this repo (so its timing is not in the code), and the enrich route is a backup run by hand.",
+    "output": "wtw.advanced.nightly.html",
+    "repository": {
+      "url": "https://github.com/BloodyDeathRoll/wtw",
+      "revision": "7811a8fae7ec4163e9cc57ac4c1a1e17ffaefac5",
+      "provider": "github"
+    }
+  },
+  "lanes": [
+    {
+      "id": "decay",
+      "label": "Fingerprint decay, 04:00 UTC"
+    },
+    {
+      "id": "decay-x",
+      "label": "Decay failures",
+      "variant": "exception"
+    },
+    {
+      "id": "fb",
+      "label": "Feedback email retry, 04:30 UTC"
+    },
+    {
+      "id": "fb-x",
+      "label": "Feedback failures",
+      "variant": "exception"
+    },
+    {
+      "id": "human",
+      "label": "Human"
+    },
+    {
+      "id": "enrich",
+      "label": "Title enrichment, outside the Vercel schedule"
+    },
+    {
+      "id": "enrich-x",
+      "label": "Enrichment failures",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "d0",
+    "d1",
+    "d2",
+    "d3",
+    "d4"
+  ],
+  "nodes": [
+    {
+      "id": "d0",
+      "lane": "decay",
+      "col": 0,
+      "type": "cloud",
+      "icon": "clock",
+      "label": "Vercel cron at 04:00 UTC",
+      "sublabel": "Shared secret checked first",
+      "tag": "Vercel cron · 04:00 UTC",
+      "explanation": "vercel.json schedules GET /api/cron/decay at '0 4 * * *'. The route exports GET = POST because Vercel Cron only sends GET. isCronAuthorized compares the Authorization header with 'Bearer ' + CRON_SECRET using a SHA-256 digest and timingSafeEqual; an unset CRON_SECRET rejects every call.",
+      "sources": [
+        {
+          "path": "vercel.json",
+          "line": 6,
+          "end_line": 9,
+          "label": "decay schedule"
+        },
+        {
+          "path": "src/app/api/cron/decay/route.ts",
+          "line": 18,
+          "end_line": 22,
+          "label": "secret check"
+        },
+        {
+          "path": "src/lib/auth-guard.ts",
+          "line": 18,
+          "end_line": 24,
+          "label": "isCronAuthorized"
+        }
+      ]
+    },
+    {
+      "id": "d1",
+      "lane": "decay",
+      "col": 1,
+      "type": "database",
+      "label": "Find undecayed fingerprints",
+      "sublabel": "Supabase users, decay flag false",
+      "tag": "Next.js route · GET · Supabase service key",
+      "explanation": "Selects id and dna from users where dna is not null and dna->learning_loop->>temporal_decay_applied = 'false', using the service-role client. No paging or limit: every matching row is loaded in one read.",
+      "sources": [
+        {
+          "path": "src/app/api/cron/decay/route.ts",
+          "line": 24,
+          "end_line": 31,
+          "label": "select users"
+        }
+      ]
+    },
+    {
+      "id": "d2",
+      "lane": "decay",
+      "col": 2,
+      "type": "backend",
+      "label": "Halve old signals",
+      "sublabel": "Older than 18 months: confidence × 0.5",
+      "tag": "applyTemporalDecay · TypeScript · no AI",
+      "explanation": "applyTemporalDecay: DECAY_THRESHOLD_MS = 18 × 30 days, DECAY_FACTOR = 0.5. Every signal whose watched_at is older has its confidence halved. Crew affinity confidence (directors, writers, cinematographers, actors) is halved only when the user has no recent signal at all. Sets learning_loop.temporal_decay_applied = true and returns the number of signals decayed.",
+      "sources": [
+        {
+          "path": "src/modules/dna/lib/apply-temporal-decay.ts",
+          "line": 3,
+          "end_line": 30,
+          "label": "18 months, × 0.5"
+        },
+        {
+          "path": "src/modules/dna/lib/apply-temporal-decay.ts",
+          "line": 54,
+          "end_line": 66,
+          "label": "crew confidence, flag"
+        }
+      ]
+    },
+    {
+      "id": "d3",
+      "lane": "decay",
+      "col": 3,
+      "type": "database",
+      "label": "Save a new fingerprint version",
+      "sublabel": "Only when a signal decayed",
+      "tag": "Supabase update · bumpVersion",
+      "explanation": "If applyTemporalDecay returned more than 0, bumpVersion increments metadata.taste_version and sets last_updated, then users.dna and updated_at are written for that user. When nothing decayed the row is not written, so its decay flag stays false and it is read again the next night.",
+      "sources": [
+        {
+          "path": "src/app/api/cron/decay/route.ts",
+          "line": 40,
+          "end_line": 52,
+          "label": "write when decayed"
+        },
+        {
+          "path": "src/modules/dna/lib/load-save.ts",
+          "line": 223,
+          "end_line": 226,
+          "label": "bumpVersion"
+        }
+      ]
+    },
+    {
+      "id": "d4",
+      "lane": "decay",
+      "col": 4,
+      "type": "backend",
+      "icon": "success",
+      "label": "Report the night's counts",
+      "sublabel": "Users processed, signals decayed",
+      "tag": "JSON response · 200",
+      "explanation": "Returns { ok: true, users_processed, signals_decayed } to the caller (Vercel Cron logs it).",
+      "sources": [
+        {
+          "path": "src/app/api/cron/decay/route.ts",
+          "line": 58,
+          "label": "response"
+        }
+      ]
+    },
+    {
+      "id": "dx0",
+      "lane": "decay-x",
+      "col": 0,
+      "type": "security",
+      "icon": "stop",
+      "label": "Unauthorized",
+      "sublabel": "401, nothing read",
+      "tag": "isCronAuthorized · logAuthFailure",
+      "explanation": "A missing or wrong Authorization header is logged by logAuthFailure('/api/cron/decay') and answered with 401.",
+      "sources": [
+        {
+          "path": "src/app/api/cron/decay/route.ts",
+          "line": 19,
+          "end_line": 22,
+          "label": "401"
+        }
+      ]
+    },
+    {
+      "id": "dx1",
+      "lane": "decay-x",
+      "col": 1,
+      "type": "backend",
+      "icon": "failure",
+      "label": "Read failed",
+      "sublabel": "500, no fingerprint changed",
+      "tag": "Supabase error",
+      "explanation": "If the users select returns an error the route answers { ok: false, error } with status 500 before touching any row.",
+      "sources": [
+        {
+          "path": "src/app/api/cron/decay/route.ts",
+          "line": 33,
+          "end_line": 35,
+          "label": "500"
+        }
+      ]
+    },
+    {
+      "id": "dx3",
+      "lane": "decay-x",
+      "col": 3,
+      "type": "backend",
+      "icon": "failure",
+      "label": "One fingerprint failed",
+      "sublabel": "Logged, the others go on",
+      "tag": "try/catch per user",
+      "explanation": "Each user is wrapped in try/catch: a failure is logged as '[cron/decay] failed for user …' and the loop continues. The update's own error is not checked, so a failed write is not counted as a failure.",
+      "sources": [
+        {
+          "path": "src/app/api/cron/decay/route.ts",
+          "line": 40,
+          "end_line": 56,
+          "label": "per-user loop"
+        }
+      ]
+    },
+    {
+      "id": "f0",
+      "lane": "fb",
+      "col": 0,
+      "type": "cloud",
+      "icon": "clock",
+      "label": "Vercel cron at 04:30 UTC",
+      "sublabel": "Shared secret checked first",
+      "tag": "Vercel cron · 04:30 UTC",
+      "explanation": "vercel.json schedules /api/cron/feedback at '30 4 * * *'. The route exports both GET and POST (Vercel calls GET) and checks CRON_SECRET with isCronAuthorized.",
+      "sources": [
+        {
+          "path": "vercel.json",
+          "line": 10,
+          "end_line": 13,
+          "label": "feedback schedule"
+        },
+        {
+          "path": "src/app/api/cron/feedback/route.ts",
+          "line": 10,
+          "end_line": 14,
+          "label": "secret check"
+        }
+      ]
+    },
+    {
+      "id": "f1",
+      "lane": "fb",
+      "col": 1,
+      "type": "database",
+      "label": "Find unsent feedback notes",
+      "sublabel": "Supabase, up to 50, oldest first",
+      "tag": "Next.js route · GET · retryUnsent",
+      "explanation": "retryUnsent(limit = 50): returns { tried: 0, sent: 0 } when RESEND_API_KEY or FEEDBACK_TO is unset. Otherwise selects feedback rows with emailed_at null and attempts < MAX_ATTEMPTS (5), ordered by created_at, limit 50, and looks up each sender with auth.admin.getUserById.",
+      "sources": [
+        {
+          "path": "src/lib/feedback.ts",
+          "line": 95,
+          "end_line": 109,
+          "label": "retryUnsent"
+        },
+        {
+          "path": "src/lib/feedback.ts",
+          "line": 24,
+          "end_line": 26,
+          "label": "feature off"
+        }
+      ]
+    },
+    {
+      "id": "f2",
+      "lane": "fb",
+      "col": 2,
+      "type": "external",
+      "label": "Email each note to the team",
+      "sublabel": "Resend, 10 second timeout",
+      "tag": "fetch · Resend emails API",
+      "explanation": "emailFeedback POSTs to https://api.resend.com/emails with the RESEND_API_KEY bearer, to FEEDBACK_TO, with AbortSignal.timeout(10_000). Returns true only when Resend answers ok; never throws.",
+      "sources": [
+        {
+          "path": "src/lib/feedback.ts",
+          "line": 63,
+          "end_line": 85,
+          "label": "emailFeedback"
+        }
+      ]
+    },
+    {
+      "id": "f3",
+      "lane": "fb",
+      "col": 3,
+      "type": "database",
+      "icon": "success",
+      "label": "Mark sent or count the attempt",
+      "sublabel": "A note gets at most 5 tries",
+      "tag": "markAttempt · Supabase update",
+      "explanation": "markAttempt sets emailed_at and attempts + 1 on success, or only attempts + 1 on failure. MAX_ATTEMPTS = 5: a note with 5 attempts is no longer selected. The route logs '[cron/feedback] tried N, sent M' and returns them.",
+      "sources": [
+        {
+          "path": "src/lib/feedback.ts",
+          "line": 87,
+          "end_line": 93,
+          "label": "markAttempt"
+        },
+        {
+          "path": "src/lib/feedback.ts",
+          "line": 20,
+          "label": "MAX_ATTEMPTS"
+        },
+        {
+          "path": "src/app/api/cron/feedback/route.ts",
+          "line": 16,
+          "end_line": 18,
+          "label": "log and reply"
+        }
+      ]
+    },
+    {
+      "id": "fx0",
+      "lane": "fb-x",
+      "col": 0,
+      "type": "security",
+      "icon": "stop",
+      "label": "Unauthorized",
+      "sublabel": "401, nothing sent",
+      "tag": "isCronAuthorized · logAuthFailure",
+      "explanation": "Wrong or missing CRON_SECRET: logged and answered 401.",
+      "sources": [
+        {
+          "path": "src/app/api/cron/feedback/route.ts",
+          "line": 11,
+          "end_line": 14,
+          "label": "401"
+        }
+      ]
+    },
+    {
+      "id": "fx1",
+      "lane": "fb-x",
+      "col": 1,
+      "type": "backend",
+      "icon": "failure",
+      "label": "Read failed",
+      "sublabel": "500, logged",
+      "tag": "thrown error · try/catch",
+      "explanation": "retryUnsent throws when the feedback select errors; the route logs '[cron/feedback] failed' and answers { ok: false } with 500.",
+      "sources": [
+        {
+          "path": "src/lib/feedback.ts",
+          "line": 106,
+          "label": "throw"
+        },
+        {
+          "path": "src/app/api/cron/feedback/route.ts",
+          "line": 19,
+          "end_line": 22,
+          "label": "500"
+        }
+      ]
+    },
+    {
+      "id": "fx2",
+      "lane": "fb-x",
+      "col": 2,
+      "type": "external",
+      "icon": "waiting",
+      "label": "Email refused",
+      "sublabel": "Note kept, tried again next night",
+      "tag": "Resend status not ok · console.error",
+      "explanation": "A non-ok Resend answer or a network error is logged and emailFeedback returns false; markAttempt then only counts the attempt, so the note is picked up again until it reaches 5 attempts.",
+      "sources": [
+        {
+          "path": "src/lib/feedback.ts",
+          "line": 79,
+          "end_line": 84,
+          "label": "not ok"
+        }
+      ]
+    },
+    {
+      "id": "g0",
+      "lane": "human",
+      "col": 2,
+      "type": "security",
+      "icon": "person",
+      "label": "◆ Gate · Run backup by hand",
+      "tag": "human",
+      "explanation": "/api/cron/enrich is not in vercel.json's crons. Its own comment calls it a manual/backup entry point: someone calls it with 'Authorization: Bearer <CRON_SECRET>'.",
+      "sources": [
+        {
+          "path": "src/app/api/cron/enrich/route.ts",
+          "line": 21,
+          "end_line": 28,
+          "label": "manual backup, 300 s"
+        }
+      ]
+    },
+    {
+      "id": "e0",
+      "lane": "enrich",
+      "col": 0,
+      "type": "backend",
+      "icon": "moon",
+      "label": "Nightly catalog job",
+      "sublabel": "Started by Dream, outside this repo",
+      "tag": "npm run · grow-catalog.mts",
+      "explanation": "scripts/grow-catalog.mts says it is invoked by the Dream automation platform's wtw-catalog assignment inside the nightly window; Dream's schedule and run.sh are not in this repo. It drives the same enrichment with taste scales on and a 150-call budget. Full detail: the catalog flow.",
+      "sources": [
+        {
+          "path": "scripts/grow-catalog.mts",
+          "line": 1,
+          "end_line": 22,
+          "label": "Dream invokes it"
+        },
+        {
+          "path": "package.json",
+          "line": 19,
+          "label": "npm run grow-catalog"
+        }
+      ]
+    },
+    {
+      "id": "e1",
+      "lane": "enrich",
+      "col": 1,
+      "type": "backend",
+      "label": "Describe titles, map people",
+      "sublabel": "Gemini 3.1 Flash-Lite, gemini-embedding-001",
+      "tag": "runNightlyEnrichment · Gemini batch key",
+      "explanation": "runNightlyEnrichment: phase 1 takes up to 15 titles with enriched_at null, one at a time, 1.5 s apart: MODELS.enrichment (gemini-3.1-flash-lite) extracts pacing, tone and narrative metadata, MODELS.embedding (gemini-embedding-001) embeds it, and the titles row is updated. Phase 2 builds creative lineage for up to 8 directors, writers or cinematographers. Phase 3 (taste scales) runs only when scales: true, which only grow-catalog passes. Uses GEMINI_BATCH_API_KEY, falling back to GEMINI_API_KEY.",
+      "sources": [
+        {
+          "path": "src/modules/engine/enrichment/nightly-enrichment.ts",
+          "line": 30,
+          "end_line": 51,
+          "label": "limits and pacing"
+        },
+        {
+          "path": "src/modules/engine/enrichment/nightly-enrichment.ts",
+          "line": 236,
+          "end_line": 274,
+          "label": "phase 1 titles"
+        },
+        {
+          "path": "src/lib/ai-models.ts",
+          "line": 112,
+          "end_line": 126,
+          "label": "model ids"
+        }
+      ],
+      "width": 250
+    },
+    {
+      "id": "e2",
+      "lane": "enrich",
+      "col": 2,
+      "type": "backend",
+      "label": "Enrich backup route",
+      "sublabel": "One pass, 300 seconds, no taste scales",
+      "tag": "Next.js route · POST",
+      "explanation": "POST /api/cron/enrich (no GET export, so Vercel Cron could not call it): maxDuration = 300, calls runNightlyEnrichment({ maxCooldownMs: SERVERLESS_COOLDOWN_CAP_MS }) so a rate-limit cooldown is capped at 15 s. Returns { ok: true, report }.",
+      "sources": [
+        {
+          "path": "src/app/api/cron/enrich/route.ts",
+          "line": 36,
+          "end_line": 44,
+          "label": "POST handler"
+        },
+        {
+          "path": "src/modules/engine/enrichment/nightly-enrichment.ts",
+          "line": 136,
+          "label": "15 s cooldown cap"
+        }
+      ]
+    },
+    {
+      "id": "ex1",
+      "lane": "enrich-x",
+      "col": 1,
+      "type": "backend",
+      "icon": "stop",
+      "label": "Rate limit wall",
+      "sublabel": "3 in a row after cooldowns: stop",
+      "tag": "isBatchRateLimit · attempt()",
+      "explanation": "A 429 cools down (retry-after, else 60 s, capped) and retries the same item; RATE_LIMIT_MAX_COOLDOWNS = 3 consecutive 429s with no success sets rate_limited and ends the run. Other errors count as a failed item and the run goes on.",
+      "sources": [
+        {
+          "path": "src/modules/engine/enrichment/nightly-enrichment.ts",
+          "line": 121,
+          "end_line": 125,
+          "label": "cooldown limits"
+        },
+        {
+          "path": "src/modules/engine/enrichment/nightly-enrichment.ts",
+          "line": 210,
+          "end_line": 232,
+          "label": "wall"
+        }
+      ]
+    },
+    {
+      "id": "ex2",
+      "lane": "enrich-x",
+      "col": 2,
+      "type": "backend",
+      "icon": "failure",
+      "label": "Fatal error",
+      "sublabel": "500, logged",
+      "tag": "try/catch · console.error",
+      "explanation": "Anything runNightlyEnrichment throws (for example the pending-titles select failing 3 times, 2 s apart) is logged as '[cron/enrich] Fatal error' and answered with { ok: false, error } and 500.",
+      "sources": [
+        {
+          "path": "src/app/api/cron/enrich/route.ts",
+          "line": 45,
+          "end_line": 49,
+          "label": "500"
+        },
+        {
+          "path": "src/modules/engine/enrichment/nightly-enrichment.ts",
+          "line": 146,
+          "end_line": 162,
+          "label": "queue select retries"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "d0",
+      "to": "d1",
+      "role": "main",
+      "label": "authorized"
+    },
+    {
+      "from": "d1",
+      "to": "d2",
+      "role": "main",
+      "label": "fingerprints"
+    },
+    {
+      "from": "d2",
+      "to": "d3",
+      "role": "main",
+      "label": "decayed count"
+    },
+    {
+      "from": "d3",
+      "to": "d4",
+      "role": "main",
+      "label": "new version"
+    },
+    {
+      "from": "d0",
+      "to": "dx0",
+      "role": "error",
+      "label": "bad secret"
+    },
+    {
+      "from": "d1",
+      "to": "dx1",
+      "role": "error",
+      "label": "select error"
+    },
+    {
+      "from": "d3",
+      "to": "dx3",
+      "role": "error",
+      "label": "exception"
+    },
+    {
+      "from": "f0",
+      "to": "f1",
+      "role": "main",
+      "label": "authorized"
+    },
+    {
+      "from": "f1",
+      "to": "f2",
+      "role": "main",
+      "label": "unsent notes"
+    },
+    {
+      "from": "f2",
+      "to": "f3",
+      "role": "main",
+      "label": "sent or not"
+    },
+    {
+      "from": "f0",
+      "to": "fx0",
+      "role": "error",
+      "label": "bad secret"
+    },
+    {
+      "from": "f1",
+      "to": "fx1",
+      "role": "error",
+      "label": "select error"
+    },
+    {
+      "from": "f2",
+      "to": "fx2",
+      "role": "error",
+      "label": "not ok"
+    },
+    {
+      "from": "g0",
+      "to": "e2",
+      "role": "branch",
+      "label": "secret in header"
+    },
+    {
+      "from": "e0",
+      "to": "e1",
+      "role": "main",
+      "label": "with taste scales"
+    },
+    {
+      "from": "e2",
+      "to": "e1",
+      "role": "branch",
+      "label": "one pass"
+    },
+    {
+      "from": "e1",
+      "to": "ex1",
+      "role": "error",
+      "label": "429 three times"
+    },
+    {
+      "from": "e2",
+      "to": "ex2",
+      "role": "error",
+      "label": "thrown"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Decay reaches a fingerprint once",
+      "items": [
+        "Only fingerprints whose decay flag is still false are read",
+        "The flag is saved as true only when a signal decayed; nothing sets it back"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "What decay changes",
+      "items": [
+        "Signals watched more than 18 months ago lose half their confidence",
+        "People scores lose half their confidence only when no signal is recent"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Feedback retry limits",
+      "items": [
+        "Up to 50 unsent notes a night, oldest first",
+        "A note stops being retried after 5 attempts"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Enrichment is not a Vercel cron",
+      "items": [
+        "Vercel schedules only decay and the feedback retry",
+        "The enrich route is a manual backup with a 300 second limit"
+      ]
+    }
+  ]
+}

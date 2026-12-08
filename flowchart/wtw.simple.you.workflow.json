@@ -1,0 +1,139 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "You",
+    "subtitle": "Your own tab: how WTW sees your taste, what you have seen, a note to the team, and your account: start your taste over, sign out, or delete everything.",
+    "output": "wtw.simple.you.html",
+    "parentHref": "wtw.simple.html",
+    "repository": {
+      "url": "https://github.com/BloodyDeathRoll/wtw",
+      "revision": "7811a8fae7ec4163e9cc57ac4c1a1e17ffaefac5",
+      "provider": "github"
+    }
+  },
+  "lanes": [
+    { "id": "you", "label": "You" },
+    { "id": "wtw", "label": "WTW" }
+  ],
+  "nodes": [
+    {
+      "id": "mytaste",
+      "lane": "you",
+      "col": 0,
+      "type": "frontend",
+      "label": "See all of My taste",
+      "sublabel": "leans, people, 16 genres",
+      "explanation": "The full taste profile: what pulls you in, the people you keep coming back to, and your ratings on each genre.",
+      "sources": [
+        { "path": "src/app/profile/dna/page.tsx", "line": 23, "end_line": 61 }
+      ]
+    },
+    {
+      "id": "tab",
+      "lane": "you",
+      "col": 1,
+      "type": "frontend",
+      "label": "Open the You tab",
+      "sublabel": "your taste and what you have seen",
+      "explanation": "How WTW sees you, the people who pull you in, the genres in your feed, and your newest rated titles.",
+      "sources": [
+        { "path": "src/app/you/page.tsx", "line": 25, "end_line": 76 }
+      ]
+    },
+    {
+      "id": "write",
+      "lane": "you",
+      "col": 2,
+      "type": "frontend",
+      "label": "Write us a note",
+      "sublabel": "what to fix, or what you'd love",
+      "explanation": "Type a note and tap Send. If it fails, the note stays in the box.",
+      "sources": [
+        { "path": "src/app/you/feedback/FeedbackForm.tsx", "line": 13, "end_line": 33 }
+      ]
+    },
+    {
+      "id": "account",
+      "lane": "you",
+      "col": 3,
+      "type": "frontend",
+      "label": "Open Account",
+      "sublabel": "start over, sign out, delete",
+      "explanation": "Three rows. Start over and Delete each ask first, with Cancel as the big button.",
+      "sources": [
+        { "path": "src/app/you/YouCards.tsx", "line": 105, "end_line": 149 }
+      ]
+    },
+    {
+      "id": "signout",
+      "lane": "you",
+      "col": 4,
+      "type": "security",
+      "label": "Sign out",
+      "sublabel": "back to the sign-in screen",
+      "explanation": "Signs this phone out at once.",
+      "sources": [
+        { "path": "src/app/you/YouCards.tsx", "line": 121, "end_line": 134 }
+      ]
+    },
+    {
+      "id": "read",
+      "lane": "wtw",
+      "col": 1,
+      "type": "database",
+      "label": "Read your taste profile",
+      "sublabel": "from Supabase",
+      "explanation": "Your taste profile and ratings; the summary line is worked out from the numbers, no AI.",
+      "sources": [
+        { "path": "src/app/profile/dna/lib/taste-page.ts", "line": 77, "end_line": 86 }
+      ]
+    },
+    {
+      "id": "send",
+      "lane": "wtw",
+      "col": 2,
+      "type": "backend",
+      "label": "Note reaches the team",
+      "sublabel": "saved, then emailed by Resend",
+      "explanation": "The note is saved first, then emailed to the team with your email to reply to. A failed email is tried again at night.",
+      "sources": [
+        { "path": "src/app/api/feedback/route.ts", "line": 46, "end_line": 66 }
+      ]
+    },
+    {
+      "id": "over",
+      "lane": "wtw",
+      "col": 3,
+      "type": "database",
+      "label": "Start your taste over",
+      "sublabel": "Watchlist and game scores stay",
+      "explanation": "Your ratings, taste profile and answers are wiped and you go through the onboarding again.",
+      "sources": [
+        { "path": "src/app/api/account/start-over/route.ts", "line": 36, "end_line": 39 }
+      ]
+    },
+    {
+      "id": "delete",
+      "lane": "wtw",
+      "col": 4,
+      "type": "database",
+      "label": "Delete your account",
+      "sublabel": "everything erased, signed out",
+      "explanation": "The account and everything WTW holds about you are erased; you land on the sign-in screen.",
+      "sources": [
+        { "path": "src/app/api/account/delete/route.ts", "line": 31, "end_line": 34 }
+      ]
+    }
+  ],
+  "edges": [
+    { "from": "read", "to": "tab", "label": "your taste", "role": "main" },
+    { "from": "tab", "to": "mytaste", "label": "See all", "role": "branch" },
+    { "from": "tab", "to": "write", "label": "Send us feedback", "role": "branch" },
+    { "from": "write", "to": "send", "label": "your note", "role": "main" },
+    { "from": "tab", "to": "account", "label": "Account", "role": "main" },
+    { "from": "account", "to": "signout", "label": "Sign out", "role": "branch" },
+    { "from": "account", "to": "over", "label": "Start over, confirmed", "role": "branch" },
+    { "from": "account", "to": "delete", "label": "Delete, confirmed", "role": "branch" }
+  ]
+}

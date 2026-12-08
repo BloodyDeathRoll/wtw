@@ -1,0 +1,690 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "For you, every step",
+    "subtitle": "How WTW builds, serves and refreshes the For you feed: a batch of 50 picks from the Supabase catalogue, scored against the taste profile, filtered by Jev, cached in Upstash Redis, then rated card by card until Find more or Refresh builds the next one. The 12-question deep survey is not drawn: no screen opens it at this commit.",
+    "output": "wtw.advanced.for-you.html",
+    "repository": {
+      "url": "https://github.com/BloodyDeathRoll/wtw",
+      "revision": "7811a8fae7ec4163e9cc57ac4c1a1e17ffaefac5",
+      "provider": "github"
+    }
+  },
+  "lanes": [
+    {
+      "id": "build",
+      "label": "Build the picks"
+    },
+    {
+      "id": "buildx",
+      "label": "Build failures",
+      "variant": "exception"
+    },
+    {
+      "id": "human",
+      "label": "You decide"
+    },
+    {
+      "id": "feed",
+      "label": "For you feed"
+    },
+    {
+      "id": "feedx",
+      "label": "Feed failures",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "open",
+    "warm",
+    "gather",
+    "jev",
+    "finish",
+    "cache"
+  ],
+  "nodes": [
+    {
+      "id": "open",
+      "lane": "build",
+      "col": 0,
+      "type": "frontend",
+      "label": "Open the app",
+      "sublabel": "Signed out: sign-in page",
+      "tag": "Next.js page · server",
+      "explanation": "src/app/page.tsx renders the home route. No user: LoginScreen in place (no redirect). Otherwise one bootstrap read (loadHomeBootstrap, migration 0027) decides whether to send the person to /onboarding (ONBOARDING_V2) or /play (PLAY_ONBOARDING_LIVE). Then it opens the conversation, the welcome line, the chat budget, and for devs only (DEV_EMAILS) the Jev failure notice (devJevFailures, 1.5 s timeout), and renders WTWApp.",
+      "sources": [
+        {
+          "path": "src/app/page.tsx",
+          "line": 29,
+          "end_line": 48,
+          "label": "sign-in and onboarding"
+        },
+        {
+          "path": "src/app/page.tsx",
+          "line": 72,
+          "end_line": 98,
+          "label": "render WTWApp"
+        }
+      ]
+    },
+    {
+      "id": "warm",
+      "lane": "build",
+      "col": 1,
+      "type": "backend",
+      "label": "Warm up",
+      "sublabel": "Blank taste profile, then a batch",
+      "tag": "Next.js route · POST",
+      "explanation": "On mount WTWApp calls POST /api/dna/bootstrap (writes createBlankDNA into users.dna when it is null; idempotent) and then POST /api/recommendations/generate with the saved Movies/Series/Both setting, so the batch is built before the person taps For you. POST generate is rate limited to 20 per user per 10 minutes.",
+      "sources": [
+        {
+          "path": "src/modules/session/components/WTWApp.tsx",
+          "line": 692,
+          "end_line": 726,
+          "label": "warm-up effect"
+        },
+        {
+          "path": "src/app/api/dna/bootstrap/route.ts",
+          "line": 18,
+          "label": "blank profile"
+        },
+        {
+          "path": "src/app/api/recommendations/generate/route.ts",
+          "line": 239,
+          "end_line": 270,
+          "label": "POST generate"
+        }
+      ]
+    },
+    {
+      "id": "gather",
+      "lane": "build",
+      "col": 2,
+      "type": "database",
+      "label": "Gather and score",
+      "sublabel": "Supabase catalogue, TMDB and OMDB ratings",
+      "tag": "engine · steps 1 to 3",
+      "explanation": "generateRecommendations (pipeline/generate.ts). Under 10 ratings with the taste season unfinished (cold-start.ts READY_SIGNALS), the batch is popular recent titles instead. Otherwise step 1 reads candidate pools from Supabase RPCs (150 most voted, 150 nearest to the taste profile, 150 served before and never rated); step 2 scores them: formula v2 (FORMULA_V2) is 0.30 creators + 0.20 crowd + 0.50 taste model, else the weighted sum (crew 0.32, narrative 0.25, visceral 0.15, content 0.15, external 0.12). Step 3b keeps 50: 80% never served.",
+      "sources": [
+        {
+          "path": "src/modules/engine/pipeline/generate.ts",
+          "line": 149,
+          "end_line": 183,
+          "label": "steps 1 to 3b"
+        },
+        {
+          "path": "src/modules/engine/pipeline/cold-start.ts",
+          "line": 58,
+          "label": "10 ratings"
+        },
+        {
+          "path": "src/modules/engine/scoring/formula-v2.ts",
+          "line": 16,
+          "label": "formula v2 weights"
+        }
+      ]
+    },
+    {
+      "id": "jev",
+      "lane": "build",
+      "col": 3,
+      "type": "external",
+      "label": "Jev dislike filter",
+      "sublabel": "Drops sure dislikes, keeps order",
+      "tag": "Jev · typesafe.ai · step 4",
+      "explanation": "llmRerank asks Jev (model jev-latest, api.typesafe.ai) once per batch whether the viewer would dislike each of the top 50. Items at or above JEV_DISLIKE_THRESHOLD 0.8 are dropped; if that would drop more than half, nothing is dropped. Skipped entirely when JEV_ENABLED is false.",
+      "sources": [
+        {
+          "path": "src/modules/engine/pipeline/step4-llm-rerank.ts",
+          "line": 166,
+          "end_line": 197,
+          "label": "threshold and switch"
+        },
+        {
+          "path": "src/lib/jev.ts",
+          "line": 18,
+          "label": "Jev endpoint"
+        },
+        {
+          "path": "src/lib/flags.ts",
+          "line": 27,
+          "label": "on unless switched off"
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "lane": "build",
+      "col": 4,
+      "type": "backend",
+      "label": "Stretch pick and why lines",
+      "sublabel": "Plots by Gemini 3.1 Flash-Lite",
+      "tag": "engine · steps 5 to 7",
+      "explanation": "Step 5 puts a stretch pick at slots 20 and 40 once the profile has 15 ratings (low composite, high outside rating). Steps 6 and 7 build each card's short why and the sheet text from facts, no model; the sheet text is cached per user. card-plot.ts writes a one-sentence plot with Gemini 3.1 Flash-Lite (checked by Groq gpt-oss-20b) for plots too long for a card, waiting 400 ms when someone is waiting.",
+      "sources": [
+        {
+          "path": "src/modules/engine/pipeline/generate.ts",
+          "line": 196,
+          "end_line": 223,
+          "label": "steps 5 to 7"
+        },
+        {
+          "path": "src/modules/engine/pipeline/step5-stretch-pick.ts",
+          "line": 35,
+          "label": "15 ratings"
+        },
+        {
+          "path": "src/modules/engine/pipeline/card-plot.ts",
+          "line": 163,
+          "label": "Gemini plot"
+        }
+      ]
+    },
+    {
+      "id": "cache",
+      "lane": "build",
+      "col": 5,
+      "type": "database",
+      "label": "Cache the batch",
+      "sublabel": "Upstash Redis, 6 hours per profile version",
+      "tag": "engine · step 8",
+      "explanation": "cacheRecommendations writes rec4:{user}:{taste_version}:{type} with a 6-hour TTL (not when a session override is active). Afterwards ensureWatchProviders checks streaming services for the batch from TMDB in after(); a failure only leaves a card without a service line.",
+      "sources": [
+        {
+          "path": "src/modules/engine/pipeline/step8-cache.ts",
+          "line": 18,
+          "label": "6 hours"
+        },
+        {
+          "path": "src/modules/engine/pipeline/generate.ts",
+          "line": 283,
+          "end_line": 307,
+          "label": "write and providers"
+        }
+      ]
+    },
+    {
+      "id": "jevfail",
+      "lane": "buildx",
+      "col": 3,
+      "type": "security",
+      "label": "Jev failed",
+      "sublabel": "Served in score order, devs told",
+      "tag": "Upstash Redis log · last 50",
+      "explanation": "On any Jev error (not the missing-key case) the batch is returned untouched and recordJevFailure pushes the error to the jev:failures list in Redis (kept to 50). Devs see it as a banner on the home page, dismissed through POST /api/admin/jev-failures (403 for anyone not in DEV_EMAILS), and as one line at the start of a Claude Code session (scripts/jev-failures.mts, run by .claude/hooks/session-start.sh).",
+      "sources": [
+        {
+          "path": "src/modules/engine/pipeline/step4-llm-rerank.ts",
+          "line": 224,
+          "end_line": 241,
+          "label": "failure path"
+        },
+        {
+          "path": "src/app/api/admin/jev-failures/route.ts",
+          "line": 16,
+          "label": "dismiss the banner"
+        },
+        {
+          "path": "scripts/jev-failures.mts",
+          "line": 23,
+          "end_line": 34,
+          "label": "session notice"
+        }
+      ]
+    },
+    {
+      "id": "gaterate",
+      "lane": "human",
+      "col": 4,
+      "type": "frontend",
+      "icon": "person",
+      "label": "◆ Gate · Rate a card",
+      "sublabel": "Loved, liked or disliked",
+      "tag": "human",
+      "explanation": "The person taps a rating chip on a card. RecommendationsView flips the card at once and queues the write; tapping the lit chip again clears the rating (DELETE).",
+      "sources": [
+        {
+          "path": "src/modules/session/recommendations/RecommendationsView.tsx",
+          "line": 941,
+          "end_line": 962,
+          "label": "rating tap"
+        }
+      ]
+    },
+    {
+      "id": "gatemore",
+      "lane": "human",
+      "col": 1,
+      "type": "frontend",
+      "icon": "person",
+      "label": "◆ Gate · Find more or Refresh",
+      "sublabel": "End of the batch, or a new set",
+      "tag": "human",
+      "explanation": "Find more (the batch read to its end) or, with FOR_YOU_V3 on, Refresh (a new set of 20). Both call endSessionAndGenerate in WTWApp, carrying the Watchlist saves queued on the phone.",
+      "sources": [
+        {
+          "path": "src/modules/session/components/WTWApp.tsx",
+          "line": 1192,
+          "end_line": 1193,
+          "label": "Find more and Refresh"
+        }
+      ]
+    },
+    {
+      "id": "gatecard",
+      "lane": "human",
+      "col": 0,
+      "type": "frontend",
+      "icon": "person",
+      "label": "◆ Gate · Ask why or hide",
+      "sublabel": "Open the sheet, or take it away",
+      "tag": "human",
+      "explanation": "The person opens Why it's a match on a card, or hides it (X or Hide, with Undo). Hide writes are queued with the ratings so Find more sees them first.",
+      "sources": [
+        {
+          "path": "src/modules/session/recommendations/RecommendationsView.tsx",
+          "line": 1065,
+          "end_line": 1085,
+          "label": "hide and restore"
+        }
+      ]
+    },
+    {
+      "id": "serve",
+      "lane": "feed",
+      "col": 5,
+      "type": "backend",
+      "label": "Serve a page",
+      "sublabel": "6 cards a page, or the kept 20",
+      "tag": "Next.js route · GET",
+      "explanation": "GET /api/recommendations/generate reads users.dna, the removed list and (FOR_YOU_V3) the stored 20 together. A stored 20 is served as it is; else the cached batch is paged 6 at a time (rec-page.ts), or the first 20 are made from it. A missing profile gets a blank one; a cold cache regenerates on the spot. A moved taste version restarts paging at 0.",
+      "sources": [
+        {
+          "path": "src/app/api/recommendations/generate/route.ts",
+          "line": 26,
+          "end_line": 150,
+          "label": "GET generate"
+        },
+        {
+          "path": "src/lib/rec-page.ts",
+          "line": 25,
+          "label": "6 a page"
+        },
+        {
+          "path": "src/lib/for-you-set.ts",
+          "line": 25,
+          "label": "the 20"
+        }
+      ]
+    },
+    {
+      "id": "rate",
+      "lane": "feed",
+      "col": 4,
+      "type": "database",
+      "label": "Rate a card",
+      "sublabel": "Saved to the taste profile at once",
+      "tag": "Next.js route · POST",
+      "explanation": "POST /api/recommendations/feedback writes the history row and folds the rating into signals and strands A and C in one compare-and-set write on users.dna (Supabase), up to 5 attempts, with no version bump so the cache being scrolled stays valid. It logs the reaction in recommendation_feedback (what Seen lists) and, for a stretch pick or a regret answer, calls the DNA writer hooks. DELETE takes a rating back.",
+      "sources": [
+        {
+          "path": "src/app/api/recommendations/feedback/route.ts",
+          "line": 151,
+          "end_line": 170,
+          "label": "history and merge"
+        },
+        {
+          "path": "src/lib/rating-write.ts",
+          "line": 24,
+          "label": "5 attempts"
+        },
+        {
+          "path": "src/modules/session/recommendations/rate.ts",
+          "line": 34,
+          "end_line": 52,
+          "label": "the phone's call"
+        }
+      ]
+    },
+    {
+      "id": "quiet",
+      "lane": "feed",
+      "col": 3,
+      "type": "backend",
+      "label": "Quiet rebuild",
+      "sublabel": "After 4 s without a rating; every 5th goes live",
+      "tag": "Next.js after() · precompute",
+      "explanation": "After the response, the feedback route counts the rating (rec_ratings_since_refresh, 6-hour counter) and calls precomputeWhenQuiet: once the person stops rating for QUIET_MS 4000 it runs the pipeline in precompute mode and parks the batch in Redis. Every RATINGS_PER_REFRESH 5 ratings the parked batch is promoted to the live feed under a bumped version (refresh-batch.ts).",
+      "sources": [
+        {
+          "path": "src/app/api/recommendations/feedback/route.ts",
+          "line": 181,
+          "end_line": 200,
+          "label": "after the response"
+        },
+        {
+          "path": "src/modules/engine/pipeline/precompute.ts",
+          "line": 54,
+          "label": "4 seconds"
+        },
+        {
+          "path": "src/modules/dna/refresh-batch.ts",
+          "line": 42,
+          "label": "every 5 ratings"
+        }
+      ]
+    },
+    {
+      "id": "more",
+      "lane": "feed",
+      "col": 2,
+      "type": "backend",
+      "label": "Find more or Refresh",
+      "sublabel": "Profile updated, next batch adopted",
+      "tag": "Next.js route · POST",
+      "explanation": "POST /api/session/end (20 per user per 10 minutes) records Watchlist saves in the history, folds card ratings into a summary (the chat is not read), then updateSchemaFromSession bumps taste_version, rewrites dimension notes with Groq gpt-oss-120b and the profile embedding with gemini-embedding-001. It adopts the parked batch when its inputs match, else builds one, and returns the first page (or the new 20 on Refresh). With nothing new to merge it builds the next batch at the same version.",
+      "sources": [
+        {
+          "path": "src/app/api/session/end/route.ts",
+          "line": 334,
+          "end_line": 365,
+          "label": "update and adopt"
+        },
+        {
+          "path": "src/modules/dna/update-from-session.ts",
+          "line": 110,
+          "end_line": 125,
+          "label": "version, notes, embedding"
+        },
+        {
+          "path": "src/modules/session/components/WTWApp.tsx",
+          "line": 820,
+          "end_line": 845,
+          "label": "the phone's call"
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "lane": "feed",
+      "col": 1,
+      "type": "external",
+      "label": "Why it's a match",
+      "sublabel": "Groq qwen3.8-27b writes, gpt-oss-20b checks",
+      "tag": "Next.js route · GET",
+      "explanation": "The sheet reads GET /api/recommendations/explain (the cached batch, then the kept 20; no model) for the score breakdown, and GET /api/recommendations/why for the text: written from facts by MODELS.whyWriter, fact-checked by MODELS.whyJudge, with gpt-oss-20b and Gemini 3.1 Flash-Lite as backups. Cached 3 days per user and title; 40 per user per 10 minutes.",
+      "sources": [
+        {
+          "path": "src/app/api/recommendations/explain/route.ts",
+          "line": 79,
+          "end_line": 112,
+          "label": "breakdown"
+        },
+        {
+          "path": "src/app/api/recommendations/why/route.ts",
+          "line": 26,
+          "end_line": 47,
+          "label": "why text"
+        },
+        {
+          "path": "src/modules/engine/why/write-why.ts",
+          "line": 638,
+          "end_line": 641,
+          "label": "model chain"
+        }
+      ]
+    },
+    {
+      "id": "hide",
+      "lane": "feed",
+      "col": 0,
+      "type": "database",
+      "label": "Hide or stop on a card",
+      "sublabel": "Never shown again",
+      "tag": "Next.js route · POST",
+      "explanation": "POST /api/recommendations/removed upserts the title into removed_titles (RLS, ignore duplicates); every page filters it out; DELETE restores it. With FOR_YOU_V3 on the phone also reports cards it stopped on (half on screen for a second) to POST /api/recommendations/stopped, at most 40 keys, only titles in the person's own 20s; the next Refresh rests the ones left alone.",
+      "sources": [
+        {
+          "path": "src/app/api/recommendations/removed/route.ts",
+          "line": 27,
+          "end_line": 64,
+          "label": "hide"
+        },
+        {
+          "path": "src/app/api/recommendations/stopped/route.ts",
+          "line": 24,
+          "end_line": 61,
+          "label": "stopped on"
+        },
+        {
+          "path": "src/modules/session/recommendations/use-stopped-on.ts",
+          "line": 21,
+          "label": "the phone's report"
+        }
+      ]
+    },
+    {
+      "id": "nopicks",
+      "lane": "feedx",
+      "col": 5,
+      "type": "security",
+      "label": "No picks right now",
+      "sublabel": "Retry later, nothing guessed",
+      "tag": "HTTP 503",
+      "explanation": "When users.dna cannot be read, the blank profile write fails, or the cold regeneration throws, GET generate answers 503 with an empty page instead of placeholder cards. The feed stops paging and its Find more button doubles as retry.",
+      "sources": [
+        {
+          "path": "src/app/api/recommendations/generate/route.ts",
+          "line": 152,
+          "end_line": 159,
+          "label": "profile unreadable"
+        },
+        {
+          "path": "src/app/api/recommendations/generate/route.ts",
+          "line": 224,
+          "end_line": 233,
+          "label": "regeneration failed"
+        }
+      ]
+    },
+    {
+      "id": "ratefail",
+      "lane": "feedx",
+      "col": 4,
+      "type": "security",
+      "label": "Rating not saved",
+      "sublabel": "Card put back",
+      "tag": "HTTP 409 · 5 lost writes",
+      "explanation": "When the compare-and-set loses all 5 attempts the route answers 409 (404 with no profile). The phone puts the card back and shows: That rating didn't save, try again.",
+      "sources": [
+        {
+          "path": "src/app/api/recommendations/feedback/route.ts",
+          "line": 171,
+          "end_line": 179,
+          "label": "409"
+        },
+        {
+          "path": "src/modules/session/recommendations/RecommendationsView.tsx",
+          "line": 965,
+          "end_line": 976,
+          "label": "card put back"
+        }
+      ]
+    },
+    {
+      "id": "morefail",
+      "lane": "feedx",
+      "col": 2,
+      "type": "security",
+      "label": "Next batch not built",
+      "sublabel": "The app fetches a page itself",
+      "tag": "warning in reply · HTTP 500",
+      "explanation": "A failed profile update answers 500; a failed build answers 200 with a warning and no page. The phone logs it and the feed fetches its own page; on Refresh it keeps the 20 it has. Unconfirmed Watchlist saves stay queued for the next call.",
+      "sources": [
+        {
+          "path": "src/app/api/session/end/route.ts",
+          "line": 347,
+          "end_line": 350,
+          "label": "update failed"
+        },
+        {
+          "path": "src/app/api/session/end/route.ts",
+          "line": 366,
+          "end_line": 377,
+          "label": "build failed"
+        },
+        {
+          "path": "src/modules/session/components/WTWApp.tsx",
+          "line": 850,
+          "end_line": 870,
+          "label": "the phone carries on"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "open",
+      "to": "warm",
+      "label": "signed in",
+      "role": "main"
+    },
+    {
+      "from": "warm",
+      "to": "gather",
+      "label": "profile",
+      "role": "main"
+    },
+    {
+      "from": "gather",
+      "to": "jev",
+      "label": "top 50",
+      "role": "main"
+    },
+    {
+      "from": "jev",
+      "to": "finish",
+      "label": "kept titles",
+      "role": "main"
+    },
+    {
+      "from": "finish",
+      "to": "cache",
+      "label": "50 cards",
+      "role": "main"
+    },
+    {
+      "from": "cache",
+      "to": "serve",
+      "label": "cached batch",
+      "role": "main"
+    },
+    {
+      "from": "serve",
+      "to": "rate",
+      "label": "cards",
+      "role": "main"
+    },
+    {
+      "from": "rate",
+      "to": "quiet",
+      "label": "rating saved",
+      "role": "main"
+    },
+    {
+      "from": "quiet",
+      "to": "more",
+      "label": "parked batch",
+      "role": "main"
+    },
+    {
+      "from": "more",
+      "to": "gather",
+      "label": "next batch",
+      "role": "return"
+    },
+    {
+      "from": "gaterate",
+      "to": "rate",
+      "label": "rating",
+      "role": "branch"
+    },
+    {
+      "from": "gatemore",
+      "to": "more",
+      "label": "tap",
+      "role": "branch"
+    },
+    {
+      "from": "gatecard",
+      "to": "why",
+      "label": "open sheet",
+      "role": "branch"
+    },
+    {
+      "from": "gatecard",
+      "to": "hide",
+      "label": "hide",
+      "role": "branch"
+    },
+    {
+      "from": "jev",
+      "to": "jevfail",
+      "label": "error",
+      "role": "error"
+    },
+    {
+      "from": "serve",
+      "to": "nopicks",
+      "label": "503",
+      "role": "error"
+    },
+    {
+      "from": "rate",
+      "to": "ratefail",
+      "label": "409",
+      "role": "error"
+    },
+    {
+      "from": "more",
+      "to": "morefail",
+      "label": "no page",
+      "role": "error"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Rating is cheap",
+      "items": [
+        "A rating lands in the taste profile at once, with no new version, so the cards on screen stay valid.",
+        "The next batch is built only after 4 seconds without a rating; every 5th rating puts it live."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Jev only removes",
+      "items": [
+        "Titles Jev is at least 80% sure you would dislike are dropped; the order is never changed.",
+        "If Jev fails, or would drop more than half, the batch is served in score order."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "What a batch is",
+      "items": [
+        "50 picks, 80% never shown before; a stretch pick at 20 and 40 once you have 15 ratings.",
+        "Kept in Upstash Redis for 6 hours under the profile version it was built from."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Limits per person",
+      "items": [
+        "Prebuilds and Find more or Refresh: 20 each per 10 minutes.",
+        "Why it's a match text: 40 per 10 minutes, kept 3 days per title."
+      ]
+    }
+  ]
+}
