@@ -14,6 +14,9 @@ import { createServiceClient } from '@/lib/supabase/service'
 import { applyTemporalDecay, decayCutoff } from '@/modules/dna/lib/apply-temporal-decay'
 import { bumpVersion, withDNAUpdate } from '@/modules/dna/lib/load-save'
 
+// One user at a time with compare-and-set retries: a backlog night can run long (cron/enrich sets the same).
+export const maxDuration = 300
+
 export async function POST(req: NextRequest) {
   if (!isCronAuthorized(req)) {
     logAuthFailure('/api/cron/decay')
@@ -31,6 +34,7 @@ export async function POST(req: NextRequest) {
   }
 
   let processed = 0
+  let conflicts = 0
   let totalDecayed = 0
 
   for (const userId of (ids ?? []) as string[]) {
@@ -42,15 +46,19 @@ export async function POST(req: NextRequest) {
         if (decayed > 0) bumpVersion(dna)   // taste_version + last_updated on every DNA the cron writes
         return decayed > 0
       }, 3)
+      if (outcome === 'conflict') {
+        conflicts++
+        console.warn(`[cron/decay] user ${userId}: kept losing to other writes; tomorrow's run retries`)
+        continue
+      }
       if (outcome === 'saved') totalDecayed += decayed
-      else if (outcome === 'conflict') console.warn(`[cron/decay] user ${userId}: kept losing to other writes; tomorrow's run retries`)
       processed++
     } catch (err) {
       console.error(`[cron/decay] failed for user ${userId}:`, err)
     }
   }
 
-  return NextResponse.json({ ok: true, users_processed: processed, signals_decayed: totalDecayed })
+  return NextResponse.json({ ok: true, users_processed: processed, users_conflicted: conflicts, signals_decayed: totalDecayed })
 }
 
 // Vercel Cron invokes its path with GET — it cannot send a POST — and a route

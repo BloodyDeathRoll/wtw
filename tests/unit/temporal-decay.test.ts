@@ -80,6 +80,12 @@ describe('applyTemporalDecay, per signal (#457)', () => {
     expect(d.learning_loop.temporal_decay_applied).toBe(false)
   })
 
+  it('a malformed watched_at is passed over, never thrown on', () => {
+    const d = dnaWith([sig('bad', null, { watched_at: '2020-13-45' }), sig('old', OLD)])
+    expect(applyTemporalDecay(d, NOW)).toBe(1)
+    expect(d.signals[0].confidence).toBe(0.8)
+  })
+
   it('the SQL cutoff is the same 18 months, as a date', () => {
     expect(decayCutoff(NOW)).toBe(new Date(NOW - 540 * DAY).toISOString().slice(0, 10))
   })
@@ -93,6 +99,7 @@ const io = vi.hoisted(() => ({
   rpcArgs: [] as unknown[],
   dnas: new Map<string, unknown>(),
   saved: [] as string[],
+  conflict: new Set<string>(),
 }))
 vi.mock('@/lib/auth-guard', () => ({ isCronAuthorized: () => true, logAuthFailure: () => {} }))
 vi.mock('@/lib/supabase/service', () => ({
@@ -103,6 +110,7 @@ vi.mock('@/lib/supabase/service', () => ({
 vi.mock('@/modules/dna/lib/load-save', async (orig) => ({
   ...(await orig<typeof import('@/modules/dna/lib/load-save')>()),
   withDNAUpdate: async (userId: string, mutate: (d: DNASchema) => boolean) => {
+    if (io.conflict.has(userId)) return 'conflict'
     const d = io.dnas.get(userId) as DNASchema | undefined
     if (!d) return 'missing'
     if (!mutate(d)) return 'unchanged'
@@ -112,7 +120,7 @@ vi.mock('@/modules/dna/lib/load-save', async (orig) => ({
 }))
 
 describe('cron/decay reads only the DNAs with a signal due (#457)', () => {
-  beforeEach(() => { io.due = []; io.rpcError = null; io.rpcArgs = []; io.dnas.clear(); io.saved = [] })
+  beforeEach(() => { io.due = []; io.rpcError = null; io.rpcArgs = []; io.dnas.clear(); io.saved = []; io.conflict.clear() })
   const run = async () => {
     const { POST } = await import('@/app/api/cron/decay/route')
     return (await POST(new Request('http://t/api/cron/decay', { method: 'POST' }) as never)).json()
@@ -122,16 +130,22 @@ describe('cron/decay reads only the DNAs with a signal due (#457)', () => {
     const d = dnaWith([sig('old', OLD)])
     io.dnas.set('u1', d); io.due = ['u1']
     const before = d.metadata.taste_version
-    expect(await run()).toEqual({ ok: true, users_processed: 1, signals_decayed: 1 })
+    expect(await run()).toEqual({ ok: true, users_processed: 1, users_conflicted: 0, signals_decayed: 1 })
     expect(io.rpcArgs).toEqual([['users_due_for_decay', { p_cutoff: decayCutoff() }]])
     expect(io.saved).toEqual(['u1'])
     expect(d.metadata.taste_version).toBe(before + 1)
     expect(d.metadata.last_updated).not.toBe(createBlankDNA('u1').metadata.last_updated)
   })
 
+  it('a user it keeps losing to other writes is counted apart, not as processed', async () => {
+    io.dnas.set('u1', dnaWith([sig('old', OLD)])); io.dnas.set('u2', dnaWith([sig('old', OLD)]))
+    io.due = ['u1', 'u2']; io.conflict.add('u2')
+    expect(await run()).toEqual({ ok: true, users_processed: 1, users_conflicted: 1, signals_decayed: 1 })
+  })
+
   it('a night with nobody due reads no DNA and writes nothing', async () => {
     io.dnas.set('u1', dnaWith([sig('new', RECENT)]))
-    expect(await run()).toEqual({ ok: true, users_processed: 0, signals_decayed: 0 })
+    expect(await run()).toEqual({ ok: true, users_processed: 0, users_conflicted: 0, signals_decayed: 0 })
     expect(io.saved).toEqual([])
   })
 

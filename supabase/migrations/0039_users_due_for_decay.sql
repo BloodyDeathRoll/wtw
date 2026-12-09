@@ -8,6 +8,8 @@
 -- (18 months ago, computed by the app: apply-temporal-decay.ts `decayCutoff`) that the decay hasn't
 -- marked yet (`decayed_at`, set per signal), and reads only those. A night with nothing to do reads
 -- a few bytes. `watched_at` values that don't start with a date are ignored (none in production, 2026-11-26).
+-- The dates compare as ISO text, never cast: one malformed value (`2020-13-45`) can't make the function
+-- throw and stop the decay for everyone (#460 review). Such a value is passed over by the decay itself.
 --
 -- Server only: the cron calls it with the service role; anon and signed-in users can't (it lists user ids).
 -- Additive and idempotent: safe to re-run. Rollback:
@@ -26,7 +28,7 @@ as $$
       select 1
       from jsonb_array_elements(coalesce(u.dna->'signals', '[]'::jsonb)) s
       where s->>'watched_at' ~ '^\d{4}-\d{2}-\d{2}'
-        and left(s->>'watched_at', 10)::date < p_cutoff
+        and left(s->>'watched_at', 10) < to_char(p_cutoff, 'YYYY-MM-DD')
         and not (s ? 'decayed_at')
     );
 $$;

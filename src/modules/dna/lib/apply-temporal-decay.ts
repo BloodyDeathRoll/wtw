@@ -19,7 +19,9 @@ export function decayCutoff(now = Date.now()): string {
  *   never decayed, and a DNA with nothing to decay was re-read whole every night.)
  * - Crew affinity: the first time a DNA decays at all, if it has no recent signal, every crew
  *   entry's confidence *= 0.5 (the score itself is kept — we still know their taste, with less
- *   certainty). Once per DNA, as before: `temporal_decay_applied` records it.
+ *   certainty). Once per DNA, as before. `temporal_decay_applied` records that the DNA has decayed
+ *   at all, not that the crew was halved: when a recent signal blocked the crew step on the first
+ *   decay, the crew is never halved later (today's rule, kept; #460 review).
  * - Returns how many signals it halved. Caller must bumpVersion + save when that's > 0.
  */
 export function applyTemporalDecay(dna: DNASchema, now = Date.now()): number {
