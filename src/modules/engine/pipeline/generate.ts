@@ -88,8 +88,6 @@ export interface GenerateOptions {
 // DNA loader
 // ─────────────────────────────────────────────
 
-/** The whole DNA only when it changed (#457, dna-read.ts). */
-const loadDNA = readDNA
 
 /**
  * Streaming availability for a whole batch (decided 2026-08-28: checked on
@@ -226,7 +224,7 @@ export async function generateRecommendations(
   const t = startTimer(opts.precompute ? 'generate/precompute' : 'generate')
 
   // ── Load DNA ──────────────────────────────────────────────
-  const dna = opts.dna ?? await loadDNA(userId)
+  const dna = opts.dna ?? await readDNA(userId)
   if (!dna) throw new Error(`No DNA found for user ${userId}`)
 
   // ── Step 8 (read): check cache — BEST-EFFORT ─────────────

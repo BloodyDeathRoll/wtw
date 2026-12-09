@@ -6,6 +6,7 @@ const io = vi.hoisted(() => ({
   row: null as null | { dna: unknown; updated_at: string },
   reads: [] as string[],
   store: new Map<string, unknown>(),
+  redisGets: [] as string[],
   redisDown: false,
   dbDown: false,
 }))
@@ -29,7 +30,7 @@ vi.mock('@/lib/redis', () => ({
   getRedis: () => {
     if (io.redisDown) throw new Error('Upstash Redis env vars are not set')
     return {
-      get: async (k: string) => io.store.get(k) ?? null,
+      get: async (k: string) => { io.redisGets.push(k); return io.store.get(k) ?? null },
       set: async (k: string, v: unknown) => { io.store.set(k, structuredClone(v)) },
     }
   },
@@ -39,13 +40,14 @@ const { readDNA, readUserDNA, clearKeptDNA } = await import('@/modules/engine/dn
 const dna = (v: number) => ({ metadata: { taste_version: v }, signals: [] })
 const fullReads = () => io.reads.filter(c => c.includes('dna')).length
 
-beforeEach(() => { io.row = { dna: dna(1), updated_at: 't1' }; io.reads = []; io.store.clear(); io.redisDown = false; io.dbDown = false; clearKeptDNA() })
+beforeEach(() => { io.row = { dna: dna(1), updated_at: 't1' }; io.reads = []; io.store.clear(); io.redisGets = []; io.redisDown = false; io.dbDown = false; clearKeptDNA() })
 
 describe('readDNA (#457)', () => {
   it('first read: the stamp, then the whole DNA once, kept in memory and Redis', async () => {
     expect(await readDNA('u1')).toEqual(dna(1))
     expect(io.reads).toEqual(['updated_at', 'dna, updated_at'])
-    expect(io.store.get('dna_kept:v1:u1')).toEqual({ u: 't1', dna: dna(1) })
+    expect(io.store.get('dna_kept:v2:u1')).toEqual({ u: 't1', dna: dna(1) })
+    expect(io.store.get('dna_kept:v2:stamp:u1')).toBe('t1')
   })
 
   it('unchanged: the stamp only, the DNA from memory', async () => {
@@ -110,5 +112,22 @@ describe('readUserDNA (#457 part 2: the routes)', () => {
   it('readDNA (the engine) still gets null when the database can\'t be read', async () => {
     io.dbDown = true
     expect(await readDNA('u1')).toBeNull()
+  })
+})
+
+describe('readDNA and Redis bandwidth (#458 review)', () => {
+  it("a moved stamp fetches only Redis's small stamp, never the stale copy", async () => {
+    await readDNA('u1'); clearKeptDNA()                       // Redis holds t1
+    io.row = { dna: dna(2), updated_at: 't2' }; io.redisGets = []
+    expect(await readDNA('u1')).toEqual(dna(2))
+    expect(io.redisGets).toEqual(['dna_kept:v2:stamp:u1'])
+    expect(io.store.get('dna_kept:v2:stamp:u1')).toBe('t2')  // and the new copy is kept
+  })
+
+  it('a stale copy in Redis with an empty memory falls through to the database', async () => {
+    io.store.set('dna_kept:v2:stamp:u1', 't1')
+    io.store.set('dna_kept:v2:u1', { u: 't0', dna: dna(0) })   // a race left an older copy under the stamp
+    expect(await readDNA('u1')).toEqual(dna(1))
+    expect(fullReads()).toBe(1)
   })
 })

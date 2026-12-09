@@ -8,7 +8,9 @@
  *
  *   1. read `updated_at` (a few bytes);
  *   2. this server's memory has a copy with that stamp → use it (Fluid Compute reuses instances);
- *   3. Redis has one with that stamp → use it (another instance, or after a restart);
+ *   3. Redis's small stamp key holds that stamp → fetch Redis's copy (another instance, or after a
+ *      restart). A stamp that moved costs a few bytes from Redis, never the stale copy (Shahar, #458:
+ *      Upstash free has 10 GB of bandwidth a month);
  *   4. otherwise read the whole DNA once, with its stamp, and keep it in both.
  *
  * Never stale, whatever wrote the row and whether or not it cleared a cache. Callers get their own
@@ -22,7 +24,8 @@ import type { DNASchema } from '@/types/dna'
 
 interface Kept { u: string; dna: DNASchema }
 
-const key = (userId: string) => `dna_kept:v1:${userId}`
+const copyKey = (userId: string) => `dna_kept:v2:${userId}`
+const stampKey = (userId: string) => `dna_kept:v2:stamp:${userId}`
 /** A week in Redis: an idle user's copy goes; an active one's is re-stamped on every change. */
 const REDIS_TTL_SECONDS = 7 * 24 * 60 * 60
 /** Users kept in this server's memory; past this the oldest go. */
@@ -46,7 +49,7 @@ function keep(userId: string, kept: Kept): void {
 export async function readUserDNA(userId: string): Promise<{ row: boolean; dna: DNASchema | null }> {
   const db = createServiceClient()
   const { data: stamp, error } = await db.from('users').select('updated_at').eq('id', userId).maybeSingle<{ updated_at: string }>()
-  if (error) throw new Error(`readDNA: ${error.message}`)
+  if (error) throw new Error(`readUserDNA: ${error.message}`)
   if (!stamp) return { row: false, dna: null }
 
   const mine = memory.get(userId)
@@ -55,10 +58,14 @@ export async function readUserDNA(userId: string): Promise<{ row: boolean; dna: 
   let redis: ReturnType<typeof getRedis> | null = null
   try {
     redis = getRedis()
-    const theirs = await redis.get<Kept>(key(userId))
-    if (theirs && theirs.u === stamp.updated_at && theirs.dna) {
-      keep(userId, theirs)
-      return { row: true, dna: structuredClone(theirs.dna) }
+    // The small stamp first: the copy only when it's the current one.
+    if ((await redis.get<string>(stampKey(userId))) === stamp.updated_at) {
+      const theirs = await redis.get<Kept>(copyKey(userId))
+      // The copy is written before its stamp, so they match unless another write raced in between.
+      if (theirs && theirs.u === stamp.updated_at && theirs.dna) {
+        keep(userId, theirs)
+        return { row: true, dna: structuredClone(theirs.dna) }
+      }
     }
   } catch (err) {
     redis = null
@@ -68,23 +75,28 @@ export async function readUserDNA(userId: string): Promise<{ row: boolean; dna: 
   // The DNA and its own stamp in one read: a write in between gives the newer pair, never a mix.
   const { data: row, error: readError } = await db.from('users').select('dna, updated_at').eq('id', userId)
     .maybeSingle<{ dna: DNASchema | null; updated_at: string }>()
-  if (readError) throw new Error(`readDNA: ${readError.message}`)
+  if (readError) throw new Error(`readUserDNA: ${readError.message}`)
   if (!row) return { row: false, dna: null }
   if (!row.dna) return { row: true, dna: null }
   const kept = { u: row.updated_at, dna: row.dna }
   keep(userId, kept)
-  if (redis) await redis.set(key(userId), kept, { ex: REDIS_TTL_SECONDS }).catch(err => {
-    console.warn('[dna-read] redis write failed (next read goes to the database):', err instanceof Error ? err.message : err)
-  })
+  if (redis) {
+    try {
+      await redis.set(copyKey(userId), kept, { ex: REDIS_TTL_SECONDS })
+      await redis.set(stampKey(userId), kept.u, { ex: REDIS_TTL_SECONDS })
+    } catch (err) {
+      console.warn('[dna-read] redis write failed (next read goes to the database):', err instanceof Error ? err.message : err)
+    }
+  }
   return { row: true, dna: structuredClone(row.dna) }
 }
 
-/** The user's DNA, or null with none or when it can't be read (the engine's readers, as before #457). */
+/** The user's DNA, or null with none or when it can't be read (the engine's readers, as before #457; the error is logged). */
 export async function readDNA(userId: string): Promise<DNASchema | null> {
   try {
     return (await readUserDNA(userId)).dna
   } catch (err) {
-    console.warn('[dna-read]', err instanceof Error ? err.message : err)
+    console.warn('[dna-read] read failed (treated as no DNA):', err instanceof Error ? err.message : err)
     return null
   }
 }

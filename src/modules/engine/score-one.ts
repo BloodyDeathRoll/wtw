@@ -67,8 +67,6 @@ function poolLists(type: 'movie' | 'tv'): ContentType[] {
   return [type === 'tv' ? 'series' : 'movies', 'all']
 }
 
-/** The whole DNA only when it changed (#457, dna-read.ts). */
-const loadDNA = readDNA
 
 /** No pool saved in the last week: build the Both pool once (read-only, ~1 s) and save its stats. */
 async function buildPool(userId: string, dna: DNASchema): Promise<SavedPoolStats | null> {
@@ -86,7 +84,7 @@ export async function scoreOneTitle(
   given?: { dna?: DNASchema },
 ): Promise<ScoreOneResult> {
   if (!formulaV2Enabled()) return { scored: false, reason: 'formula_v1' }
-  const dna = given?.dna ?? await loadDNA(userId)
+  const dna = given?.dna ?? await readDNA(userId)
   if (!dna) return { scored: false, reason: 'no_profile' }
   // A cold-start feed is popular titles with no match claim (composite 0):
   // claiming one here would be the guess DEC-5 rules out.
@@ -157,7 +155,7 @@ export async function scoreMatches(
   given?: { dna?: DNASchema },
 ): Promise<Record<string, number>> {
   if (!keys.length || !formulaV2Enabled()) return {}
-  const dna = given?.dna ?? await loadDNA(userId)
+  const dna = given?.dna ?? await readDNA(userId)
   if (!dna || isColdStart(dna)) return {}
 
   const types = [...new Set(keys.map(k => k.type))]

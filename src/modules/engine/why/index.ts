@@ -23,17 +23,16 @@ export async function whyForTitle(userId: string, key: TitleKey): Promise<WhyTex
 
   const dna = await readDNA(userId)   // whole only when it changed (#457)
   if (!dna) return null
-  const data = { dna }
 
   const [{ items, rated }, ratedTitles, skipTasteCatch] = await Promise.all([
-    scoreTitlesForUser(data.dna, [key]),
-    loadRatedForComparison(data.dna),
-    catchSharedInBatch(userId, data.dna.metadata.taste_version, key),
+    scoreTitlesForUser(dna, [key]),
+    loadRatedForComparison(dna),
+    catchSharedInBatch(userId, dna.metadata.taste_version, key),
   ])
   const item = items[0]
   if (!item) return null
 
-  const why = await writeWhyFromFacts(item, rated, isColdStart(data.dna), { dna: data.dna, ratedTitles, skipTasteCatch })
+  const why = await writeWhyFromFacts(item, rated, isColdStart(dna), { dna: dna, ratedTitles, skipTasteCatch })
   if (why.rejected?.length) {
     console.warn(`[why] ${key.type}:${key.tmdb_id} ${why.source}: ${why.rejected.join(' | ').slice(0, 400)}`)
   }
@@ -68,8 +67,7 @@ async function catchSharedInBatch(userId: string, tasteVersion: number, key: Tit
 export async function cardLinesForTitles(userId: string, keys: TitleKey[]): Promise<Record<string, string> | null> {
   const dna = await readDNA(userId)   // whole only when it changed (#457)
   if (!dna || isColdStart(dna)) return null
-  const data = { dna }
-  const { items, rated } = await scoreTitlesForUser(data.dna, keys)
+  const { items, rated } = await scoreTitlesForUser(dna, keys)
   const plots = await cardPlots(items)
   return Object.fromEntries(items.map(item => [`${item.title.type}:${item.title.tmdb_id}`, cardReason(item, rated, plots)]))
 }

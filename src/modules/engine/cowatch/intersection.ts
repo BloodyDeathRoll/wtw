@@ -24,8 +24,6 @@ import {
 import type { CowatchResult } from '@/types/dna'
 import { readDNA } from '../dna-read'
 
-/** The whole DNA only when it changed (#457, dna-read.ts). */
-const loadDNA = readDNA
 
 const cowatchExplanationSchema = z.object({
   explanations: z.array(z.object({
@@ -41,7 +39,7 @@ export async function generateCowatchRecommendations(
   roomCode: string
 ): Promise<CowatchResult[]> {
   // ── Load both DNA schemas in parallel ─────────────────────
-  const [dnaA, dnaB] = await Promise.all([loadDNA(userIdA), loadDNA(userIdB)])
+  const [dnaA, dnaB] = await Promise.all([readDNA(userIdA), readDNA(userIdB)])
   if (!dnaA || !dnaB) throw new Error('Could not load DNA for one or both co-watch users')
 
   // ── Cache check ───────────────────────────────────────────
