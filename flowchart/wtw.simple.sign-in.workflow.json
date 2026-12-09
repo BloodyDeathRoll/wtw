@@ -8,13 +8,19 @@
     "parentHref": "wtw.simple.html",
     "repository": {
       "url": "https://github.com/BloodyDeathRoll/wtw",
-      "revision": "7811a8fae7ec4163e9cc57ac4c1a1e17ffaefac5",
+      "revision": "f95d277da5bcc73473e0733690c28ca8885e1301",
       "provider": "github"
     }
   },
   "lanes": [
-    { "id": "you", "label": "You" },
-    { "id": "wtw", "label": "WTW and Supabase" }
+    {
+      "id": "you",
+      "label": "You"
+    },
+    {
+      "id": "wtw",
+      "label": "WTW and Supabase"
+    }
   ],
   "nodes": [
     {
@@ -26,8 +32,16 @@
       "sublabel": "the sign-in screen, one Google button",
       "explanation": "Signed out, the home page and the sign-in page show the same screen: the logo, a tagline and Continue with Google.",
       "sources": [
-        { "path": "src/app/login/LoginScreen.tsx", "line": 18, "end_line": 32 },
-        { "path": "src/app/page.tsx", "line": 26, "end_line": 31 }
+        {
+          "path": "src/app/login/LoginScreen.tsx",
+          "line": 18,
+          "end_line": 32
+        },
+        {
+          "path": "src/app/page.tsx",
+          "line": 26,
+          "end_line": 31
+        }
       ]
     },
     {
@@ -39,7 +53,11 @@
       "sublabel": "Google's chooser, through Supabase Auth",
       "explanation": "Google always shows its account chooser, so a different account can be picked.",
       "sources": [
-        { "path": "src/app/login/LoginScreen.tsx", "line": 21, "end_line": 31 }
+        {
+          "path": "src/app/login/LoginScreen.tsx",
+          "line": 21,
+          "end_line": 31
+        }
       ]
     },
     {
@@ -51,8 +69,16 @@
       "sublabel": "public pages, no sign-in needed",
       "explanation": "Two pages of plain text anyone can read.",
       "sources": [
-        { "path": "src/app/privacy/page.tsx", "line": 7, "end_line": 11 },
-        { "path": "src/app/terms/page.tsx", "line": 7, "end_line": 11 }
+        {
+          "path": "src/app/privacy/page.tsx",
+          "line": 7,
+          "end_line": 11
+        },
+        {
+          "path": "src/app/terms/page.tsx",
+          "line": 7,
+          "end_line": 11
+        }
       ]
     },
     {
@@ -64,8 +90,16 @@
       "sublabel": "at sign-up and each sign-in",
       "explanation": "Only emails the team put on the closed beta list get in. A new email off the list never gets an account; an existing one taken off the list is refused at its next sign-in. Refused: back to the sign-in screen with a note.",
       "sources": [
-        { "path": "supabase/migrations/0040_beta_allowlist.sql", "line": 42, "end_line": 57 },
-        { "path": "src/app/auth/callback/route.ts", "line": 29, "end_line": 38 }
+        {
+          "path": "supabase/migrations/0040_beta_allowlist.sql",
+          "line": 42,
+          "end_line": 57
+        },
+        {
+          "path": "src/app/auth/callback/route.ts",
+          "line": 29,
+          "end_line": 38
+        }
       ]
     },
     {
@@ -77,8 +111,16 @@
       "sublabel": "signed in, on the page you came from",
       "explanation": "The sign-in is saved in cookies and you land where you started, or on the home page.",
       "sources": [
-        { "path": "src/app/auth/callback/route.ts", "line": 15, "end_line": 17 },
-        { "path": "src/app/auth/callback/route.ts", "line": 39, "end_line": 41 }
+        {
+          "path": "src/app/auth/callback/route.ts",
+          "line": 15,
+          "end_line": 17
+        },
+        {
+          "path": "src/app/auth/callback/route.ts",
+          "line": 39,
+          "end_line": 41
+        }
       ]
     },
     {
@@ -90,7 +132,11 @@
       "sublabel": "every page refreshes the session",
       "explanation": "Each request refreshes the sign-in token and adds a security policy that only reports problems for now.",
       "sources": [
-        { "path": "src/middleware.ts", "line": 82, "end_line": 89 }
+        {
+          "path": "src/middleware.ts",
+          "line": 82,
+          "end_line": 89
+        }
       ]
     },
     {
@@ -102,15 +148,44 @@
       "sublabel": "nothing blocked yet, only logged",
       "explanation": "Browsers send policy problems here; WTW logs a short summary and stores nothing.",
       "sources": [
-        { "path": "src/app/api/csp-report/route.ts", "line": 1, "end_line": 29 }
+        {
+          "path": "src/app/api/csp-report/route.ts",
+          "line": 1,
+          "end_line": 29
+        }
       ]
     }
   ],
   "edges": [
-    { "from": "screen", "to": "pick", "label": "Continue with Google", "role": "main" },
-    { "from": "pick", "to": "beta", "label": "your Google email", "role": "main" },
-    { "from": "beta", "to": "back", "label": "on the list", "role": "main" },
-    { "from": "back", "to": "fresh", "label": "sign-in cookies", "role": "main" },
-    { "from": "fresh", "to": "reports", "label": "policy problems", "role": "async" }
+    {
+      "from": "screen",
+      "to": "pick",
+      "label": "Continue with Google",
+      "role": "main"
+    },
+    {
+      "from": "pick",
+      "to": "beta",
+      "label": "your Google email",
+      "role": "main"
+    },
+    {
+      "from": "beta",
+      "to": "back",
+      "label": "on the list",
+      "role": "main"
+    },
+    {
+      "from": "back",
+      "to": "fresh",
+      "label": "sign-in cookies",
+      "role": "main"
+    },
+    {
+      "from": "fresh",
+      "to": "reports",
+      "label": "policy problems",
+      "role": "async"
+    }
   ]
 }

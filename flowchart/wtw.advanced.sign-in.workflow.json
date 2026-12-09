@@ -7,17 +7,37 @@
     "output": "wtw.advanced.sign-in.html",
     "repository": {
       "url": "https://github.com/BloodyDeathRoll/wtw",
-      "revision": "7811a8fae7ec4163e9cc57ac4c1a1e17ffaefac5",
+      "revision": "f95d277da5bcc73473e0733690c28ca8885e1301",
       "provider": "github"
     }
   },
   "lanes": [
-    { "id": "human", "label": "Team decision" },
-    { "id": "phone", "label": "On the phone" },
-    { "id": "phonefail", "label": "Phone failures", "variant": "exception" },
-    { "id": "auth", "label": "Supabase Auth" },
-    { "id": "server", "label": "WTW server" },
-    { "id": "serverfail", "label": "Server failures", "variant": "exception" }
+    {
+      "id": "human",
+      "label": "Team decision"
+    },
+    {
+      "id": "phone",
+      "label": "On the phone"
+    },
+    {
+      "id": "phonefail",
+      "label": "Phone failures",
+      "variant": "exception"
+    },
+    {
+      "id": "auth",
+      "label": "Supabase Auth"
+    },
+    {
+      "id": "server",
+      "label": "WTW server"
+    },
+    {
+      "id": "serverfail",
+      "label": "Server failures",
+      "variant": "exception"
+    }
   ],
   "nodes": [
     {
@@ -31,8 +51,18 @@
       "icon": "person",
       "explanation": "The beta list is a table (beta_allowlist) with row security on and no policies, so no signed-in user can read or write it. The emails are added by hand in the Supabase SQL editor or table editor, because the repo is public. Removing an email locks that account out at its next sign-in; to cut someone off at once the team also deletes their sessions (the migration's comment gives the SQL).",
       "sources": [
-        { "path": "supabase/migrations/0040_beta_allowlist.sql", "line": 14, "end_line": 16, "label": "emails added by hand" },
-        { "path": "supabase/migrations/0040_beta_allowlist.sql", "line": 18, "end_line": 26, "label": "beta_allowlist table" }
+        {
+          "path": "supabase/migrations/0040_beta_allowlist.sql",
+          "line": 14,
+          "end_line": 16,
+          "label": "emails added by hand"
+        },
+        {
+          "path": "supabase/migrations/0040_beta_allowlist.sql",
+          "line": 18,
+          "end_line": 26,
+          "label": "beta_allowlist table"
+        }
       ]
     },
     {
@@ -45,9 +75,24 @@
       "tag": "Next.js page · server + client",
       "explanation": "The /login page checks the token first (getAuthUser, a local JWT check) and sends a signed-in visitor home. Otherwise it renders LoginScreen: the logo, a tagline and one Google button, or, after ?error=not-approved, the line 'This Google account isn't on the closed beta list yet.' The home page (/) shows the same LoginScreen in place to a signed-out visitor, with no redirect, so Google's site-verification crawler gets a 200. The button calls supabase.auth.signInWithOAuth with provider google, redirectTo /auth/callback, and prompt=select_account so Google always shows its account chooser.",
       "sources": [
-        { "path": "src/app/login/page.tsx", "line": 11, "end_line": 19, "label": "signed in: go home" },
-        { "path": "src/app/login/LoginScreen.tsx", "line": 18, "end_line": 32, "label": "signInWithOAuth google" },
-        { "path": "src/app/page.tsx", "line": 26, "end_line": 31, "label": "home shows it in place" }
+        {
+          "path": "src/app/login/page.tsx",
+          "line": 11,
+          "end_line": 19,
+          "label": "signed in: go home"
+        },
+        {
+          "path": "src/app/login/LoginScreen.tsx",
+          "line": 18,
+          "end_line": 32,
+          "label": "signInWithOAuth google"
+        },
+        {
+          "path": "src/app/page.tsx",
+          "line": 26,
+          "end_line": 31,
+          "label": "home shows it in place"
+        }
       ]
     },
     {
@@ -60,9 +105,24 @@
       "tag": "Next.js page · static",
       "explanation": "Two static pages, /privacy and /terms, readable without signing in. The privacy page lists what is collected (account, ratings, taste profile) and the third parties (Supabase, Google sign-in, Groq, Gemini, TMDB, Google Analytics). No page in src links to them; they are reached by their address.",
       "sources": [
-        { "path": "src/app/privacy/page.tsx", "line": 7, "end_line": 11, "label": "privacy page" },
-        { "path": "src/app/privacy/page.tsx", "line": 74, "end_line": 81, "label": "third-party services" },
-        { "path": "src/app/terms/page.tsx", "line": 7, "end_line": 11, "label": "terms page" }
+        {
+          "path": "src/app/privacy/page.tsx",
+          "line": 7,
+          "end_line": 11,
+          "label": "privacy page"
+        },
+        {
+          "path": "src/app/privacy/page.tsx",
+          "line": 74,
+          "end_line": 81,
+          "label": "third-party services"
+        },
+        {
+          "path": "src/app/terms/page.tsx",
+          "line": 7,
+          "end_line": 11,
+          "label": "terms page"
+        }
       ]
     },
     {
@@ -75,7 +135,12 @@
       "tag": "client error · console",
       "explanation": "If signInWithOAuth returns an error, the button stops showing 'Redirecting…' so the person can tap again, and the error goes to the browser console. Nothing else is shown.",
       "sources": [
-        { "path": "src/app/login/LoginScreen.tsx", "line": 33, "end_line": 37, "label": "reset the button" }
+        {
+          "path": "src/app/login/LoginScreen.tsx",
+          "line": 33,
+          "end_line": 37,
+          "label": "reset the button"
+        }
       ]
     },
     {
@@ -88,7 +153,12 @@
       "tag": "Supabase Auth · Google OAuth",
       "explanation": "Supabase Auth sends the tab to Google's account chooser and, once the person picks an account, back to /auth/callback with a one-time code. For an email it has never seen, Supabase first runs the Before User Created hook.",
       "sources": [
-        { "path": "src/app/login/LoginScreen.tsx", "line": 21, "end_line": 31, "label": "redirect to auth callback" }
+        {
+          "path": "src/app/login/LoginScreen.tsx",
+          "line": 21,
+          "end_line": 31,
+          "label": "redirect to auth callback"
+        }
       ]
     },
     {
@@ -101,9 +171,24 @@
       "tag": "Postgres hook · before user created",
       "explanation": "hook_before_user_created runs inside Supabase Auth before a new user row is made. It calls is_beta_approved (a lower-cased, trimmed lookup in beta_allowlist) and returns an error with http_code 403 and the message 'not_approved: …' when the email is not listed, so no account and no JWT ever exist for it. The migration says the hook must be switched on once in the Supabase dashboard (Authentication, Hooks).",
       "sources": [
-        { "path": "supabase/migrations/0040_beta_allowlist.sql", "line": 42, "end_line": 57, "label": "hook_before_user_created" },
-        { "path": "supabase/migrations/0040_beta_allowlist.sql", "line": 29, "end_line": 37, "label": "is_beta_approved" },
-        { "path": "supabase/migrations/0040_beta_allowlist.sql", "line": 4, "end_line": 7, "label": "enable in dashboard" }
+        {
+          "path": "supabase/migrations/0040_beta_allowlist.sql",
+          "line": 42,
+          "end_line": 57,
+          "label": "hook_before_user_created"
+        },
+        {
+          "path": "supabase/migrations/0040_beta_allowlist.sql",
+          "line": 29,
+          "end_line": 37,
+          "label": "is_beta_approved"
+        },
+        {
+          "path": "supabase/migrations/0040_beta_allowlist.sql",
+          "line": 4,
+          "end_line": 7,
+          "label": "enable in dashboard"
+        }
       ]
     },
     {
@@ -116,8 +201,18 @@
       "tag": "Next.js route · GET",
       "explanation": "GET /auth/callback. First it works out where to land: the ?next parameter, or the wtw_return_to cookie a shared title's Save leaves, passed through safeNextPath so only a plain same-site path survives (anything else becomes /). A not_approved refusal from the hook goes straight back to /login?error=not-approved. With a code, exchangeCodeForSession sets the Supabase session cookies.",
       "sources": [
-        { "path": "src/app/auth/callback/route.ts", "line": 15, "end_line": 28, "label": "next, refusal, code" },
-        { "path": "src/lib/safe-redirect.ts", "line": 9, "end_line": 24, "label": "safeNextPath" }
+        {
+          "path": "src/app/auth/callback/route.ts",
+          "line": 15,
+          "end_line": 28,
+          "label": "next, refusal, code"
+        },
+        {
+          "path": "src/lib/safe-redirect.ts",
+          "line": 9,
+          "end_line": 24,
+          "label": "safeNextPath"
+        }
       ]
     },
     {
@@ -130,7 +225,12 @@
       "tag": "Next.js route · Supabase service role",
       "explanation": "After the code swap the callback asks is_beta_approved again with the service role, on every sign-in, not only sign-ups, so an email taken off the list loses access too. If the lookup errors or says no, it signs the session out and sends the person to /login?error=not-approved. On yes it redirects to the safe return page and deletes the return cookie.",
       "sources": [
-        { "path": "src/app/auth/callback/route.ts", "line": 29, "end_line": 41, "label": "is_beta_approved, then redirect" }
+        {
+          "path": "src/app/auth/callback/route.ts",
+          "line": 29,
+          "end_line": 41,
+          "label": "is_beta_approved, then redirect"
+        }
       ]
     },
     {
@@ -143,9 +243,24 @@
       "tag": "Next.js middleware · every request",
       "explanation": "Runs on every request except static files and images. It builds a Content-Security-Policy with a fresh nonce and sends it as Report-Only, so nothing is blocked yet. It calls supabase.auth.getClaims, which verifies the token locally and refreshes an expired session, writing new cookies plus the no-cache headers Supabase hands over. It never redirects: each signed-in page checks the token itself and sends a signed-out visitor to /login, and each API answers 401.",
       "sources": [
-        { "path": "src/middleware.ts", "line": 16, "end_line": 37, "label": "the policy" },
-        { "path": "src/middleware.ts", "line": 60, "end_line": 89, "label": "cookies + getClaims" },
-        { "path": "src/middleware.ts", "line": 92, "end_line": 96, "label": "matcher" }
+        {
+          "path": "src/middleware.ts",
+          "line": 16,
+          "end_line": 37,
+          "label": "the policy"
+        },
+        {
+          "path": "src/middleware.ts",
+          "line": 60,
+          "end_line": 89,
+          "label": "cookies + getClaims"
+        },
+        {
+          "path": "src/middleware.ts",
+          "line": 92,
+          "end_line": 96,
+          "label": "matcher"
+        }
       ]
     },
     {
@@ -158,8 +273,18 @@
       "tag": "Next.js route · POST",
       "explanation": "POST /api/csp-report is where browsers send policy violations (report-uri in the policy). It has no sign-in check, because browsers send reports without credentials, so it reads at most 8 KB of the body, logs the directive, blocked address and page in the function logs, stores nothing, and answers 204. The middleware's comment says the policy will be enforced once a week of reports is clean.",
       "sources": [
-        { "path": "src/app/api/csp-report/route.ts", "line": 1, "end_line": 29, "label": "csp-report" },
-        { "path": "src/middleware.ts", "line": 4, "end_line": 6, "label": "report-only until clean" }
+        {
+          "path": "src/app/api/csp-report/route.ts",
+          "line": 1,
+          "end_line": 29,
+          "label": "csp-report"
+        },
+        {
+          "path": "src/middleware.ts",
+          "line": 4,
+          "end_line": 6,
+          "label": "report-only until clean"
+        }
       ]
     },
     {
@@ -172,9 +297,23 @@
       "tag": "redirect · error query",
       "explanation": "A not_approved refusal from the hook redirects to /login?error=not-approved, which shows the beta note. A missing code, or a code Supabase will not swap, redirects to /login?error=auth, which shows the plain sign-in screen.",
       "sources": [
-        { "path": "src/app/auth/callback/route.ts", "line": 21, "end_line": 24, "label": "refusal" },
-        { "path": "src/app/auth/callback/route.ts", "line": 45, "label": "error=auth" },
-        { "path": "src/app/login/page.tsx", "line": 18, "end_line": 19, "label": "only not-approved shows a note" }
+        {
+          "path": "src/app/auth/callback/route.ts",
+          "line": 21,
+          "end_line": 24,
+          "label": "refusal"
+        },
+        {
+          "path": "src/app/auth/callback/route.ts",
+          "line": 45,
+          "label": "error=auth"
+        },
+        {
+          "path": "src/app/login/page.tsx",
+          "line": 18,
+          "end_line": 19,
+          "label": "only not-approved shows a note"
+        }
       ]
     },
     {
@@ -187,25 +326,96 @@
       "tag": "redirect · signOut",
       "explanation": "Raised when is_beta_approved says no or the lookup itself fails (logged). The fresh session is signed out before the redirect, so nothing of it stays.",
       "sources": [
-        { "path": "src/app/auth/callback/route.ts", "line": 34, "end_line": 38, "label": "sign out, not-approved" },
-        { "path": "src/app/login/LoginScreen.tsx", "line": 57, "end_line": 64, "label": "the beta note" }
+        {
+          "path": "src/app/auth/callback/route.ts",
+          "line": 34,
+          "end_line": 38,
+          "label": "sign out, not-approved"
+        },
+        {
+          "path": "src/app/login/LoginScreen.tsx",
+          "line": 57,
+          "end_line": 64,
+          "label": "the beta note"
+        }
       ]
     }
   ],
   "edges": [
-    { "from": "login", "to": "google", "label": "Continue with Google", "role": "main" },
-    { "from": "login", "to": "oauth_fail", "label": "sign-in error", "role": "error" },
-    { "from": "google", "to": "hook", "label": "a new email", "role": "branch" },
-    { "from": "gate_list", "to": "hook", "label": "beta list", "role": "branch" },
-    { "from": "google", "to": "callback", "label": "one-time code", "role": "main" },
-    { "from": "hook", "to": "callback", "label": "refusal", "role": "branch" },
-    { "from": "callback", "to": "refused", "label": "refused or bad code", "role": "error" },
-    { "from": "callback", "to": "listcheck", "label": "signed-in email", "role": "main" },
-    { "from": "listcheck", "to": "offlist", "label": "not listed, or lookup failed", "role": "error" },
-    { "from": "listcheck", "to": "middleware", "label": "redirect to the saved page", "role": "main" },
-    { "from": "middleware", "to": "csp", "label": "violations, from the browser", "role": "async" }
+    {
+      "from": "login",
+      "to": "google",
+      "label": "Continue with Google",
+      "role": "main"
+    },
+    {
+      "from": "login",
+      "to": "oauth_fail",
+      "label": "sign-in error",
+      "role": "error"
+    },
+    {
+      "from": "google",
+      "to": "hook",
+      "label": "a new email",
+      "role": "branch"
+    },
+    {
+      "from": "gate_list",
+      "to": "hook",
+      "label": "beta list",
+      "role": "branch"
+    },
+    {
+      "from": "google",
+      "to": "callback",
+      "label": "one-time code",
+      "role": "main"
+    },
+    {
+      "from": "hook",
+      "to": "callback",
+      "label": "refusal",
+      "role": "branch"
+    },
+    {
+      "from": "callback",
+      "to": "refused",
+      "label": "refused or bad code",
+      "role": "error"
+    },
+    {
+      "from": "callback",
+      "to": "listcheck",
+      "label": "signed-in email",
+      "role": "main"
+    },
+    {
+      "from": "listcheck",
+      "to": "offlist",
+      "label": "not listed, or lookup failed",
+      "role": "error"
+    },
+    {
+      "from": "listcheck",
+      "to": "middleware",
+      "label": "redirect to the saved page",
+      "role": "main"
+    },
+    {
+      "from": "middleware",
+      "to": "csp",
+      "label": "violations, from the browser",
+      "role": "async"
+    }
   ],
-  "mainPath": ["login", "google", "callback", "listcheck", "middleware"],
+  "mainPath": [
+    "login",
+    "google",
+    "callback",
+    "listcheck",
+    "middleware"
+  ],
   "cards": [
     {
       "dot": "rose",
