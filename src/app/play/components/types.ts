@@ -6,6 +6,7 @@ import type { Format, Huh, HuhAnswer, Hunch, Pair, PickReaction, PlayState, Titl
 import type { BlockType, Cup, SpecialType } from '../lib/blocks'
 import type { CastAsk } from '../lib/cast'
 import type { SixChain } from '../lib/six'
+import type { HiloTitle } from '../lib/hilo'
 
 export type Screen =
   | 'intro' | 'setup' | 'duel' | 'hunch' | 'huh'
@@ -96,6 +97,8 @@ export interface OtherRun {
   points: number
   last: { correct: boolean; points: number } | null
   knewEarly: number                 // named by clue 2
+  /** Points per story, in order (0 = missed), for the end screen's posters. */
+  res: number[]
 }
 
 /**
@@ -103,27 +106,31 @@ export interface OtherRun {
  * or lower? Right: `b` becomes the known one and a new challenger arrives.
  */
 export interface HiloRun {
-  a: Title; b: Title
+  a: HiloTitle; b: HiloTitle
   streak: number; target: number
   step: 'guess' | 'reveal'
   last: { correct: boolean; guess: 'higher' | 'lower' } | null
-  seen: Title[]
+  /** Every title of the run in order: the first known one, then each challenger. */
+  seen: HiloTitle[]
 }
 
 export interface GameRun {
   id: GameId
-  phase: 'intro' | 'play' | 'over'
+  /** 'title': an edition's cover before its first story; 'editions': the grid of every edition. */
+  phase: 'intro' | 'title' | 'play' | 'over' | 'editions'
   k0: number
   /** Played as a season step (level 1, closes like a block) rather than from Games. */
   inPath?: boolean
   /** The level being played (0-based). */
   level?: number
+  /** The Other Side of the Story: the edition being played (lib/editions.ts). */
+  edition?: string
   bet?: BetRun
   mind?: MindRun
   blind?: BlindRun
   /** Six Degrees: the chain on the board; `deal` keys the screen so each chain starts fresh. */
   six?: { chain: SixChain; deal: number }
-  /** Cast Call and Line-up: the round's seven grids (faces, or posters); `deal` keys the screen so each round starts fresh. */
+  /** Cast Call and Line-up: the round's five grids (faces, or posters); `deal` keys the screen so each round starts fresh. */
   cast?: { asks: CastAsk[]; deal: number }
   other?: OtherRun
   hilo?: HiloRun
@@ -230,6 +237,12 @@ export interface Ctl {
   otherClue(): void
   /** Next story, with a rating when they've seen it. */
   otherNext(r?: 'loved' | 'liked' | 'disliked'): void
+  /** The Other Side of the Story: play an edition (its cover first). */
+  otherEdition(key: string): void
+  /** The edition's cover has shown: on to the first story. */
+  otherTitleDone(): void
+  /** Open the grid of every edition. */
+  otherEditions(): void
   hiloPick(guess: 'higher' | 'lower'): void
   hiloNext(): void
   openUnlock(id: UnlockId): void
@@ -261,5 +274,5 @@ export interface Ctl {
 
 /** One checked grid, as logged to play_events (`cast_grid` / `lineup_grid`). `ask`: the face's id (the poster's key); `picks`: the tapped cells' keys. */
 export interface CastGridLog { ask: string; grid: number; picks: string[]; hits: number; wrong: number; perfect: boolean; buzzer: boolean }
-/** A finished round (`cast_done` / `lineup_done`). `grids`: grids checked; `done`: all seven before the buzzer; `base`: the points before bonuses. */
+/** A finished round (`cast_done` / `lineup_done`). `grids`: grids checked; `done`: all five before the buzzer; `base`: the points before bonuses. */
 export interface CastResult { score: number; right: number; wrong: number; missed: number; grids: number; done: boolean; ms: number; base: number; perfect: number; time: number }

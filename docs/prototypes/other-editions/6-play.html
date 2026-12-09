@@ -1,0 +1,136 @@
+<!doctype html><html lang="en" class="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="css/app-layout.css"><link rel="stylesheet" href="css/app-play-layout.css"><link rel="stylesheet" href="css/app-play-page.css"><link rel="stylesheet" href="css/app-loading.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Monoton&family=Playfair+Display:ital,wght@1,600&family=Special+Elite&family=Fredoka:wght@700&family=Bowlby+One&family=Limelight&display=block"><style>
+.cv{--w:200px;position:relative;width:var(--w);aspect-ratio:3/4;border-radius:calc(var(--w)*.05);overflow:hidden;flex:none;
+  font-size:calc(var(--w)/10);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  box-shadow:0 .5em 1.4em rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.08);color:#fff;line-height:1}
+.cv .k{position:absolute;top:.62em;left:0;right:0;font:600 .34em/1 Inter,sans-serif;letter-spacing:.14em;opacity:.75}
+.cv .n{position:absolute;bottom:.62em;left:0;right:0;font:500 .42em/1 Inter,sans-serif;letter-spacing:.04em;opacity:.8}
+.cv .v{font:700 .66em/1 Inter,sans-serif;letter-spacing:.1em;margin-top:.5em;opacity:.92}
+.cv > *{position:relative;z-index:1}
+.cv::before,.cv::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none}
+.grain::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.22;mix-blend-mode:overlay}
+
+/* Famous stories: the game's own pink, the mask */
+.cv-famous{background:radial-gradient(120% 85% at 50% 30%,#ff6fae 0%,#d42a78 45%,#5a0b33 100%)}
+.cv-famous .ic{color:#fff;filter:drop-shadow(0 .06em .2em rgba(90,11,51,.7));margin-bottom:.35em}
+.cv-famous .t{font:400 1.55em/.92 var(--poster,var(--poster)),sans-serif;letter-spacing:.03em}
+
+/* The 80s: neon on a sunset grid */
+.cv-80s{background:linear-gradient(180deg,#12021f 0%,#2b0640 48%,#ff3d8b 49.5%,#2a0a3a 51%,#0d0118 100%)}
+.cv-80s::before{top:51%;background:
+  repeating-linear-gradient(90deg,rgba(255,61,139,.55) 0 1px,transparent 1px 14%),
+  repeating-linear-gradient(180deg,rgba(255,61,139,.55) 0 1px,transparent 1px 18%);
+  transform:perspective(3em) rotateX(38deg);transform-origin:top;opacity:.9}
+.cv-80s .sun{position:absolute;left:50%;top:24%;width:3.6em;height:3.6em;margin-left:-1.8em;border-radius:50%;
+  background:repeating-linear-gradient(180deg,#ffd23d 0 .32em,transparent .32em .42em),linear-gradient(#ffd23d,#ff3d8b);
+  -webkit-mask:linear-gradient(#000 0 0);opacity:.95;z-index:0}
+.cv-80s .t{font:400 2.5em/1 Monoton,sans-serif;color:#7df9ff;text-shadow:0 0 .12em #7df9ff,0 0 .4em #00c8ff,0 0 .9em rgba(255,61,139,.55);margin-top:.2em}
+.cv-80s .e{font:400 .8em/1 var(--poster);letter-spacing:.3em;color:#ffb3d4;margin-top:.25em}
+
+/* Classics: black and white, film grain, a thin frame */
+.cv-classics{background:radial-gradient(90% 70% at 50% 45%,#5b5b5b 0%,#262626 60%,#0b0b0b 100%)}
+.cv-classics::before{inset:1.1em .45em;border:1px solid rgba(255,255,255,.55);border-radius:.12em;box-shadow:inset 0 0 0 .14em rgba(0,0,0,.4),inset 0 0 0 calc(.14em + 1px) rgba(255,255,255,.25)}
+.cv-classics .t{font:italic 600 1.45em/1 'Playfair Display',serif;letter-spacing:.01em}
+.cv-classics .e{font:500 .42em/1 Inter;letter-spacing:.3em;margin-top:.7em;opacity:.85}
+
+/* Series: a TV set, scan lines */
+.cv-series{background:linear-gradient(160deg,#0f2c5c,#06142c 70%)}
+.cv-series .tv{width:6.6em;height:4.6em;border-radius:.7em;border:.18em solid #8fc1ff;display:grid;place-items:center;
+  background:repeating-linear-gradient(180deg,rgba(143,193,255,.13) 0 2px,transparent 2px 4px),radial-gradient(#1d4a8f,#0a1f42);
+  box-shadow:0 0 .7em rgba(110,170,255,.45)}
+.cv-series .t{font:400 1.75em/1 var(--poster);letter-spacing:.06em;color:#e7f1ff;text-shadow:0 0 .25em rgba(143,193,255,.9)}
+.cv-series .legs{width:3em;height:.6em;border-bottom:.15em solid #8fc1ff;border-left:.15em solid transparent;border-right:.15em solid transparent;margin-top:.2em;opacity:.8}
+
+/* Animated: bright, round */
+.cv-anim{background:linear-gradient(170deg,#ffb238,#ff6f91 60%,#c86bfa)}
+.cv-anim::before{background:radial-gradient(circle at 18% 22%,rgba(255,255,255,.35) 0 1.1em,transparent 1.15em),radial-gradient(circle at 85% 78%,rgba(255,255,255,.25) 0 1.6em,transparent 1.65em),radial-gradient(circle at 82% 18%,rgba(255,255,255,.2) 0 .5em,transparent .55em)}
+.cv-anim .t{font:700 1.9em/.95 Fredoka,sans-serif;color:#fff;text-shadow:.07em .07em 0 #7a2bd6}
+
+/* Comedy: yellow, loud, a little crooked */
+.cv-comedy{background:#ffd23d;color:#151515}
+.cv-comedy::before{background:repeating-conic-gradient(from 0deg at 50% 46%,rgba(255,255,255,.28) 0 10deg,transparent 10deg 20deg)}
+.cv-comedy .t{font:400 1.5em/.9 'Bowlby One',sans-serif;transform:rotate(-5deg);color:#151515}
+.cv-comedy .k,.cv-comedy .n{color:#151515}
+
+/* Crime & thrillers: a case file */
+.cv-crime{background:linear-gradient(170deg,#e2c084,#c29a5a 70%,#a47b3f)}
+.cv-crime .t{font:400 1.35em/1.05 'Special Elite',monospace;color:#2a1c0c}
+.cv-crime .stamp{font:700 .5em/1 Inter;letter-spacing:.18em;color:#c5231b;border:.14em solid #c5231b;padding:.35em .6em;border-radius:.2em;transform:rotate(-8deg);margin-bottom:.9em;opacity:.9}
+
+/* Sci-fi & fantasy: stars and a planet's edge */
+.cv-scifi{background:radial-gradient(140% 60% at 50% 118%,#3ff0d8 0%,#0e8aa0 26%,#0a3552 52%,#061322 100%)}
+.cv-scifi::before{background-image:radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent),radial-gradient(1px 1px at 72% 12%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 40% 30%,#fff 50%,transparent),radial-gradient(1px 1px at 88% 40%,#fff 50%,transparent),radial-gradient(1px 1px at 22% 66%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 78% 64%,#cfc4ff 50%,transparent),radial-gradient(1px 1px at 8% 80%,#fff 50%,transparent),radial-gradient(1px 1px at 92% 74%,#fff 50%,transparent),radial-gradient(1px 1px at 52% 8%,#fff 50%,transparent)}
+.cv-scifi .t{font:400 1.45em/1 var(--poster);letter-spacing:.16em;color:#efeaff;text-shadow:0 0 .4em rgba(63,240,216,.9)}
+
+/* Volumes 2+ of a set: same design, its own colour */
+.cv.vol2{filter:hue-rotate(150deg)} .cv.vol3{filter:hue-rotate(55deg)} .cv.vol4{filter:hue-rotate(110deg)} .cv.vol5{filter:hue-rotate(-95deg)}
+.cv-comedy.vol2{filter:hue-rotate(-25deg) saturate(1.2)}
+.cv-crime.vol2{filter:hue-rotate(-30deg) saturate(.8) brightness(.9)} .cv-crime.vol3{filter:grayscale(.6) brightness(1.05)} .cv-crime.vol4{filter:hue-rotate(170deg) saturate(.7)}
+
+/* Award winners: gold, art deco */
+.cv-oscar{background:radial-gradient(110% 80% at 50% 40%,#0f5a45 0%,#073326 60%,#031a13 100%)}
+.cv-oscar::before{background:repeating-conic-gradient(from -60deg at 50% 100%,rgba(232,196,104,.38) 0 2deg,transparent 2deg 12deg);-webkit-mask:linear-gradient(to top,#000,transparent 80%)}
+.cv-oscar .t{font:400 1.3em/1.05 Limelight,serif;background:linear-gradient(180deg,#fff1c2,#d4af55 55%,#9a7425);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cv-oscar .rule{width:3.6em;height:1px;background:#d4af55;margin:.55em 0;opacity:.8}
+
+html,body{margin:0}
+/* Games tab card: one quiet line instead of five bars */
+.wtw-play .pips .ed{margin-left:0}
+.wtw-play .pips .ed em{font-style:normal;color:#d9d9de}
+/* Start screen */
+.wtw-play .edintro{flex:1;display:flex;flex-direction:column;align-items:center;gap:14px;padding:8px 26px 26px;min-height:0}
+.wtw-play .edintro .hero{display:flex;justify-content:center;padding-top:6px}
+.wtw-play .edintro .shelf-h{align-self:stretch;display:flex;justify-content:space-between;align-items:baseline;padding:0;margin-top:4px;font-size:14px;color:var(--muted)}
+.wtw-play .edintro .shelf-h b{color:#fff;font-size:15px;font-weight:600}
+.wtw-play .shelf{align-self:stretch;display:flex;gap:10px;overflow:hidden;padding:2px 26px 4px;margin:0 -26px}
+.wtw-play .shelf .it{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.wtw-play .shelf .it.done .cv{opacity:.45}
+.wtw-play .shelf .it.now .cv{box-shadow:0 0 0 2px var(--gold),0 6px 16px rgba(0,0,0,.5)}
+.wtw-play .shelf .it.now span{color:var(--gold);font-weight:600}
+.wtw-play .edintro > .cta{margin-top:auto;width:100%;max-width:none}
+/* End screen: what's next */
+.wtw-play .nextup{display:flex;align-items:center;gap:14px;width:100%;border:1px solid var(--line-strong);border-radius:14px;padding:10px 14px;text-align:left;background:rgba(255,255,255,.03)}
+.wtw-play .nextup small{display:block;font-size:12.5px;color:var(--muted);letter-spacing:.06em}
+.wtw-play .nextup b{font-size:17px}
+/* mock labels */
+.mocknote{display:none}
+.wtw-play .edline{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
+.wtw-play .edline .cv{box-shadow:none;border-radius:3px}
+.wtw-play .nextup{gap:12px;padding:8px 12px;cursor:pointer}
+.wtw-play .nextup .nx{flex:1;min-width:0}
+.wtw-play .nextup .nx b{font-size:16px}
+.wtw-play .nextup .all{display:flex;align-items:center;gap:2px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.wtw-play .tcard{flex:1;display:grid;place-items:center;position:relative;padding-bottom:36px}
+.wtw-play .tcard .cv{--w:min(calc(100vw - 56px),360px,calc((100dvh - 150px)*.75)) !important;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.wtw-play .tcard .glow{position:absolute;width:min(380px,90vw);height:min(500px,70dvh);filter:blur(70px);opacity:.55;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-58%)}
+.wtw-play .tcard .glow::before,.wtw-play .tcard .glow::after{display:none}
+
+/* The shelf: Play opens it. Every edition as a cover; tap one to select it, the orange button starts it. */
+.wtw-play .edshelf{flex:1;position:relative;min-height:0;display:flex;flex-direction:column}
+.wtw-play .edscroll{flex:1;min-height:0;overflow:auto;padding:6px 22px 110px;scrollbar-width:none}
+.wtw-play .edscroll::-webkit-scrollbar{display:none}
+.wtw-play .edsec{font-size:13px;letter-spacing:.08em;color:var(--muted);margin:6px 2px 10px;font-weight:600}
+.wtw-play .edsec + .edgrid + .edsec{margin-top:22px}
+.wtw-play .edgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 12px}
+.wtw-play .edgrid .it{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px;color:var(--muted);--w:calc((min(100vw,420px) - 68px)/3)}
+.wtw-play .edgrid .it .cv{--w:inherit}
+.wtw-play .edgrid .it.played .cv{filter:grayscale(1) brightness(.5) contrast(1.05)}
+.wtw-play .edgrid .it.played > span{color:#cfcfd4}
+.wtw-play .edgrid .it .cw{border-radius:calc(var(--w)*.05)}
+.wtw-play .edgrid .it.sel .cw{box-shadow:0 0 0 2.5px var(--gold),0 0 18px color-mix(in srgb,var(--gold) 55%,transparent)}
+.wtw-play .edshelf > .cta{position:absolute;left:22px;bottom:26px;width:calc(100% - 44px) !important;max-width:none;margin:0;z-index:5}
+.wtw-play .other-over .learned-box ul{margin-top:0}
+
+.wtw-play .other-over{gap:10px;padding-top:0}
+.wtw-play .other-over .mid{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:0}
+.wtw-play .other-over .mid .glevel{margin:0 0 -4px !important}
+.wtw-play .other-over > .cta{margin-top:0}
+.wtw-play .other-over .bigscore{font-size:min(64px,13.4vw);white-space:nowrap}
+.wtw-play .round{display:flex;gap:8px;width:100%;justify-content:center}
+.wtw-play .round div{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--gold)}
+.wtw-play .round img{width:62px;height:93px;object-fit:cover;border-radius:8px;display:block;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.wtw-play .round .miss{color:var(--muted);font-weight:500}
+.wtw-play .round .miss img{opacity:.5}
+</style></head>
+<body class="__variable_176161 font-sans"><div class="wtw-play __variable_e75d01"><div class="WTWApp_page__1SfoB"><div class="WTWApp_app__6AWuV "><canvas class="WTWApp_canvas__js3Ga"></canvas><div class="WTWApp_appInner__BkCiN"><div class="phone arcade" style="--gacc: #ff5fa2;"><div class="screen game-screen"><div class="topbar"><button class="hb" aria-label="Exit game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button><div class="gtitle">The Other Side of the Story</div><button class="hb r" aria-label="How to play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01"></path></svg></button></div><div class="glevel"><span class="edline"><div class="cv cv-80s" style="--w:18px"><span class="sun"></span><span class="t">80s</span><span class="e">EDITION</span></div><span>The 80s Edition</span></span></div><div class="gstage other-play"><div class="ptsrow"><span>Story 2 of 5</span><span>Points <b>5</b></span></div><div class="clues"><div class="clue past"><small>Clue 1 - The old caretaker</small><p>“I looked after this hotel before him. I corrected my wife and daughters, too.”</p></div><div class="clue"><small>Clue 2 - The bartender</small><p>“The bar was closed for the winter, but I poured him a drink anyway. His money was no good here.”</p><span class="clue-more">3 more clues · the next is worth 3</span></div></div><h2 class="gq">Which story is it? <span>Worth 4 now</span></h2><div class="tguess"><input placeholder="Type the Title…" aria-label="Type the title" autocomplete="off" value=""></div><div class="row-btns"><button class="ghost">Next clue</button></div></div></div></div></div></div></div></div></body></html>

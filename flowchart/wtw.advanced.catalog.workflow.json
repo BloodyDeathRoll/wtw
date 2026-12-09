@@ -1,0 +1,846 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Title catalog",
+    "subtitle": "How the titles WTW recommends from are found, fetched, described and kept fresh. The nightly catalog job is started by the Dream automation, outside this repo, so its start time is not in the code. Everything else here is run by hand.",
+    "output": "wtw.advanced.catalog.html",
+    "repository": {
+      "url": "https://github.com/BloodyDeathRoll/wtw",
+      "revision": "f95d277da5bcc73473e0733690c28ca8885e1301",
+      "provider": "github"
+    }
+  },
+  "lanes": [
+    {
+      "id": "grow",
+      "label": "Nightly catalog job"
+    },
+    {
+      "id": "grow-x",
+      "label": "Nightly job failures",
+      "variant": "exception"
+    },
+    {
+      "id": "grow2",
+      "label": "Nightly catalog job, upkeep"
+    },
+    {
+      "id": "human",
+      "label": "Human"
+    },
+    {
+      "id": "hand",
+      "label": "Run by hand"
+    },
+    {
+      "id": "hand-x",
+      "label": "By-hand failures",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "g0",
+    "g1",
+    "g2",
+    "g3",
+    "g4",
+    "g5"
+  ],
+  "nodes": [
+    {
+      "id": "g0",
+      "lane": "grow",
+      "col": 0,
+      "type": "backend",
+      "icon": "moon",
+      "label": "Catalog job starts",
+      "sublabel": "Dream starts it each night",
+      "tag": "npm run · grow-catalog.mts",
+      "explanation": "npm run grow-catalog runs scripts/grow-catalog.mts with tsx, no Next.js server. Its header says the Dream automation platform's wtw-catalog assignment invokes it inside the nightly window (Dream and its run.sh are not in this repo); it can also be run by hand. Reads every (tmdb_id, type) already in titles first. Exit 0 on any completed run, 1 only on a fatal error.",
+      "sources": [
+        {
+          "path": "package.json",
+          "line": 19,
+          "label": "npm run grow-catalog"
+        },
+        {
+          "path": "scripts/grow-catalog.mts",
+          "line": 1,
+          "end_line": 22,
+          "label": "Dream invokes it"
+        },
+        {
+          "path": "scripts/grow-catalog.mts",
+          "line": 252,
+          "end_line": 276,
+          "label": "load known titles"
+        }
+      ]
+    },
+    {
+      "id": "g1",
+      "lane": "grow",
+      "col": 1,
+      "type": "external",
+      "label": "Find new titles on TMDB",
+      "sublabel": "Up to 120 a night, stop at 15,000",
+      "tag": "TMDB discover · discoverVaried",
+      "explanation": "SEED_COUNT 120 and TARGET_CATALOG 15000 (env-overridable). Walks SLICES (movie and TV genres × six decades × DISCOVER_PAGES 5) from the DISCOVER_OFFSET cursor, at most DISCOVER_CAP 40 slices, with a per-decade vote-count floor, skipping titles already held. 260 ms between TMDB calls.",
+      "sources": [
+        {
+          "path": "scripts/grow-catalog.mts",
+          "line": 34,
+          "end_line": 46,
+          "label": "tunables"
+        },
+        {
+          "path": "scripts/grow-catalog.mts",
+          "line": 338,
+          "end_line": 383,
+          "label": "discover loop"
+        },
+        {
+          "path": "scripts/grow-catalog.mts",
+          "line": 188,
+          "end_line": 191,
+          "label": "vote floor"
+        }
+      ]
+    },
+    {
+      "id": "g2",
+      "lane": "grow",
+      "col": 2,
+      "type": "database",
+      "label": "Fetch and save each title",
+      "sublabel": "TMDB details, OMDB rating, Supabase",
+      "tag": "fetchAndCacheTitle · TMDB + OMDB",
+      "explanation": "fetchAndCacheTitle: TMDB movie or TV detail (404 → skipped), OMDB rating by IMDb id (best effort, null on failure), upsert into titles on (tmdb_id, type) with poster, trailer, crew, language and keywords, then upsert directors, writers, cinematographers and cast into crew_members (existing rows untouched). enriched_at stays null so enrichment picks it up.",
+      "width": 230,
+      "sources": [
+        {
+          "path": "src/modules/engine/enrichment/fetch-and-cache-title.ts",
+          "line": 26,
+          "end_line": 77,
+          "label": "fetch and upsert"
+        },
+        {
+          "path": "src/modules/engine/enrichment/fetch-and-cache-title.ts",
+          "line": 79,
+          "end_line": 117,
+          "label": "crew_members"
+        },
+        {
+          "path": "src/lib/omdb.ts",
+          "line": 114,
+          "label": "getRatings"
+        }
+      ]
+    },
+    {
+      "id": "g3",
+      "lane": "grow",
+      "col": 3,
+      "type": "backend",
+      "label": "Describe each title",
+      "sublabel": "Gemini 3.1 Flash-Lite, gemini-embedding-001",
+      "tag": "Gemini 3.1 Flash-Lite · gemini-embedding-001",
+      "explanation": "grow-catalog loops runNightlyEnrichment({ maxBatchCalls, scales: true }) until ENRICH_MAX 300 titles, LLM_CALL_BUDGET 150 calls, a rate-limit wall or two empty passes. Each pass takes up to 15 titles with enriched_at null, one at a time 1.5 s apart: MODELS.enrichment extracts pacing, tone and narrative metadata (off-vocabulary tones are repaired), MODELS.embedding makes a 1024-dim narrative embedding, and the row gets enriched_at. A title costs 2 calls, on GEMINI_BATCH_API_KEY.",
+      "width": 260,
+      "sources": [
+        {
+          "path": "scripts/grow-catalog.mts",
+          "line": 435,
+          "end_line": 471,
+          "label": "enrichment loop"
+        },
+        {
+          "path": "src/modules/engine/enrichment/nightly-enrichment.ts",
+          "line": 236,
+          "end_line": 274,
+          "label": "phase 1 titles"
+        },
+        {
+          "path": "src/modules/engine/enrichment/enrich-title-narrative.ts",
+          "line": 224,
+          "end_line": 281,
+          "label": "extract, embed, save"
+        }
+      ]
+    },
+    {
+      "id": "g4",
+      "lane": "grow",
+      "col": 4,
+      "type": "backend",
+      "label": "Map who influenced whom",
+      "sublabel": "Gemini 3.1 Flash-Lite, 8 people a pass",
+      "tag": "buildLineageGraph · Gemini 3.1 Flash-Lite",
+      "explanation": "Phase 2 of runNightlyEnrichment: up to CREW_BATCH_SIZE 8 crew_members with enriched_at null and role director, writer or cinematographer (actors excluded). buildLineageGraph asks MODELS.enrichment for influenced_by and influences and writes lineage_influences. 1 call each; skipped when the run already hit the wall or the budget.",
+      "width": 230,
+      "sources": [
+        {
+          "path": "src/modules/engine/enrichment/nightly-enrichment.ts",
+          "line": 276,
+          "end_line": 328,
+          "label": "phase 2 crew"
+        },
+        {
+          "path": "src/modules/engine/enrichment/build-lineage-graph.ts",
+          "line": 87,
+          "end_line": 130,
+          "label": "buildLineageGraph"
+        }
+      ]
+    },
+    {
+      "id": "g5",
+      "lane": "grow",
+      "col": 5,
+      "type": "backend",
+      "label": "Place titles on 11 taste scales",
+      "sublabel": "Gemini 3.1 Flash-Lite, 10 per call",
+      "tag": "scoreScaleBatch · Gemini 3.1 Flash-Lite",
+      "explanation": "Phase 3, only with scales: true (grow-catalog): up to SCALE_TITLE_LIMIT 60 titles with a synopsis and no taste_raw, SCALE_BATCH 10 per call, 31 s apart. Writes taste_raw, then finalises up to 200 scored rows into taste_scales, game_genres and taste_vec (no AI; a series may need one TMDB lookup for its episode count).",
+      "width": 240,
+      "sources": [
+        {
+          "path": "src/modules/engine/enrichment/nightly-enrichment.ts",
+          "line": 330,
+          "end_line": 379,
+          "label": "phase 3 scales"
+        },
+        {
+          "path": "src/lib/taste-scales/catalogue.ts",
+          "line": 61,
+          "end_line": 100,
+          "label": "scoreScaleBatch"
+        },
+        {
+          "path": "src/modules/engine/enrichment/nightly-enrichment.ts",
+          "line": 45,
+          "end_line": 50,
+          "label": "60, 200, 31 s"
+        }
+      ]
+    },
+    {
+      "id": "gx1",
+      "lane": "grow-x",
+      "col": 1,
+      "type": "external",
+      "icon": "failure",
+      "label": "TMDB slice failed",
+      "sublabel": "Skip it, cursor stops there",
+      "tag": "try/catch · discover_failures",
+      "explanation": "A failed discover call counts discover_failures, sets sweepInterrupted so the reported cursor (discover_next) stops at the last good slice, waits 1 s and moves to the next slice.",
+      "sources": [
+        {
+          "path": "scripts/grow-catalog.mts",
+          "line": 371,
+          "end_line": 378,
+          "label": "slice failure"
+        }
+      ]
+    },
+    {
+      "id": "gx2",
+      "lane": "grow-x",
+      "col": 2,
+      "type": "external",
+      "icon": "stop",
+      "label": "Seed attempt cap reached",
+      "sublabel": "Stop seeding, OMDB stays in budget",
+      "tag": "attemptCap · spend_capped",
+      "explanation": "Each attempt spends an OMDB lookup even if the upsert then fails. Default cap = seed budget + 10% (SEED_ATTEMPT_CAP overrides; 0 = none). Reaching it logs, sets spend_capped and ends seeding. A failed fetch or upsert alone only counts seed_failures.",
+      "width": 230,
+      "sources": [
+        {
+          "path": "scripts/grow-catalog.mts",
+          "line": 330,
+          "end_line": 336,
+          "label": "cap"
+        },
+        {
+          "path": "scripts/grow-catalog.mts",
+          "line": 384,
+          "end_line": 405,
+          "label": "seed failures, cap hit"
+        }
+      ]
+    },
+    {
+      "id": "gx3",
+      "lane": "grow-x",
+      "col": 3,
+      "type": "backend",
+      "icon": "stop",
+      "label": "Rate limit wall",
+      "sublabel": "3 in a row after cooldowns: stop, not ok",
+      "tag": "isBatchRateLimit · llm_rate_limited",
+      "explanation": "A 429 cools down (retry-after, else 60 s, capped at 5 min) and retries the same item; 3 consecutive 429s with no success is the wall. grow-catalog stops enrichment and the summary reports ok: false with llm_rate_limited.",
+      "width": 240,
+      "sources": [
+        {
+          "path": "src/modules/engine/enrichment/nightly-enrichment.ts",
+          "line": 121,
+          "end_line": 125,
+          "label": "cooldown limits"
+        },
+        {
+          "path": "src/modules/engine/enrichment/nightly-enrichment.ts",
+          "line": 210,
+          "end_line": 232,
+          "label": "wall"
+        },
+        {
+          "path": "scripts/grow-catalog.mts",
+          "line": 458,
+          "end_line": 462,
+          "label": "stop, ok false"
+        }
+      ]
+    },
+    {
+      "id": "gx4",
+      "lane": "grow-x",
+      "col": 4,
+      "type": "backend",
+      "icon": "waiting",
+      "label": "Call budget spent",
+      "sublabel": "150 calls; the rest waits a night",
+      "tag": "LLM_CALL_BUDGET · budget_exhausted",
+      "explanation": "The budget is checked before every attempt, so a retry never overspends it. When it runs out the run stops cleanly and llm_budget_exhausted is reported; the backlog stays for the next night.",
+      "sources": [
+        {
+          "path": "scripts/grow-catalog.mts",
+          "line": 37,
+          "label": "150 calls"
+        },
+        {
+          "path": "scripts/grow-catalog.mts",
+          "line": 463,
+          "end_line": 467,
+          "label": "budget stop"
+        },
+        {
+          "path": "src/modules/engine/enrichment/nightly-enrichment.ts",
+          "line": 300,
+          "end_line": 301,
+          "label": "checked per item"
+        }
+      ]
+    },
+    {
+      "id": "h5",
+      "lane": "grow2",
+      "col": 5,
+      "type": "database",
+      "label": "Refresh vectors for moved ratings",
+      "sublabel": "No AI, non-fatal",
+      "tag": "refreshRatingDrift · Supabase",
+      "explanation": "refreshRatingDrift reads every finalised title at the current TASTE_FEATURE_VERSION and rewrites taste_vec where the TMDB rating component moved. Errors are logged and the job goes on.",
+      "width": 240,
+      "sources": [
+        {
+          "path": "scripts/grow-catalog.mts",
+          "line": 477,
+          "end_line": 484,
+          "label": "call"
+        },
+        {
+          "path": "src/lib/taste-scales/catalogue.ts",
+          "line": 182,
+          "end_line": 200,
+          "label": "refreshRatingDrift"
+        }
+      ]
+    },
+    {
+      "id": "h4",
+      "lane": "grow2",
+      "col": 4,
+      "type": "external",
+      "label": "Recheck posters, trailers, streaming",
+      "sublabel": "TMDB, 150 titles each",
+      "tag": "TMDB API · getMovie, getTV, getWatchProviders",
+      "explanation": "POSTER_BACKFILL 150 titles with no poster; TRAILER_BACKFILL 150 with no trailer, not checked in the last 30 days; PROVIDER_BACKFILL 150 titles' streaming services for US and IL, rechecked after 45 days. Each row is stamped with its check time; failures are skipped. TMDB is paced at 3 requests per 780 ms.",
+      "width": 260,
+      "sources": [
+        {
+          "path": "scripts/grow-catalog.mts",
+          "line": 105,
+          "end_line": 142,
+          "label": "150, 30 and 45 days"
+        },
+        {
+          "path": "scripts/grow-catalog.mts",
+          "line": 501,
+          "end_line": 590,
+          "label": "posters, trailers"
+        },
+        {
+          "path": "scripts/grow-catalog.mts",
+          "line": 609,
+          "end_line": 643,
+          "label": "streaming services"
+        }
+      ]
+    },
+    {
+      "id": "h3",
+      "lane": "grow2",
+      "col": 3,
+      "type": "backend",
+      "icon": "success",
+      "label": "Print the night's summary",
+      "sublabel": "One line of counts for Dream",
+      "tag": "console.log · JSON summary",
+      "explanation": "The last stdout line is a JSON summary (ok, seeded, enriched, llm_calls, scales, discover_next cursor, backfill counts) that Dream's run.sh logs into its digest and uses to resume the discover cursor.",
+      "sources": [
+        {
+          "path": "scripts/grow-catalog.mts",
+          "line": 664,
+          "end_line": 713,
+          "label": "summary"
+        },
+        {
+          "path": "scripts/grow-catalog.mts",
+          "line": 726,
+          "end_line": 727,
+          "label": "last line"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "lane": "human",
+      "col": 1,
+      "type": "security",
+      "icon": "person",
+      "label": "◆ Gate · Call a route by hand",
+      "tag": "human",
+      "explanation": "No schedule calls /api/admin/seed, /api/cron/enrich or /api/admin/backfill-posters (vercel.json lists only decay and feedback). A person calls them with Authorization: Bearer CRON_SECRET, for example with curl as the seed route's header shows.",
+      "sources": [
+        {
+          "path": "src/app/api/admin/seed/route.ts",
+          "line": 26,
+          "end_line": 36,
+          "label": "how to call"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "lane": "human",
+      "col": 4,
+      "type": "security",
+      "icon": "person",
+      "label": "◆ Gate · Run a repair script",
+      "tag": "human",
+      "explanation": "Repair scripts run from a laptop. Series crew writes only with --apply; derive-scale-norms overwrites norms.json only with --write; score-catalog-scales has --dry-run and --probe before a real run.",
+      "sources": [
+        {
+          "path": "scripts/backfill-series-crew.mts",
+          "line": 8,
+          "end_line": 10,
+          "label": "dry run, apply"
+        },
+        {
+          "path": "scripts/derive-scale-norms.mts",
+          "line": 6,
+          "end_line": 9,
+          "label": "check, write"
+        },
+        {
+          "path": "scripts/score-catalog-scales.mts",
+          "line": 5,
+          "end_line": 9,
+          "label": "modes"
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "lane": "hand",
+      "col": 0,
+      "type": "backend",
+      "label": "Seed from TMDB",
+      "sublabel": "10 pages, then one enrichment pass",
+      "tag": "Next.js route · POST · admin seed",
+      "explanation": "POST /api/admin/seed, behind CRON_SECRET. discoverAndSeed(discover_pages, default 10): popular movies and TV per page through fetchAndCacheTitle, 260 ms apart. Then, unless enrich is false, one runNightlyEnrichment pass with the 15 s cooldown cap. No maxDuration is declared.",
+      "width": 230,
+      "sources": [
+        {
+          "path": "src/app/api/admin/seed/route.ts",
+          "line": 44,
+          "end_line": 65,
+          "label": "auth and seed"
+        },
+        {
+          "path": "src/modules/engine/enrichment/fetch-and-cache-title.ts",
+          "line": 127,
+          "end_line": 156,
+          "label": "discoverAndSeed"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "lane": "hand",
+      "col": 1,
+      "type": "backend",
+      "label": "Enrich backup",
+      "sublabel": "One pass, 300 seconds, no scales",
+      "tag": "Next.js route · POST · cron enrich",
+      "explanation": "POST /api/cron/enrich, behind CRON_SECRET, maxDuration 300: one runNightlyEnrichment pass (titles and lineage, no taste scales) with cooldowns capped at 15 s. Not in vercel.json, and it exports no GET, so Vercel Cron could not call it.",
+      "width": 230,
+      "sources": [
+        {
+          "path": "src/app/api/cron/enrich/route.ts",
+          "line": 21,
+          "end_line": 44,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "lane": "hand",
+      "col": 2,
+      "type": "external",
+      "label": "Fill missing posters",
+      "sublabel": "TMDB, up to 1,000 titles",
+      "tag": "Next.js route · POST · backfill posters",
+      "explanation": "POST /api/admin/backfill-posters, behind CRON_SECRET: titles with poster_path null (limit from body, default 1000), refetched from TMDB 150 ms apart; only poster_path is written. Returns updated, no_poster, failed, remaining.",
+      "sources": [
+        {
+          "path": "src/app/api/admin/backfill-posters/route.ts",
+          "line": 23,
+          "end_line": 37,
+          "label": "select"
+        },
+        {
+          "path": "src/app/api/admin/backfill-posters/route.ts",
+          "line": 52,
+          "end_line": 83,
+          "label": "refetch and write"
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "lane": "hand",
+      "col": 3,
+      "type": "external",
+      "label": "Fill trailers, language, keywords",
+      "sublabel": "TMDB, for titles cached before them",
+      "tag": "npm run · backfill-trailers.mts, backfill-language-keywords.mts",
+      "explanation": "backfill-trailers: every title with trailer_key null, refetched from TMDB 260 ms apart, key written when found. backfill-language-keywords: every title with original_language null gets language and keywords; a TMDB 404 is marked 'xx' so it cannot stall the backlog. Both are resumable and take LIMIT.",
+      "width": 250,
+      "sources": [
+        {
+          "path": "scripts/backfill-trailers.mts",
+          "line": 1,
+          "end_line": 18,
+          "label": "trailers"
+        },
+        {
+          "path": "scripts/backfill-language-keywords.mts",
+          "line": 1,
+          "end_line": 22,
+          "label": "language, keywords"
+        },
+        {
+          "path": "package.json",
+          "line": 20,
+          "end_line": 21,
+          "label": "npm scripts"
+        }
+      ]
+    },
+    {
+      "id": "r4",
+      "lane": "hand",
+      "col": 4,
+      "type": "external",
+      "label": "Give series their directors",
+      "sublabel": "TMDB aggregate credits",
+      "tag": "npm run · backfill-series-crew.mts",
+      "explanation": "Every series, most-voted first: one TMDB aggregate_credits call each, 4 at a time. Directors and cinematographers are added where the row has none, writers merged, cast kept. Only changed rows are written, and only with --apply.",
+      "width": 230,
+      "sources": [
+        {
+          "path": "scripts/backfill-series-crew.mts",
+          "line": 1,
+          "end_line": 16,
+          "label": "what it does"
+        },
+        {
+          "path": "scripts/backfill-series-crew.mts",
+          "line": 75,
+          "end_line": 76,
+          "label": "write on apply"
+        },
+        {
+          "path": "package.json",
+          "line": 34,
+          "label": "npm script"
+        }
+      ]
+    },
+    {
+      "id": "r5",
+      "lane": "hand",
+      "col": 5,
+      "type": "backend",
+      "label": "Score the whole catalogue",
+      "sublabel": "Gemini 3.1 Flash-Lite, norms from 980 game titles",
+      "tag": "npm run · score-catalog-scales.mts, derive-scale-norms.mts",
+      "explanation": "score-catalog-scales: titles with no taste_raw, most-voted first, 10 per call on MODELS.enrichment, --budget default 300 calls, 429 cooldown and 3-in-a-row stop; --finalise writes taste_scales, game_genres, taste_vec. derive-scale-norms: derives the normalisation constants from the 980 game titles (no network), checks them, and writes norms.json only with --write.",
+      "width": 290,
+      "sources": [
+        {
+          "path": "scripts/score-catalog-scales.mts",
+          "line": 1,
+          "end_line": 45,
+          "label": "modes, budget 300"
+        },
+        {
+          "path": "scripts/derive-scale-norms.mts",
+          "line": 1,
+          "end_line": 16,
+          "label": "norms"
+        },
+        {
+          "path": "package.json",
+          "line": 27,
+          "end_line": 28,
+          "label": "npm scripts"
+        }
+      ]
+    },
+    {
+      "id": "rx0",
+      "lane": "hand-x",
+      "col": 0,
+      "type": "backend",
+      "icon": "failure",
+      "label": "Enrichment queue failed",
+      "sublabel": "Seeds kept, error in the reply",
+      "tag": "try/catch · enrich_error",
+      "explanation": "runNightlyEnrichment throws when its pending-titles select fails 3 times. The seed route catches it and returns the seed counts with enrich_error instead of a 500.",
+      "width": 230,
+      "sources": [
+        {
+          "path": "src/app/api/admin/seed/route.ts",
+          "line": 79,
+          "end_line": 95,
+          "label": "enrich_error"
+        }
+      ]
+    },
+    {
+      "id": "rx1",
+      "lane": "hand-x",
+      "col": 1,
+      "type": "backend",
+      "icon": "failure",
+      "label": "Fatal error",
+      "sublabel": "500, logged",
+      "tag": "try/catch · console.error",
+      "explanation": "Anything runNightlyEnrichment throws is logged as '[cron/enrich] Fatal error' and answered { ok: false, error } with 500.",
+      "sources": [
+        {
+          "path": "src/app/api/cron/enrich/route.ts",
+          "line": 45,
+          "end_line": 49,
+          "label": "500"
+        }
+      ]
+    },
+    {
+      "id": "rx2",
+      "lane": "hand-x",
+      "col": 2,
+      "type": "database",
+      "icon": "failure",
+      "label": "Poster column missing",
+      "sublabel": "500, migration hint",
+      "tag": "Supabase error",
+      "explanation": "If the poster_path select errors, the route answers 500 asking whether migration 0007 ran. Per-title failures only count failed.",
+      "sources": [
+        {
+          "path": "src/app/api/admin/backfill-posters/route.ts",
+          "line": 39,
+          "end_line": 45,
+          "label": "500"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "g0",
+      "to": "g1",
+      "role": "main",
+      "label": "known titles"
+    },
+    {
+      "from": "g1",
+      "to": "g2",
+      "role": "main",
+      "label": "new ids"
+    },
+    {
+      "from": "g2",
+      "to": "g3",
+      "role": "main",
+      "label": "unenriched rows"
+    },
+    {
+      "from": "g3",
+      "to": "g4",
+      "role": "main",
+      "label": "calls left"
+    },
+    {
+      "from": "g4",
+      "to": "g5",
+      "role": "main",
+      "label": "calls left"
+    },
+    {
+      "from": "g5",
+      "to": "h5",
+      "role": "main",
+      "label": "taste vectors"
+    },
+    {
+      "from": "h5",
+      "to": "h4",
+      "role": "main"
+    },
+    {
+      "from": "h4",
+      "to": "h3",
+      "role": "main",
+      "label": "counts"
+    },
+    {
+      "from": "h3",
+      "to": "g0",
+      "role": "return",
+      "label": "cursor and backlog"
+    },
+    {
+      "from": "g1",
+      "to": "gx1",
+      "role": "error",
+      "label": "TMDB error"
+    },
+    {
+      "from": "g2",
+      "to": "gx2",
+      "role": "error",
+      "label": "cap hit"
+    },
+    {
+      "from": "g3",
+      "to": "gx3",
+      "role": "error",
+      "label": "429 three times"
+    },
+    {
+      "from": "g4",
+      "to": "gx4",
+      "role": "error",
+      "label": "no calls left"
+    },
+    {
+      "from": "q1",
+      "to": "r0",
+      "role": "branch"
+    },
+    {
+      "from": "q1",
+      "to": "r1",
+      "role": "branch",
+      "label": "secret"
+    },
+    {
+      "from": "q1",
+      "to": "r2",
+      "role": "branch"
+    },
+    {
+      "from": "q4",
+      "to": "r3",
+      "role": "branch"
+    },
+    {
+      "from": "q4",
+      "to": "r4",
+      "role": "branch",
+      "label": "dry run first"
+    },
+    {
+      "from": "q4",
+      "to": "r5",
+      "role": "branch"
+    },
+    {
+      "from": "r0",
+      "to": "rx0",
+      "role": "error",
+      "label": "thrown"
+    },
+    {
+      "from": "r1",
+      "to": "rx1",
+      "role": "error",
+      "label": "thrown"
+    },
+    {
+      "from": "r2",
+      "to": "rx2",
+      "role": "error",
+      "label": "select error"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Growth has a ceiling",
+      "items": [
+        "Up to 120 new titles a night by default",
+        "No new titles once the catalogue holds 15,000"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Gemini calls are capped",
+      "items": [
+        "150 calls a night by default: a title costs 2, a person 1",
+        "Three rate-limit errors in a row end the night's enrichment"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "OMDB spend is guarded",
+      "items": [
+        "By default, seed attempts stop at the seed budget plus 10%",
+        "A failed OMDB lookup leaves the rating empty, the title still saves"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Rechecks are rationed",
+      "items": [
+        "Posters, trailers and streaming: 150 titles each a night",
+        "A missing trailer is looked for again after 30 days, streaming after 45"
+      ]
+    }
+  ]
+}

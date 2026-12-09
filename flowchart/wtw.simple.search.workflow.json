@@ -1,0 +1,176 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Search",
+    "subtitle": "Find the show someone mentioned: type a title or a name, pick it from the list, and save it to your Watchlist. Titles and people come from TMDB, and, with the new search on, from the WTW catalogue too.",
+    "output": "wtw.simple.search.html",
+    "parentHref": "wtw.simple.html",
+    "repository": {
+      "url": "https://github.com/BloodyDeathRoll/wtw",
+      "revision": "f95d277da5bcc73473e0733690c28ca8885e1301",
+      "provider": "github"
+    }
+  },
+  "lanes": [
+    {
+      "id": "you",
+      "label": "You"
+    },
+    {
+      "id": "wtw",
+      "label": "WTW"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "type",
+      "lane": "you",
+      "col": 0,
+      "type": "frontend",
+      "label": "Type a title or a name",
+      "sublabel": "two letters are enough",
+      "explanation": "The list comes on its own once you pause typing. Your recent searches wait in the empty box and stay on your phone.",
+      "sources": [
+        {
+          "path": "src/app/search/SearchView.tsx",
+          "line": 220,
+          "end_line": 256
+        },
+        {
+          "path": "src/app/search/recent.ts",
+          "line": 1,
+          "end_line": 9
+        }
+      ]
+    },
+    {
+      "id": "find",
+      "lane": "wtw",
+      "col": 1,
+      "type": "backend",
+      "label": "Find matches",
+      "sublabel": "TMDB and the WTW catalogue",
+      "explanation": "Up to six titles, directors and actors, best-known first. The catalogue also catches a one-word typo.",
+      "sources": [
+        {
+          "path": "src/app/api/search/route.ts",
+          "line": 26,
+          "end_line": 70
+        }
+      ]
+    },
+    {
+      "id": "extras",
+      "lane": "wtw",
+      "col": 2,
+      "type": "external",
+      "label": "Add actors and match %",
+      "sublabel": "TMDB cast, WTW match score",
+      "explanation": "Each row gets its two lead actors, so two films with the same name can be told apart, and your match % once the list holds still.",
+      "sources": [
+        {
+          "path": "src/app/api/search/cast/route.ts",
+          "line": 15,
+          "end_line": 32
+        },
+        {
+          "path": "src/app/search/SearchView.tsx",
+          "line": 404,
+          "end_line": 422
+        }
+      ]
+    },
+    {
+      "id": "who",
+      "lane": "wtw",
+      "col": 3,
+      "type": "external",
+      "label": "Look up a person",
+      "sublabel": "their titles from TMDB",
+      "explanation": "Tap a director or an actor to see their titles, newest first.",
+      "sources": [
+        {
+          "path": "src/app/api/search/person/route.ts",
+          "line": 12,
+          "end_line": 31
+        }
+      ]
+    },
+    {
+      "id": "card",
+      "lane": "you",
+      "col": 3,
+      "type": "frontend",
+      "label": "Open the title card",
+      "sublabel": "the same card as the feed",
+      "explanation": "The card comes from the WTW catalogue when it has the title, else from TMDB.",
+      "sources": [
+        {
+          "path": "src/app/api/search/title/route.ts",
+          "line": 15,
+          "end_line": 34
+        },
+        {
+          "path": "src/app/search/SearchView.tsx",
+          "line": 258,
+          "end_line": 280
+        }
+      ]
+    },
+    {
+      "id": "save",
+      "lane": "you",
+      "col": 4,
+      "type": "frontend",
+      "label": "Save to your Watchlist",
+      "sublabel": "or share it",
+      "explanation": "Add to Watchlist saves the title to your list; tap again to remove it.",
+      "sources": [
+        {
+          "path": "src/app/search/SearchView.tsx",
+          "line": 340,
+          "end_line": 345
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "type",
+      "to": "find",
+      "label": "what you typed",
+      "role": "main"
+    },
+    {
+      "from": "find",
+      "to": "extras",
+      "label": "the list",
+      "role": "main"
+    },
+    {
+      "from": "extras",
+      "to": "card",
+      "label": "tap a title",
+      "role": "main"
+    },
+    {
+      "from": "extras",
+      "to": "who",
+      "label": "tap a person",
+      "role": "branch"
+    },
+    {
+      "from": "who",
+      "to": "card",
+      "label": "tap one of theirs",
+      "role": "branch"
+    },
+    {
+      "from": "card",
+      "to": "save",
+      "label": "Add to Watchlist",
+      "role": "main"
+    }
+  ]
+}

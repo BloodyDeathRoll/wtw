@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bebas+Neue&display=swap">
+<link rel="stylesheet" href="../../../src/app/play/play.css"><style>
+html,body{margin:0;width:412px;height:772px;overflow:hidden;background:#000}
+.wtw-play{--font-inter:"Inter";--font-bebas:"Bebas Neue";padding:0!important;position:absolute;inset:0;width:412px;height:772px}
+.app{position:absolute;inset:0;background:#000;isolation:isolate;--wtw-rgb:212,155,58}
+.app::before{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(120% 60% at 50% 115%,rgba(var(--wtw-rgb),.65) 0%,rgba(var(--wtw-rgb),.22) 35%,transparent 70%),linear-gradient(180deg,#000 50%,rgba(var(--wtw-rgb),.12) 100%)}
+.inner{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column}
+.wtw-play *,.wtw-play *::before,.wtw-play *::after{animation:none!important;transition:none!important}
+
+/* HILO A: the trail. The count on the left, one slot per answer the level needs. */
+.wtw-play .hl-trail{display:flex;align-items:center;gap:12px;width:100%}
+.wtw-play .hl-count{display:flex;flex-direction:column;align-items:center;min-width:44px}
+.wtw-play .hl-count b{font-family:var(--poster);font-size:44px;line-height:.9;color:#3ddc97}
+.wtw-play .hl-count span{font-size:11px;font-weight:700;letter-spacing:.08em;color:#a8a8ad;white-space:nowrap}
+.wtw-play .hl-count.zero b{color:#fff}
+.wtw-play .hl-slots{flex:1;display:flex;gap:5px;justify-content:flex-start}
+.wtw-play .hl-slots i{position:relative;flex:1;max-width:46px;aspect-ratio:2/3;border-radius:5px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2);background:rgba(255,255,255,.04);overflow:hidden}
+.wtw-play .hl-slots i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wtw-play .hl-slots i.on{box-shadow:0 0 0 2px #3ddc97}
+.wtw-play .hl-slots i.new{box-shadow:0 0 0 2px #3ddc97,0 0 16px rgba(61,220,151,.7);transform:scale(1.12)}
+.wtw-play .hl-slots i.next{box-shadow:inset 0 0 0 2px var(--gold)}
+.wtw-play .hl-slots i.miss{box-shadow:inset 0 0 0 2px #e8a35a;background:rgba(232,163,90,.12)}
+.wtw-play .hl-slots i.miss::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;color:#e8a35a;font-weight:800;font-size:15px}
+.wtw-play .hl-slots i.goal::after{content:attr(data-n);position:absolute;inset:0;display:grid;place-items:center;font-family:var(--poster);font-size:17px;color:rgba(255,255,255,.45)}
+.wtw-play .hl-slots.full i{box-shadow:0 0 0 2px var(--gold),0 0 12px var(--gold-glow)}
+.wtw-play .hl-note{margin-top:-8px;width:100%;font-size:14px;color:#a8a8ad;text-align:left;padding-left:56px;box-sizing:border-box}
+.wtw-play .hl-note b{color:#fff;font-weight:600}
+/* HILO: the verdict says the count too */
+.wtw-play .verdict-tag.big{font-size:20px;padding:9px 20px}
+/* HILO B: the counter as the top bar's title (Cast Call's .gtitle.live) */
+.wtw-play .gtitle.live b{color:#3ddc97;font-weight:400}
+
+.wtw-play .lvl-list .more{border:0;justify-content:center;color:var(--dim);font-size:13px}</style></head><body>
+<div class="wtw-play"><div class="app"><div class="inner"><div class="phone arcade" style="--gacc:#ffd23d"><div class="screen game-screen">
+<div class="topbar"><button class="hb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="gtitle">Higher or Lower</div><button class="hb r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01"/></svg></button></div>
+<div class="glevel">LEVEL <b>7</b> · Horror · Ratings · 7 in a row</div>
+<div class="gintro"><div class="gbadge">↕</div><h2>Horror films. Which one is rated higher?</h2><ol class="rules"><li>Two titles. Each level asks something new: rating, year, length, box office.</li><li>Right: the challenger stays and a new one arrives.</li><li>One wrong answer ends the run.</li></ol><div class="lvl-list"><div class=""><span>Level 6</span><span>The 90s · 7 in a row ✓</span></div><div class="now"><span>Level 7</span><span>Horror · 7 in a row · next</span></div><div class=""><span>Level 8</span><span>Animation · 7 in a row</span></div><div class="more"><span>7 more levels, up to the finale</span></div></div><button class="cta">Start level 7</button></div>
+</div></div></div></div></div></body></html>

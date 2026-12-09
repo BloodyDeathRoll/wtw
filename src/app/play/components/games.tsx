@@ -5,6 +5,7 @@ import { ArrowUpDown, Clapperboard, Dices, UsersRound, VenetianMask, Waypoints, 
 import { accuracy, isUnlocked } from '../lib/brain'
 import { SEASON_LENGTH, seasonDone } from '../lib/blocks'
 import { LEVELS } from '../lib/games'
+import { HILO_LEVELS } from '../lib/hilo'
 import type { Ctl, GameId } from './types'
 import { Icon, Marked, Poster, SaveRibbon, ShareButton, Stars, TopBar } from './ui'
 import { BlindPlay, HiloPlay, OtherPlay } from './gameplay'
@@ -12,6 +13,8 @@ import { SixPlay } from './six'
 import { CastPlay } from './cast'
 import { RULES_EVENT } from '../lib/cast'
 import { SeasonBar } from './season'
+import { EditionLine, EditionShelf, EditionTitle, OtherOver, ShelfLine, lobbyLine } from './editions'
+import { editionByKey } from '../lib/editions'
 import { navTabsEnabled } from '@/lib/flags'
 
 interface GameDef {
@@ -42,11 +45,13 @@ export const GAMES: (GameDef & { id: GameId | string })[] = [
     levels: LEVELS.blind.map(l => l.label),
     teach: 'What they like in a story, and what puts them off before they read a word.' },
   { id: 'other', name: 'The Other Side of the Story', kind: 'season', icon: 'O', line: VenetianMask, acc: '#ff5fa2', blurb: 'Famous stories, told only by their side characters.',
-    rules: ['Each clue is the story told by one of its side characters, in their own words.', 'Type your guess any time: clue 1 is worth 5 points, clue 5 is worth 1.', 'From clue 4, pick from four options instead. A wrong guess unlocks the next clue.', 'Stuck? Ask for the next clue, or give up on the last one to see the answer.', 'Seen it? Tell me how it was, and it counts toward your taste.'],
-    levels: LEVELS.other.map(l => l.label),
+    rules: ['Each edition is five stories on one theme.', 'Each clue is the story told by one of its side characters, in their own words.', 'Type your guess any time: clue 1 is worth 5 points, clue 5 is worth 1.', 'From clue 4, pick from four options instead. A wrong guess unlocks the next clue.', 'Stuck? Ask for the next clue, or give up on the last one to see the answer.', 'Seen it? Tell me how it was, and it counts toward your taste.'],
+    // Editions, not levels (Eran, 2026-12-06): lib/editions.ts. The season step still plays LEVELS.other[0].
+    levels: [],
     teach: 'Recognition = seen it; recognising early = knows it well. Rating it on the reveal teaches your taste.' },
-  { id: 'hilo', name: 'Higher or Lower', kind: 'season', icon: '↕', line: ArrowUpDown, acc: '#ffd23d', blurb: 'Which one has the higher rating? Keep the streak alive.',
-    rules: ['Two titles. Which one has the higher TMDB rating?', 'Right: the winner stays and a new challenger arrives.', 'One wrong answer ends the run.', 'Reach the level\'s streak to clear it.'],
+  { id: 'hilo', name: 'Higher or Lower', kind: 'season', icon: '↕', line: ArrowUpDown, acc: '#ffd23d', blurb: 'Ratings, years, box office and more. Keep the streak alive.',
+    // The streak itself is in the level line, so three rules fit the intro on a small phone (Eran, 2026-12-06).
+    rules: ['Two titles. Each level asks something new: rating, year, length, box office.', 'Right: the challenger stays and a new one arrives.', 'One wrong answer ends the run.'],
     levels: LEVELS.hilo.map(l => l.label),
     teach: 'A game first. It also shows where their sense of quality meets the crowd\'s.' },
   // A pure fun game (Eran, 2026-10-24): no levels yet; themed levels wait for a wider title set.
@@ -54,20 +59,20 @@ export const GAMES: (GameDef & { id: GameId | string })[] = [
     rules: ['Get from the first actor to the last. Each one was in a film with the next.', 'Drag the four in the middle into order. Under each name: who they played, ↑ in the film with the actor above, ↓ below.', 'Check turns everyone in the right spot green. You have 4 tries.', 'Stuck? Hints show films from the chain, then put one actor in place.'],
     levels: [],
     teach: 'Just for fun. A film saved from the chain still counts as a taste signal.' },
-  // Fast and easy (Eran, 2026-10-27): the captcha, with posters. Seven faces a round (ten was out of reach, 2026-10-30), no levels.
-  { id: 'cast', name: 'Cast Call', icon: '✓', line: Clapperboard, acc: '#4d8dff', blurb: 'Seven actors, one minute. For each one, find the four titles they were in.',
+  // Fast and easy (Eran, 2026-10-27): the captcha, with posters. Five faces in 90 seconds (2026-12-06; seven in a minute, and ten before, were out of reach), no levels.
+  { id: 'cast', name: 'Cast Call', icon: '✓', line: Clapperboard, acc: '#4d8dff', blurb: 'Five actors, 90 seconds. Find the four titles each one was in.',
     rules: ['Each actor comes with nine titles. Four are movies or shows they were in: tap those four, then Check.',
       'Each right one wins you a point. Each wrong one loses a point.',
       'Get all four right: 2 more points and 3 extra seconds.',
-      'Finish all seven with at least 21 right, and every 2 seconds left on the clock is a point.'],
+      'Finish all five with at least 16 right, and every 2 seconds left on the clock is a point.'],
     levels: [],
     teach: 'Just for fun.' },
   // Cast Call reversed (Eran, 2026-10-30): a poster and nine faces; the same clock, points and screen.
-  { id: 'lineup', name: 'Line-up', icon: 'L', line: UsersRound, acc: '#17b3a3', blurb: 'Seven posters, one minute. Find the four actors in each.',
+  { id: 'lineup', name: 'Line-up', icon: 'L', line: UsersRound, acc: '#17b3a3', blurb: 'Five posters, 90 seconds. Find the four actors in each.',
     rules: ['Each poster comes with nine actors. Four of them were in it: tap those four, then Check.',
       'Each right one wins you a point. Each wrong one loses a point.',
       'Get all four right: 2 more points and 3 extra seconds.',
-      'Finish all seven with at least 21 right, and every 2 seconds left on the clock is a point.'],
+      'Finish all five with at least 16 right, and every 2 seconds left on the clock is a point.'],
     levels: [],
     teach: 'Just for fun.' },
   // Games where WTW guesses: they need a tested brain, so they open with the season's finale.
@@ -142,7 +147,8 @@ export function GamesLobby({ ctl }: { ctl: Ctl }) {
             <span style={{ minWidth: 0 }}>
               <b>{d.name}{d.kind === 'test' && <span className="gkind">I GUESS YOU</span>}</b>
               <span className="d">{d.blurb}</span>
-              {!d.soon && !d.levels.length && (
+              {d.id === 'other' && <span className="pips"><span className="ed">{lobbyLine(ctl)}</span></span>}
+              {!d.soon && !d.levels.length && d.id !== 'other' && (
                 <span className="pips"><span>{gp.plays
                   ? d.id === 'cast' || d.id === 'lineup'
                     ? `${gp.plays} ${gp.plays === 1 ? 'round' : 'rounds'} played${best ? ` · best ${best}` : ''}`
@@ -150,9 +156,9 @@ export function GamesLobby({ ctl }: { ctl: Ctl }) {
                   : 'New'}</span></span>
               )}
               {!d.soon && d.levels.length > 0 && (
-                <span className="pips">
-                  {[0, 1, 2, 3, 4].map(i => <i key={i} className={i < gp.level ? 'on' : ''} />)}
-                  <span>Level {Math.min(5, gp.level + 1)} of 5{best ? ` · best ${best}` : ''}</span>
+                <span className={`pips${d.levels.length > 5 ? ' many' : ''}`}>
+                  {d.levels.map((_, i) => <i key={i} className={i < gp.level ? 'on' : ''} />)}
+                  <span>Level {Math.min(d.levels.length, gp.level + 1)} of {d.levels.length}{best ? ` · best ${best}` : ''}</span>
                 </span>
               )}
             </span>
@@ -166,7 +172,7 @@ export function GamesLobby({ ctl }: { ctl: Ctl }) {
   )
 }
 
-/** `title`: in place of the game's name (Cast Call shows "FACE 3 OF 7 · SCORE 7" there while playing). */
+/** `title`: in place of the game's name (Cast Call shows "FACE 3 OF 5 · SCORE 7" there while playing). */
 function GameTop({ ctl, d, title }: { ctl: Ctl; d: GameDef; title?: React.ReactNode }) {
   const lv = ctl.S.games[d.id]?.level ?? 0
   const [rules, setOpen] = useState(false)
@@ -189,11 +195,20 @@ function GameTop({ ctl, d, title }: { ctl: Ctl; d: GameDef; title?: React.ReactN
         <div className={`gtitle${title ? ' live' : ''}`}>{title ?? d.name}</div>
         <button className="hb r" onClick={() => setRules(true)} aria-label="How to play">{Icon.q}</button>
       </div>
-      {d.id === 'cast' || d.id === 'lineup'
-        // Cast Call and Line-up draw their own line in play ("FACE 3 OF 7 · SCORE 7"); the intro shows the best.
+      {d.id === 'other'
+        // The Other Side: the edition while playing, the count on the grid; the cover and the end screen carry their own.
+        ? (() => {
+            const g = ctl.ui.game
+            const e = editionByKey(g?.edition)
+            if (g?.phase === 'editions') return <div className="glevel"><ShelfLine ctl={ctl} /></div>
+            if (g?.phase === 'play' && e) return <div className="glevel"><EditionLine e={e} /></div>
+            return null
+          })()
+        : d.id === 'cast' || d.id === 'lineup'
+        // Cast Call and Line-up draw their own line in play ("FACE 3 OF 5 · SCORE 7"); the intro shows the best.
         ? ctl.ui.game?.phase === 'intro' && <div className="glevel">{ctl.S.gameBest?.[d.id] ? <>BEST <b>{ctl.S.gameBest[d.id]}</b></> : 'NEW'}</div>
         : d.levels.length
-          ? <div className="glevel">LEVEL <b>{Math.min(5, lv + 1)}</b> · {d.levels[Math.min(4, lv)]}</div>
+          ? <div className="glevel">LEVEL <b>{Math.min(d.levels.length, lv + 1)}</b> · {d.levels[Math.min(d.levels.length - 1, lv)]}</div>
           : <div className="glevel">CHAIN <b>{ctl.S.served?.[d.id]?.length || 1}</b></div>}
     </>
   )
@@ -207,21 +222,37 @@ export function GameScreen({ ctl }: { ctl: Ctl }) {
 
   if (g.phase === 'intro') {
     const Line = navTabsEnabled() ? d.line : undefined
+    const at = Math.min(d.levels.length - 1, lv)
+    // Higher or Lower has 15 levels: the list shows the one before, this one and the next (docs/prototypes/higher-or-lower).
+    const hilo = d.id === 'hilo'
+    const lo = hilo ? Math.max(0, Math.min(at - 1, d.levels.length - 3)) : 0
+    const shown = hilo ? d.levels.slice(lo, lo + 3) : d.levels
+    const more = d.levels.length - lo - shown.length
     body = (
       <div className="gintro">
         <div className={`gbadge${Line ? ' line' : ''}`}>{Line ? <Line size={56} strokeWidth={1.5} aria-hidden /> : d.icon}</div>
-        <h2>{d.blurb}</h2>
+        <h2>{hilo ? HILO_LEVELS[at].ask : d.blurb}</h2>
         <ol className="rules">{d.rules!.map(r => <li key={r}>{r}</li>)}</ol>
         {d.levels.length > 0 && <div className="lvl-list">
-          {d.levels.map((l, i) => (
-            <div key={l} className={i === Math.min(4, lv) ? 'now' : ''}>
-              <span>Level {i + 1}</span><span>{l}{i < lv ? ' ✓' : i === Math.min(4, lv) ? ' · next' : ''}</span>
-            </div>
-          ))}
+          {shown.map((l, k) => {
+            const i = lo + k
+            return (
+              <div key={l} className={i === at ? 'now' : ''}>
+                <span>Level {i + 1}</span><span>{hilo ? `${HILO_LEVELS[i].name} · ${HILO_LEVELS[i].size} in a row` : l}{i < lv ? ' ✓' : i === at ? ' · next' : ''}</span>
+              </div>
+            )
+          })}
+          {hilo && more > 0 && <div className="more"><span>{more === 1 ? 'Then the finale' : `${more} more levels, up to the finale`}</span></div>}
         </div>}
-        <button className="cta" onClick={ctl.beginGame}>{d.levels.length ? `Start level ${Math.min(5, lv + 1)}` : 'Start'}</button>
+        <button className="cta" onClick={ctl.beginGame}>{d.levels.length ? `Start level ${at + 1}` : 'Start'}</button>
       </div>
     )
+  } else if (g.id === 'other' && g.phase === 'title' && g.edition) {
+    body = <EditionTitle ctl={ctl} />
+  } else if (g.id === 'other' && g.phase === 'editions') {
+    body = <EditionShelf ctl={ctl} />
+  } else if (g.id === 'other' && g.phase === 'over' && g.edition && g.summary && g.other) {
+    body = <OtherOver ctl={ctl} />
   } else if (g.phase === 'over' && g.summary) {
     const sm = g.summary
     const acc = accuracy(ctl.S)

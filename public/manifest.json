@@ -4,6 +4,7 @@
   "description": "AI-powered film and TV recommendations.",
   "start_url": "/",
   "display": "standalone",
+  "related_applications": [{ "platform": "webapp", "url": "/manifest.json" }],
   "background_color": "#0a0a0a",
   "theme_color": "#0a0a0a",
   "icons": [

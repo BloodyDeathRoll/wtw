@@ -1,0 +1,1456 @@
+/*!******************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[2]!../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[3]!./src/modules/session/components/WTWApp.module.css ***!
+  \******************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/* Ported from the design handoff (project/index.html \3c style>).
+   Class names map 1:1 onto the prototype so the JSX reads close to source. */
+
+/* The shell is pinned to the viewport box itself (fixed, inset 0) — NOT
+   sized with a viewport unit. No vh / dvh / svh / lvh anywhere in the shell.
+
+   History, so this isn't re-litigated:
+   - 2026-08-29: 100vh is the LARGE viewport on mobile (includes the strip
+     under the browser chrome), so the shell overshot the screen. Moved to
+     100dvh.
+   - 2026-10-16: measured on the user's Android phone, installed app
+     (Chrome 155, standalone): innerHeight 750, a fresh 100dvh probe 750.6 —
+     but the shell, laid out with 100dvh at launch, was 806.8 tall. Chrome
+     resolves the unit before the navigation bar appears and never re-lays
+     the existing shell out, so the input bar sat 56px under the nav bar.
+     (Safe-area insets read 0 there, so #119's inset padding couldn't help.)
+   A fixed box with inset 0 is sized by the layout viewport, which Chrome
+   does keep current (innerHeight / clientHeight were right). Enforced by
+   tests/unit/no-viewport-units.test.ts. */
+.WTWApp_page__1SfoB {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  color: var(--wtw-fg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Keep the app clear of the status and navigation bars (viewportFit:
+     "cover" in layout.tsx). Zero where the browser already insets the page. */
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* ─── Mobile app surface ─── */
+.WTWApp_app__6AWuV {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  /* The page's height minus its safe-area padding. */
+  height: 100%;
+  max-height: 100%;
+  background: #000;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+}
+@media (min-width: 480px) {
+  .WTWApp_app__6AWuV {
+    height: min(900px, calc(100% - 32px));
+    border-radius: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow:
+      0 40px 100px rgba(0, 0, 0, 0.7),
+      0 0 0 1px rgba(255, 255, 255, 0.04);
+  }
+}
+
+/* Gemini-style bottom gradient — black → amber */
+.WTWApp_app__6AWuV::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      120% 60% at 50% 115%,
+      rgba(var(--wtw-rgb), 0.65) 0%,
+      rgba(var(--wtw-rgb), 0.22) 35%,
+      transparent 70%
+    ),
+    linear-gradient(180deg, #000 50%, rgba(var(--wtw-rgb), 0.12) 100%);
+  z-index: 0;
+}
+
+/* Figma background — blurred gold + electric-blue orbs, layered over the
+   gradient at 50% opacity. Particle canvas sits above this. */
+.WTWApp_app__6AWuV::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("/wtw-bg.svg") center bottom / cover no-repeat;
+  opacity: 0.5;
+  z-index: 0;
+}
+
+.WTWApp_canvas__js3Ga {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* The tab bar's height (TabBar.module.css), for the scrollers to leave room under their last item. */
+.WTWApp_withTabs__p_XMu {
+  --tabbar-space: 56px;
+}
+.WTWApp_appInner__BkCiN {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.WTWApp_shell__W6MVP {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ─── Top bar ─── */
+/* NOT positioned, deliberately. AppMenu renders its drawer overlay
+   (position: absolute; inset: 0) as a sibling of the hamburger, so whatever
+   ancestor is positioned becomes the overlay's box. That has to be .shell —
+   the full app — not this ~56px header row. Nothing here needs a containing
+   block: .brandMenu anchors to .brand, which is relative itself. Same reason
+   the per-view .header rules stay unpositioned. */
+.WTWApp_topbar__VTgyI {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  /* Figma container-padding 40 → 16px; vertical trims the 40px hit areas'
+     extra 5px so the row is the design's 62px. */
+  padding: 11px 16px;
+  flex-shrink: 0;
+}
+.WTWApp_iconbtn__xOHjG {
+  /* 30px glyph (Figma 72) in a 40px hit area; the slots pull the extra 5px
+     back out so the glyph itself sits on the 16px gutter. */
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+  border-radius: 12px;
+  position: relative;
+  transition: background 0.15s ease;
+}
+.WTWApp_iconbtn__xOHjG:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+/* Invisible right-edge spacer so the centered brand stays centered after we
+   removed the right-side new-chat icon. Matches the avatar button's footprint. */
+.WTWApp_topbarSpacer__Pq3ZY {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+.WTWApp_brand__7jp5z {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Left slot — back arrow or message icon. Grid lays it out; left-justify. */
+.WTWApp_topbarSlot__H6Zpa {
+  justify-self: start;
+  margin-left: -5px;
+}
+
+/* ─── User menu (right-anchored hamburger) ─── */
+.WTWApp_userMenuWrap__UfOp3 {
+  position: relative;
+  justify-self: end;
+}
+.WTWApp_hamburgerBtn__o5wQd {
+  /* Same 30-in-40 sizing as .iconbtn. Not raised above the drawer any more:
+     the drawer now fills the app and carries its own round close button. */
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.WTWApp_hamburgerBtn__o5wQd:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.WTWApp_hamburgerBtn__o5wQd:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(var(--wtw-rgb), 0.5);
+}
+/* Hamburger drawer — overlay covers the whole shell and blurs everything
+   behind it. The panel sits at the top, full-bleed, flat (no border, no
+   rounding, no shadow). */
+.WTWApp_userMenuOverlay__IbG1f {
+  /* Sized by the nearest positioned ancestor — must be .shell (see .topbar). */
+  position: absolute;
+  inset: 0;
+  z-index: 19;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(28px) saturate(120%);
+  -webkit-backdrop-filter: blur(28px) saturate(120%);
+  animation: WTWApp_fadeIn__Il4cK 0.18s var(--ease-out) both;
+}
+.WTWApp_userMenuPanel__0J6Ac {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  padding: 0 0 16px;
+  /* Figma dark-100 @ 80%, full-screen. */
+  background: rgba(14, 13, 11, 0.8);
+  animation: WTWApp_panelDown__x2rlV 0.18s var(--ease-out) both;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+}
+@keyframes WTWApp_panelDown__x2rlV {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--enter-y)));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes WTWApp_fadeIn__Il4cK {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.WTWApp_userMenuAvatar__aAv63 {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #fff;
+}
+.WTWApp_userMenuAvatarInitial__QZu_R {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #fff;
+  color: #161614;
+  font-size: 14px;
+  font-weight: 600;
+}
+.WTWApp_userMenuHeaderText__IvNnY {
+  min-width: 0;
+  flex: 1;
+}
+.WTWApp_userMenuTrail__eJ282 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6.5px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 16px;
+  font-weight: 400;
+}
+.WTWApp_userMenuSubHeader__5hioD {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 16px;
+}
+.WTWApp_userMenuSubTitle__yPhi3 {
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: #fff;
+}
+.WTWApp_userMenuBackBtn__SGDJy {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 16px;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.WTWApp_userMenuBackBtn__SGDJy:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.WTWApp_userMenuItemActive__9uwJH {
+  background: rgba(var(--wtw-rgb), 0.12);
+  color: var(--wtw-fg);
+}
+.WTWApp_userMenuItemActive__9uwJH:hover {
+  background: rgba(var(--wtw-rgb), 0.18);
+}
+
+/* ─── Voice row (in the Set Voice sub-view) ─── */
+.WTWApp_voiceRow__aU_il {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 16px 0 0;
+  border-radius: 999px;
+  transition: background 0.12s ease;
+}
+@media (hover: hover) {
+  .WTWApp_voiceRow__aU_il:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+}
+.WTWApp_voiceRowActive__xGA_B {
+  /* Figma white-10%: the selected voice is a full rounded pill. */
+  background: rgba(255, 255, 255, 0.1);
+}
+@media (hover: hover) {
+  .WTWApp_voiceRowActive__xGA_B:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+}
+.WTWApp_voiceSelect__O75nx {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 10px 32px;
+  background: transparent;
+  border: 0;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  white-space: nowrap;
+  border-radius: 999px;
+}
+.WTWApp_voiceName__hv20f {
+  font-size: 20px;
+  font-weight: 400;
+  color: #fff;
+}
+.WTWApp_voiceDesc___X8Tw {
+  font-size: 16px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.7);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.WTWApp_voicePlay__wTQ4C {
+  /* Figma: 24 padding + 40 icon → 36.5px dark circle, blue play glyph. */
+  width: 36.5px;
+  height: 36.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #161614;
+  border: 0;
+  border-radius: 50%;
+  color: #1460ec;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.12s ease;
+}
+.WTWApp_voicePlay__wTQ4C:hover:not(:disabled) {
+  background: #232320;
+}
+.WTWApp_voicePlay__wTQ4C:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ─── Brand selector dropdown ─── */
+.WTWApp_brandMenu__TAeBP {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 140px;
+  padding: 6px;
+  background: rgba(14, 14, 16, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--wtw-border-strong);
+  border-radius: 12px;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.04);
+  /* Custom keyframes preserve translateX(-50%) in both states — a plain
+     fadeUp animation would overwrite the centering transform. */
+  animation: WTWApp_brandMenuIn__Nj326 0.16s var(--ease-out) both;
+  z-index: 10;
+}
+@keyframes WTWApp_brandMenuIn__Nj326 {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+.WTWApp_brandMenuItem__Wq1Oc {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  color: var(--wtw-fg);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.WTWApp_brandMenuItem__Wq1Oc:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.WTWApp_brandMenuItemActive__bMWqM {
+  background: rgba(var(--wtw-rgb), 0.12);
+  color: var(--wtw-fg);
+}
+.WTWApp_brandMenuItemActive__bMWqM:hover {
+  background: rgba(var(--wtw-rgb), 0.18);
+}
+
+/* Legacy: kept in case anything else still references it (was the old left-side avatar). */
+.WTWApp_userMenuWrap__UfOp3.WTWApp_legacy__NO3zP {
+  position: relative;
+}
+.WTWApp_avatarBtn__wo1eA {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.WTWApp_avatarBtn__wo1eA:hover {
+  transform: translateY(-1px);
+}
+.WTWApp_avatarBtn__wo1eA:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(var(--wtw-rgb), 0.5);
+}
+.WTWApp_avatarImg__NBBdQ {
+  display: block;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #1a1a1c center / cover no-repeat;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 0 8px rgba(var(--wtw-rgb), 0.25);
+}
+.WTWApp_avatarInitial__VrXSA {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(var(--wtw-rgb), 0.18);
+  color: var(--wtw-fg);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow:
+    0 0 0 1px rgba(var(--wtw-rgb), 0.35),
+    0 0 8px rgba(var(--wtw-rgb), 0.2);
+}
+.WTWApp_userMenu__LBdVE {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 220px;
+  padding: 6px;
+  background: rgba(14, 14, 16, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--wtw-border-strong);
+  border-radius: 12px;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.04);
+  animation: WTWApp_fadeUp__3N653 0.16s var(--ease-out) both;
+  z-index: 10;
+}
+.WTWApp_userMenuHeader__8ChOJ {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 16px;
+}
+.WTWApp_userMenuName__pZ5HF {
+  font-size: 16px;
+  font-weight: 400;
+  color: #fff;
+  line-height: 1.2;
+}
+.WTWApp_userMenuEmail__pk2DB {
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.7);
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.WTWApp_userMenuItem__deAwQ {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  color: #fff;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
+  padding: 16px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.WTWApp_userMenuItem__deAwQ:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.WTWApp_brandModel__fXEza {
+  display: inline-flex;
+  align-items: center;
+  gap: 3.5px;
+  background: transparent;
+  border: 0;
+  color: #fff;
+  font: inherit;
+  /* Figma default-menus 48 → 20px. */
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
+  padding: 4px 4px 4px 0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.WTWApp_brandModel__fXEza:hover {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* ─── Scroll region ─── */
+.WTWApp_scroll__SQNvb {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.08) transparent;
+}
+.WTWApp_scroll__SQNvb::-webkit-scrollbar {
+  width: 4px;
+}
+.WTWApp_scroll__SQNvb::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+}
+
+/* ─── Welcome / Onboard ─── */
+.WTWApp_welcome__SEoCl {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 100%;
+  padding: 24px 28px 32px;
+  gap: 14px;
+}
+.WTWApp_welcomeLogoRow__2hmoC {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 4px;
+  animation: WTWApp_fadeUp__3N653 0.6s var(--ease-out) both;
+}
+.WTWApp_welcomeLogo__wAcE7 {
+  width: 40px;
+  height: 40px;
+  display: block;
+}
+.WTWApp_welcomeLogoName__UZl_s {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--wtw-fg);
+  line-height: 1;
+}
+
+.WTWApp_onboardPlayBtn__retLO {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: #161614;
+  border: 0;
+  border-radius: 50%;
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+  animation: WTWApp_fadeUp__3N653 0.5s 0.1s var(--ease-out) both;
+}
+.WTWApp_onboardPlayBtn__retLO:hover {
+  color: #fff;
+  background: #232320;
+}
+.WTWApp_onboardPlayBtn__retLO:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(var(--wtw-rgb), 0.5);
+}
+
+.WTWApp_heroTitle__xPBVX {
+  margin: 0;
+  color: var(--wtw-fg);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  max-width: 380px;
+  text-wrap: balance;
+  animation: WTWApp_fadeUp__3N653 0.7s 0.1s var(--ease-out) both;
+}
+
+.WTWApp_onboardHint__aWxtu {
+  margin: 0;
+  color: var(--wtw-fg);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  max-width: 340px;
+  text-wrap: pretty;
+  animation: WTWApp_fadeUp__3N653 0.7s 0.15s var(--ease-out) both;
+}
+.WTWApp_calibratedLine__d7UYZ {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--wtw-fg-muted);
+  font-size: 12.5px;
+  letter-spacing: -0.005em;
+  animation: WTWApp_fadeUp__3N653 0.6s 0.1s var(--ease-out) both;
+  max-width: 320px;
+  text-align: center;
+  line-height: 1.45;
+}
+.WTWApp_calibratedLine__d7UYZ em {
+  font-style: normal;
+  color: var(--wtw-fg);
+  font-weight: 500;
+}
+.WTWApp_calibratedDot__awjhJ {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wtw-green);
+  box-shadow: 0 0 8px var(--wtw-green-glow);
+  flex-shrink: 0;
+}
+.WTWApp_chips__SCW6a {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 340px;
+  margin-top: 14px;
+}
+.WTWApp_chip__zt_K1 {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--wtw-border);
+  color: var(--wtw-fg);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: left;
+  padding: 12px 16px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  opacity: 0;
+  animation: WTWApp_fadeUp__3N653 0.6s var(--ease-out) both;
+}
+.WTWApp_chip__zt_K1:hover {
+  background: rgba(var(--wtw-rgb), 0.06);
+  border-color: rgba(var(--wtw-rgb), 0.25);
+  transform: translateY(-1px);
+}
+
+/* ─── Google sign-in button (login screen) ─── */
+.WTWApp_googleBtn__IW67s {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px 22px;
+  background: #ffffff;
+  color: #1f1f1f;
+  border: 0;
+  border-radius: var(--wtw-radius-pill);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  box-shadow:
+    0 4px 18px rgba(0, 0, 0, 0.35),
+    0 0 0 1px rgba(0, 0, 0, 0.06);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    opacity 0.15s ease;
+  animation: WTWApp_fadeUp__3N653 0.7s 0.25s var(--ease-out) both;
+}
+.WTWApp_googleBtn__IW67s:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow:
+    0 6px 22px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+.WTWApp_googleBtn__IW67s:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+@keyframes WTWApp_fadeUp__3N653 {
+  from {
+    opacity: 0;
+    transform: translateY(var(--enter-y));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ─── Messages ─── */
+.WTWApp_messages__wawxg {
+  display: flex;
+  flex-direction: column;
+  gap: 5.5px;
+  padding: 0;
+}
+.WTWApp_msgRow__dvMfh {
+  display: flex;
+  gap: 16px;
+  animation: WTWApp_fadeUp__3N653 0.35s var(--ease-out) both;
+}
+.WTWApp_msgRowRight__4Y_JU {
+  justify-content: flex-end;
+  padding: 16px 16px 16px 26.5px;
+}
+.WTWApp_msgRowLeft__yozDf {
+  justify-content: flex-start;
+  align-items: flex-start;
+  padding: 16px 26.5px 16px 16px;
+}
+
+.WTWApp_bubbleUser__jdx4P {
+  max-width: 100%;
+  background: #161614;
+  color: #fff;
+  padding: 6.5px 16px;
+  /* Figma: 50 → 21px on every corner but the bottom-right (the "tail"). */
+  border-radius: 21px 21px 0 21px;
+  font-size: 23px;
+  line-height: 1.2;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.WTWApp_aiMark__ZzioT {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #161614;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.WTWApp_aiMark__ZzioT img,
+.WTWApp_aiMark__ZzioT svg {
+  width: 35px;
+  height: 35px;
+  max-width: none;
+}
+.WTWApp_aiBody__jswQ4 {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.WTWApp_aiIntro__yH6Ax,
+.WTWApp_aiOutro__yIgb_ {
+  font-size: 23px;
+  line-height: 1.2;
+  color: #fff;
+  /* Assistant copy is authored with deliberate line breaks (the first-run
+     intro); `pre-line` honours them while still wrapping long lines. */
+  white-space: pre-line;
+}
+.WTWApp_aiOutro__yIgb_ {
+  color: var(--wtw-fg-muted);
+}
+
+/* ─── Typing dots ─── */
+.WTWApp_typing__BVxK9 {
+  display: inline-flex;
+  gap: 5px;
+  padding: 10px 4px;
+}
+.WTWApp_typing__BVxK9 span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wtw-green);
+  opacity: 0.4;
+  animation: WTWApp_typingPulse__55jYN 1.2s infinite ease-in-out;
+}
+.WTWApp_typing__BVxK9 span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.WTWApp_typing__BVxK9 span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes WTWApp_typingPulse__55jYN {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.1);
+    box-shadow: 0 0 8px var(--wtw-green-glow);
+  }
+}
+
+/* ─── Recommend pill bar (between messages and InputBar) ─── */
+.WTWApp_recommendBar__g1vDT {
+  display: flex;
+  justify-content: center;
+  padding: 16px 16px 0;
+  flex-shrink: 0;
+}
+
+/* ─── Home destinations bar (Picks · Watchlist · Games), pinned to the bottom ─── */
+.WTWApp_homeNavBar__b39QQ {
+  display: flex;
+  justify-content: center;
+  padding: 16px 16px 24px;
+  flex-shrink: 0;
+}
+.WTWApp_homeNavBar__b39QQ .WTWApp_circleRow__latY6 {
+  gap: 36px;
+}
+
+/* ─── 48-hour regret check-in ─── */
+.WTWApp_regretBar__9_Uxz {
+  padding: 0 14px 10px;
+  flex-shrink: 0;
+}
+
+/* ─── Home destinations: Recommendations + Watchlist ─── */
+.WTWApp_circleRow__latY6 {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 16px;
+}
+.WTWApp_circleItem__XV76z {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6.5px;
+}
+.WTWApp_circleLabel__Ja_Cl {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.7);
+}
+.WTWApp_circleBtn__YgCOG {
+  /* Figma: 40 padding + 64 icon = 144 → 60px. */
+  position: relative;
+  width: 60px;
+  height: 60px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.2s ease;
+  animation: WTWApp_fadeUp__3N653 0.3s var(--ease-out) both;
+}
+.WTWApp_circleBtn__YgCOG:hover {
+  transform: translateY(-2px);
+}
+/* Recommendations keeps the blue gradient + glow of the pill it replaces, so
+   the primary action still reads as the primary action. */
+.WTWApp_circleBtnRecs__ckFEc {
+  background: radial-gradient(circle 55px at 26% 13%, #1460ec 0%, #1e3cf5 50%, #2718ff 100%);
+  filter: drop-shadow(0 0 15px #1460ec);
+}
+.WTWApp_circleBtnRecs__ckFEc:hover {
+  filter: drop-shadow(0 0 20px #1460ec);
+}
+/* Watchlist: yellows. Games: oranges (2026-10-20 — one family per button). */
+.WTWApp_circleBtnWatchlist__QCAtZ {
+  background: radial-gradient(circle 55px at 26% 13%, #ffe14d 0%, #ffc400 50%, #f0a800 100%);
+  color: #1d1600;
+  filter: drop-shadow(0 0 15px #ffc400);
+}
+.WTWApp_circleBtnWatchlist__QCAtZ:hover {
+  filter: drop-shadow(0 0 20px #ffc400);
+}
+.WTWApp_circleBtnGames__EBi5A {
+  background: radial-gradient(circle 55px at 26% 13%, #ffa900 0%, #ff7700 50%, #ff4400 100%);
+  filter: drop-shadow(0 0 15px #ff7700);
+}
+.WTWApp_circleBtnGames__EBi5A:hover {
+  filter: drop-shadow(0 0 20px #ff7700);
+}
+.WTWApp_circleBadge__JTwxC {
+  position: absolute;
+  top: 0;
+  right: -0.5px;
+  min-width: 23px;
+  height: 23px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #fff;
+  color: #161614;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ─── Inline chat error ─── */
+.WTWApp_chatError__Ov4Ow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 16px 0 62px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--wtw-border);
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.7);
+}
+.WTWApp_chatErrorBtn__RC3zR {
+  background: transparent;
+  border: 1px solid var(--wtw-border);
+  color: var(--wtw-fg);
+  font-size: 13px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.WTWApp_chatErrorBtn__RC3zR:hover {
+  background: rgba(var(--wtw-rgb), 0.06);
+  border-color: rgba(var(--wtw-rgb), 0.25);
+}
+
+/* ─── Recommendation cards ─── */
+.WTWApp_recs___mWLO {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.WTWApp_rec__La76l {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--wtw-radius-card);
+  background: rgba(20, 20, 22, 0.65);
+  border: 1px solid var(--wtw-border);
+  transition: all 0.18s ease;
+}
+.WTWApp_rec__La76l:hover {
+  border-color: rgba(var(--wtw-rgb), 0.2);
+  background: rgba(22, 22, 24, 0.85);
+}
+.WTWApp_recExp__8vDB2 {
+  background: linear-gradient(180deg, rgba(28, 28, 32, 0.9), rgba(18, 18, 20, 0.7));
+  border-color: rgba(var(--wtw-rgb), 0.18);
+}
+.WTWApp_recBody__rCBBL {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.WTWApp_recHead__PX6s7 {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.WTWApp_recTitle__PCfeu {
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--wtw-fg);
+  line-height: 1.2;
+}
+.WTWApp_recMatch__qs03Z {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--wtw-green);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.WTWApp_matchDot__9Bcw5 {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wtw-green);
+  box-shadow: 0 0 6px var(--wtw-green-glow);
+}
+.WTWApp_recMeta__AXvH3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--wtw-fg-muted);
+}
+.WTWApp_recDot__9q8rF {
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--wtw-fg-dim);
+}
+.WTWApp_recWhy__pcLHW {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 4px;
+  padding: 8px 10px;
+  background: rgba(var(--wtw-rgb), 0.04);
+  border-left: 2px solid rgba(var(--wtw-rgb), 0.5);
+  border-radius: 0 8px 8px 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--wtw-fg);
+}
+.WTWApp_whyEyebrow__5d3Ih {
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  color: var(--wtw-green);
+  font-weight: 600;
+}
+.WTWApp_recActions__SA6HN {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 6px;
+}
+.WTWApp_btnWatch__H2C4j {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--wtw-green);
+  color: #f2f2f2;
+  border: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  padding: 9px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: 0 0 18px rgba(var(--wtw-rgb), 0.18);
+}
+.WTWApp_btnWatch__H2C4j:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 22px rgba(var(--wtw-rgb), 0.3);
+}
+.WTWApp_btnGhost__1ekTU {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--wtw-border);
+  border-radius: 9px;
+  color: var(--wtw-fg-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.WTWApp_btnGhost__1ekTU:hover {
+  color: var(--wtw-fg);
+  border-color: var(--wtw-border-strong);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* ─── Input bar ─── */
+.WTWApp_inputbarWrap__03jp7 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6.5px;
+  padding: 16px;
+  flex-shrink: 0;
+}
+.WTWApp_inputHint__mn4HT {
+  margin: 0;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.7);
+}
+.WTWApp_inputbar__eaWbS {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* Figma: container-padding-small 24 → 10px, container-padding-larger 64 → 26.5px. */
+  padding: 10px 26.5px;
+  background: #161614;
+  border: 0;
+  border-radius: 999px;
+  transition: box-shadow 0.18s ease;
+}
+.WTWApp_inputbar__eaWbS:focus-within {
+  box-shadow: 0 0 0 3px rgba(255, 169, 0, 0.12);
+}
+.WTWApp_inputfield__ReB2U {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.2;
+  padding: 0;
+}
+.WTWApp_inputfield__ReB2U::placeholder {
+  color: rgba(255, 255, 255, 0.7);
+}
+.WTWApp_liveBtn__LCPpA {
+  /* Figma: 24 padding + 60 glyph = 108 → 45px brand-yellow disc. */
+  width: 45px;
+  height: 45px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffa900;
+  color: #fff;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  flex-shrink: 0;
+  animation: WTWApp_pulseRing__iuPqi 2.6s ease-in-out infinite;
+}
+.WTWApp_liveBtn__LCPpA:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 22px rgba(255, 169, 0, 0.5);
+}
+@keyframes WTWApp_pulseRing__iuPqi {
+  0%,
+  100% {
+    box-shadow: 0 0 10px rgba(255, 169, 0, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 18px rgba(255, 169, 0, 0.45);
+  }
+}
+
+/* ─── Poster tile ─── */
+.WTWApp_poster__qWlpG {
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+.WTWApp_posterTitle__aMESq {
+  position: absolute;
+  left: var(--p-pad);
+  right: var(--p-pad);
+  bottom: var(--p-pad);
+  font-size: var(--p-font);
+  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.WTWApp_posterYear__uXRqO {
+  position: absolute;
+  left: var(--p-pad);
+  top: var(--p-pad);
+  opacity: 0.55;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.WTWApp_posterMotif__0uaYI {
+  position: absolute;
+  inset: 0;
+  opacity: 0.18;
+}
+
+/* Right-hand topbar cluster: share, then the hamburger. Replaces the bare
+   AppMenu that used to occupy this grid cell on its own. */
+.WTWApp_topbarRight__I4Q8t {
+  display: inline-flex;
+  align-items: center;
+  /* Figma icon-spacing 40 → 16px between glyphs; the 40px hit areas carry
+     5px of air each side, hence 6px here and the -5px edge pull. */
+  gap: 6px;
+  margin-right: -5px;
+  justify-self: end;
+}
+
+/* ─── Home hero (redesign) ───
+   Own classes, not .welcome/.onboardHint: LoginScreen still renders those. */
+.WTWApp_homeHero__lU2fL {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 100%;
+  gap: 5.5px;
+}
+.WTWApp_homeLogoRow__GhY2p {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  animation: WTWApp_fadeUp__3N653 0.6s var(--ease-out) both;
+}
+/* logo_vector.svg's glyph is 318×283 inside a 600 square: at 64px the glyph
+   is ~34×30 (Figma 72 → 30px tall). Negative margins trim the empty canvas
+   so the 16px gap is measured from the glyph itself. */
+.WTWApp_homeLogo__m_wg6 {
+  width: 64px;
+  height: 64px;
+  margin: -17px -15px;
+  display: block;
+}
+.WTWApp_homeLogoName__Iypvy {
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: #fff;
+}
+.WTWApp_homeQuestion__x2PRm {
+  margin: 0;
+  padding: 16px;
+  color: #fff;
+  /* Figma default-texts 56 → 23px. */
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-wrap: pretty;
+  animation: WTWApp_fadeUp__3N653 0.7s 0.15s var(--ease-out) both;
+}
+
+/* Round close button inside the drawer (Figma: 24 padding + 40 icon → 36.5px). */
+.WTWApp_userMenuClose__cRTmw {
+  width: 36.5px;
+  height: 36.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  background: #161614;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.WTWApp_userMenuClose__cRTmw:hover {
+  background: #232320;
+}
+.WTWApp_userMenuClose__cRTmw:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(255, 169, 0, 0.5);
+}
+/* Rows of the Set Voice sub-view sit in a 16px gutter, 6.5px apart. */
+.WTWApp_voiceList__uScnE {
+  display: flex;
+  flex-direction: column;
+  gap: 6.5px;
+  padding: 0 16px;
+}
+
+/*!*****************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[2]!../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[3]!./src/modules/session/components/FingerprintLoader.module.css ***!
+  \*****************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/* Fingerprint loader (Android swirl style) — from public/fingerprint-loader.html.
+   Theming: --fp-color / --fp-size are set inline by the component. */
+
+.FingerprintLoader_loader__tOoUI {
+  width: var(--fp-size, 48px);
+  height: var(--fp-size, 48px);
+  display: inline-block;
+}
+
+.FingerprintLoader_loader__tOoUI svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Faint static print underneath = the "track" */
+.FingerprintLoader_track__MrP5J path {
+  fill: none;
+  stroke: var(--fp-color, #ffffff);
+  stroke-opacity: 0.14;
+  stroke-width: 4.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Animated strokes drawing on top */
+.FingerprintLoader_live__nHBx5 path {
+  fill: none;
+  stroke: var(--fp-color, #ffffff);
+  stroke-width: 4.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: FingerprintLoader_fp-draw__anWRF 2.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+/* Stagger: outer arc, bottom sweep, then the spiral coils in */
+.FingerprintLoader_live__nHBx5 path:nth-child(1) { animation-delay: 0s; }
+.FingerprintLoader_live__nHBx5 path:nth-child(2) { animation-delay: 0.12s; }
+.FingerprintLoader_live__nHBx5 path:nth-child(3) { animation-delay: 0.2s; }
+
+@keyframes FingerprintLoader_fp-draw__anWRF {
+  0%       { stroke-dashoffset: 1; opacity: 0; }
+  8%       { opacity: 1; }
+  55%      { stroke-dashoffset: 0; opacity: 1; }
+  78%      { stroke-dashoffset: 0; opacity: 1; }
+  95%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+/* Accessibility: no motion -> show the full print, gently pulsing */
+@media (prefers-reduced-motion: reduce) {
+  .FingerprintLoader_live__nHBx5 path {
+    animation: FingerprintLoader_fp-pulse__e_gJP 2s ease-in-out infinite;
+    stroke-dashoffset: 0;
+  }
+  @keyframes FingerprintLoader_fp-pulse__e_gJP {
+    0%, 100% { opacity: 0.35; }
+    50%      { opacity: 1; }
+  }
+}
+
+/*!************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[2]!../../../../../../../Users/eranmanor/Code Projects/wtw/node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[15].oneOf[5].use[3]!./src/app/components/RouteLoading.module.css ***!
+  \************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+.RouteLoading_content__mDmK0 {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  color: #fff;
+}
+/* Matches the "Reading your taste" title (WTWApp.module.css). */
+.RouteLoading_label__t6Dho {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.7);
+  text-align: center;
+}
+/* Covers the current screen; AppShell inside fills it. */
+.RouteLoading_overlay__kWtPf {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+}
+

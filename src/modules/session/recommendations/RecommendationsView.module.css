@@ -1432,6 +1432,11 @@
   flex-shrink: 0;
   overflow: hidden;
 }
+/* v3.1: what you did, as an outline icon on the note's left (docs/prototypes/for-you-v31/5-note-icons.jpg, A). */
+.noteIcon {
+  flex: 0 0 auto;
+  color: #fff;
+}
 .note button {
   flex: 0 0 auto;
   padding: 10px 4px;

@@ -1,0 +1,494 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Search, every step",
+    "subtitle": "The Search tab: find any title, director or actor on TMDB (and, with the new search switched on, in the WTW catalogue), see two lead actors and your match % on each row, then open a title's card or a person's titles. Plus the team's search check before a gate.",
+    "output": "wtw.advanced.search.html",
+    "repository": {
+      "url": "https://github.com/BloodyDeathRoll/wtw",
+      "revision": "f95d277da5bcc73473e0733690c28ca8885e1301",
+      "provider": "github"
+    }
+  },
+  "lanes": [
+    {
+      "id": "phone",
+      "label": "On the phone"
+    },
+    {
+      "id": "server",
+      "label": "WTW server"
+    },
+    {
+      "id": "fail",
+      "label": "Failures",
+      "variant": "exception"
+    },
+    {
+      "id": "team",
+      "label": "Team check"
+    },
+    {
+      "id": "human",
+      "label": "Team decision"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "screen",
+      "lane": "phone",
+      "col": 0,
+      "type": "frontend",
+      "label": "Search screen",
+      "sublabel": "asks after a 0.25 s pause",
+      "tag": "Next.js page · client view",
+      "explanation": "The /search page checks the token (signed out: /login) and renders SearchView. Typing 2 or more letters asks /api/search once typing pauses for PAUSE_MS (250 ms), or at once on the keyboard's search key; older requests are aborted. With SEARCH_V3 on, the empty box lists your last searches, kept in this phone's localStorage only (RECENT_MAX 6). Opened from Watchlist or Seen (?in=watchlist or ?in=ratings), your own titles that match are listed first.",
+      "sources": [
+        {
+          "path": "src/app/search/page.tsx",
+          "line": 16,
+          "end_line": 39,
+          "label": "page, sign-in check"
+        },
+        {
+          "path": "src/app/search/SearchView.tsx",
+          "line": 220,
+          "end_line": 256,
+          "label": "pause, then ask"
+        },
+        {
+          "path": "src/app/search/recent.ts",
+          "line": 1,
+          "end_line": 9,
+          "label": "recent searches"
+        }
+      ]
+    },
+    {
+      "id": "match",
+      "lane": "phone",
+      "col": 1,
+      "type": "frontend",
+      "label": "Match % on each row",
+      "sublabel": "WTW match score, rows still 0.6 s",
+      "tag": "Next.js client · POST score route",
+      "explanation": "Only with SEARCH_V3 on. Once the rows hold still for MATCH_PAUSE_MS (600 ms) the screen asks the engine's score route (/api/recommendations/score, drawn in the engine's flow) for every new row, 60 titles per call. Answers are kept for this visit; a failed call is asked again with the next list.",
+      "sources": [
+        {
+          "path": "src/app/search/SearchView.tsx",
+          "line": 404,
+          "end_line": 422,
+          "label": "match effect"
+        },
+        {
+          "path": "src/lib/explain-cache.ts",
+          "line": 132,
+          "end_line": 149,
+          "label": "fetchMatches"
+        }
+      ]
+    },
+    {
+      "id": "results",
+      "lane": "phone",
+      "col": 2,
+      "type": "frontend",
+      "label": "Results list",
+      "sublabel": "titles and people, best-known first",
+      "tag": "Next.js client · SearchView",
+      "explanation": "Rows show a poster or a round photo, the year and the two lead actors. With SEARCH_V3 on, each title row also shows your mark: rated, in your Watchlist or hidden. The note under the box says Searching…, 'Nothing like that. Check the spelling?' or, on an error, 'Search isn't working right now.'",
+      "sources": [
+        {
+          "path": "src/app/search/SearchView.tsx",
+          "line": 424,
+          "end_line": 436,
+          "label": "notes under the box"
+        },
+        {
+          "path": "src/app/search/SearchView.tsx",
+          "line": 1,
+          "end_line": 17,
+          "label": "what the screen does"
+        }
+      ]
+    },
+    {
+      "id": "card",
+      "lane": "phone",
+      "col": 3,
+      "type": "frontend",
+      "label": "Title card",
+      "sublabel": "Add to Watchlist, Share",
+      "tag": "Next.js client · SearchCard",
+      "explanation": "The same card the feed shows, with the synopsis as its reason. Add to Watchlist and Remove from Watchlist write through the shared watchlist store (src/lib/watchlist), the Watchlist flow. A title already in your own list opens from the saved card with no fetch.",
+      "sources": [
+        {
+          "path": "src/app/search/SearchView.tsx",
+          "line": 258,
+          "end_line": 291,
+          "label": "pick, pickMine"
+        },
+        {
+          "path": "src/app/search/SearchView.tsx",
+          "line": 340,
+          "end_line": 345,
+          "label": "toggleSave"
+        }
+      ]
+    },
+    {
+      "id": "personpage",
+      "lane": "phone",
+      "col": 4,
+      "type": "frontend",
+      "label": "Person page",
+      "sublabel": "their titles, newest first",
+      "tag": "Next.js client · SearchView",
+      "explanation": "A director's films or an actor's titles. For a director, lead actors are fetched after the page shows, 8 titles per call. Tapping a title opens the same title card.",
+      "sources": [
+        {
+          "path": "src/app/search/SearchView.tsx",
+          "line": 293,
+          "end_line": 319,
+          "label": "pickPerson"
+        }
+      ]
+    },
+    {
+      "id": "list",
+      "lane": "server",
+      "col": 1,
+      "type": "backend",
+      "label": "Search the list",
+      "sublabel": "TMDB plus the WTW catalogue",
+      "tag": "Next.js route · GET",
+      "explanation": "GET /api/search?q=. Signed-in only (local token check, else 401). The query is trimmed and cut to MAX_QUERY (100); under 2 letters answers an empty list. Flag off: TMDB's multi search, 6 results, titles and people. SEARCH_V3 on: TMDB (12, with votes) side by side with the catalogue's trigram search in Supabase (search_catalogue_titles, from the second letter and through a one-word typo), merged by mergeSearch into 6, ranked by first-word match, vote percentile within type and a small lift for titles under 8 years. The vote percentiles are cached in Upstash Redis for a day and filled in the background on a miss.",
+      "sources": [
+        {
+          "path": "src/app/api/search/route.ts",
+          "line": 23,
+          "end_line": 70,
+          "label": "route"
+        },
+        {
+          "path": "src/lib/search-catalogue.ts",
+          "line": 150,
+          "end_line": 196,
+          "label": "catalogue, quantiles"
+        },
+        {
+          "path": "src/lib/tmdb.ts",
+          "line": 620,
+          "end_line": 634,
+          "label": "searchTitles"
+        }
+      ]
+    },
+    {
+      "id": "cast",
+      "lane": "server",
+      "col": 2,
+      "type": "external",
+      "label": "Lead actors",
+      "sublabel": "TMDB credits, 8 titles per call",
+      "tag": "Next.js route · GET",
+      "explanation": "GET /api/search/cast?keys=movie-1900,tv-5321. Signed-in only. Takes at most MAX_KEYS (8) well-formed keys and asks TMDB's credits for each, returning the first two names by billing order. A title whose credits fail is simply left out.",
+      "sources": [
+        {
+          "path": "src/app/api/search/cast/route.ts",
+          "line": 12,
+          "end_line": 32,
+          "label": "route"
+        },
+        {
+          "path": "src/lib/tmdb.ts",
+          "line": 797,
+          "end_line": 812,
+          "label": "leadCast"
+        }
+      ]
+    },
+    {
+      "id": "title",
+      "lane": "server",
+      "col": 3,
+      "type": "backend",
+      "label": "Load one title",
+      "sublabel": "WTW catalogue in Supabase, else TMDB",
+      "tag": "Next.js route · GET",
+      "explanation": "GET /api/search/title?key=tv-95480. Signed-in only. Runs loadSharedTitle, the same lookup as a shared link's page: the titles row in Supabase when the catalogue has it, else TMDB's movie or TV details, shaped like a feed card with no match claim.",
+      "sources": [
+        {
+          "path": "src/app/api/search/title/route.ts",
+          "line": 15,
+          "end_line": 34,
+          "label": "route"
+        },
+        {
+          "path": "src/app/t/[key]/data.ts",
+          "line": 31,
+          "end_line": 44,
+          "label": "loadSharedTitle"
+        }
+      ]
+    },
+    {
+      "id": "person",
+      "lane": "server",
+      "col": 4,
+      "type": "external",
+      "label": "Load one person",
+      "sublabel": "TMDB credits, newest first",
+      "tag": "Next.js route · GET",
+      "explanation": "GET /api/search/person?id=525. Signed-in only. The id must be 1 to 10 digits, else 404. personTitles asks TMDB for the person's credits and returns a director's films or an actor's titles, newest first.",
+      "sources": [
+        {
+          "path": "src/app/api/search/person/route.ts",
+          "line": 12,
+          "end_line": 31,
+          "label": "route"
+        },
+        {
+          "path": "src/lib/tmdb.ts",
+          "line": 727,
+          "end_line": 742,
+          "label": "personTitles"
+        }
+      ]
+    },
+    {
+      "id": "unavailable",
+      "lane": "fail",
+      "col": 1,
+      "type": "backend",
+      "label": "Search unavailable",
+      "sublabel": "502, try again note",
+      "tag": "HTTP 502",
+      "explanation": "Flag off: TMDB failed. SEARCH_V3 on: only when TMDB and the catalogue both failed; one failing alone serves the other's list. The screen shows 'Search isn't working right now. Try again in a moment.'",
+      "sources": [
+        {
+          "path": "src/app/api/search/route.ts",
+          "line": 41,
+          "end_line": 46,
+          "label": "TMDB failed"
+        },
+        {
+          "path": "src/app/api/search/route.ts",
+          "line": 57,
+          "end_line": 61,
+          "label": "both failed"
+        }
+      ]
+    },
+    {
+      "id": "titlefail",
+      "lane": "fail",
+      "col": 3,
+      "type": "backend",
+      "label": "Title did not open",
+      "sublabel": "404 or 502; try again note",
+      "tag": "HTTP 404 · 502",
+      "explanation": "An unknown key answers 404, a failed lookup 502. The screen says 'Couldn't open that one. Try again in a moment.'",
+      "sources": [
+        {
+          "path": "src/app/api/search/title/route.ts",
+          "line": 26,
+          "end_line": 33,
+          "label": "404, 502"
+        },
+        {
+          "path": "src/app/search/SearchView.tsx",
+          "line": 425,
+          "end_line": 428,
+          "label": "the note"
+        }
+      ]
+    },
+    {
+      "id": "personfail",
+      "lane": "fail",
+      "col": 4,
+      "type": "backend",
+      "label": "Person did not open",
+      "sublabel": "404 or 502; try again note",
+      "tag": "HTTP 404 · 502",
+      "explanation": "A bad id or an unknown person answers 404, a TMDB failure 502. The screen shows the same try-again note.",
+      "sources": [
+        {
+          "path": "src/app/api/search/person/route.ts",
+          "line": 21,
+          "end_line": 30,
+          "label": "404, 502"
+        },
+        {
+          "path": "src/app/search/SearchView.tsx",
+          "line": 428,
+          "end_line": 429,
+          "label": "the note"
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "lane": "team",
+      "col": 0,
+      "type": "backend",
+      "label": "Search quality check",
+      "sublabel": "14 queries, typos and two letters",
+      "tag": "npm run search-check · search-check.mts",
+      "explanation": "Runs the route's own pieces (searchTitles, catalogueCandidates, mergeSearch) against production TMDB and the database for the retest's 14 queries ('sl', 'godfahter', 'shtisel', …), and says where each expected title came, which results are in the catalogue and how long each took. --user also times the match score on catalogue hits; --cold ranks without the vote percentiles. Read-only, except that --user may save that user's pool stats to Redis.",
+      "sources": [
+        {
+          "path": "scripts/search-check.mts",
+          "line": 1,
+          "end_line": 44,
+          "label": "the queries"
+        },
+        {
+          "path": "package.json",
+          "line": 33,
+          "label": "npm run search-check"
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "lane": "human",
+      "col": 0,
+      "type": "frontend",
+      "label": "◆ Gate · Search good enough?",
+      "sublabel": "team reads the check",
+      "tag": "human",
+      "icon": "person",
+      "explanation": "The script is the retest R3 for the plan's gate P2-G: the team reads 'Found N of M expected' and the times, and decides whether Search is ready.",
+      "sources": [
+        {
+          "path": "scripts/search-check.mts",
+          "line": 1,
+          "end_line": 3,
+          "label": "retest for gate P2-G"
+        },
+        {
+          "path": "scripts/search-check.mts",
+          "line": 110,
+          "end_line": 111,
+          "label": "found N of M"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "screen",
+      "to": "list",
+      "label": "what you typed",
+      "role": "main"
+    },
+    {
+      "from": "list",
+      "to": "cast",
+      "label": "up to 6 results",
+      "role": "main"
+    },
+    {
+      "from": "cast",
+      "to": "results",
+      "label": "two actors each",
+      "role": "main"
+    },
+    {
+      "from": "results",
+      "to": "match",
+      "label": "row titles",
+      "role": "branch"
+    },
+    {
+      "from": "results",
+      "to": "title",
+      "label": "tapped title",
+      "role": "main"
+    },
+    {
+      "from": "title",
+      "to": "card",
+      "label": "card",
+      "role": "main"
+    },
+    {
+      "from": "results",
+      "to": "person",
+      "label": "tapped person",
+      "role": "branch"
+    },
+    {
+      "from": "person",
+      "to": "personpage",
+      "label": "their titles",
+      "role": "main"
+    },
+    {
+      "from": "list",
+      "to": "unavailable",
+      "label": "502",
+      "role": "error"
+    },
+    {
+      "from": "title",
+      "to": "titlefail",
+      "label": "404 or 502",
+      "role": "error"
+    },
+    {
+      "from": "person",
+      "to": "personfail",
+      "label": "404 or 502",
+      "role": "error"
+    },
+    {
+      "from": "check",
+      "to": "gate",
+      "label": "found N of M expected",
+      "role": "main"
+    }
+  ],
+  "mainPath": [
+    "screen",
+    "list",
+    "cast"
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Signed in only",
+      "items": [
+        "Every search call checks the sign-in token, so it is not a free TMDB proxy.",
+        "A query is cut to 100 letters; under 2 letters asks nothing."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Two sources, one list",
+      "items": [
+        "With the new search on, TMDB and the WTW catalogue answer side by side.",
+        "If one fails, the other's list is served; both failing shows an error."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Light on TMDB",
+      "items": [
+        "The list waits for a 0.25 s pause in typing.",
+        "Lead actors come after the list, at most 8 titles per call."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Kept on the phone",
+      "items": [
+        "Your last 6 searches stay in this phone's storage and are never sent to WTW.",
+        "Match % is asked only once the rows hold still for 0.6 s."
+      ]
+    }
+  ]
+}
