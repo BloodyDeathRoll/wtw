@@ -131,8 +131,6 @@ export async function precomputeRunning(userId: string): Promise<boolean> {
   }
 }
 
-/** The whole DNA only when it changed (#457, dna-read.ts). */
-const loadDNA = readDNA
 
 /**
  * Build and park the next batch for this user. Safe to call on every rating:
@@ -173,7 +171,7 @@ export async function precomputeNextBatch(
 
     for (let run = 0; run < MAX_RUNS_PER_KICK; run++) {
       await redis.del(dirtyKey(userId))
-      const dna = await loadDNA(userId)
+      const dna = await readDNA(userId)
       if (!dna) return
       // Read before generating: anything that lands during the build makes the
       // batch older than its hash says, so it is re-checked at adoption.
