@@ -1,0 +1,59 @@
+{
+ "Twilight": {
+  "year": 2008,
+  "rating": 6.269,
+  "poster": "/3Gkb6jm6962ADUPaCBqzz9CTbn9.jpg",
+  "type": "movie",
+  "fresh": true
+ },
+ "Toy Story": {
+  "year": 1995,
+  "rating": 7.99,
+  "poster": "/uXDfjJbdP4ijW5hWSBrPrlKpxab.jpg",
+  "type": "movie",
+  "fresh": true
+ },
+ "Frozen": {
+  "year": 2013,
+  "rating": 7.249,
+  "poster": "/itAKcobTYGpYT8Phwjd8c9hleTo.jpg",
+  "type": "movie",
+  "fresh": true
+ },
+ "Interstellar": {
+  "year": 2014,
+  "rating": 8.494,
+  "poster": "/yQvGrMoipbRoddT0ZR8tPoR7NfX.jpg",
+  "type": "movie",
+  "fresh": true
+ },
+ "Barbie": {
+  "year": 2023,
+  "rating": 6.902,
+  "poster": "/iuFNMS8U5cb6xfzi51Dbkovj7vM.jpg",
+  "type": "movie",
+  "fresh": true
+ },
+ "The Matrix": {
+  "year": 1999,
+  "rating": 8.266,
+  "poster": "/aOIuZAjPaRIE6CMzbazvcHuHXDc.jpg",
+  "type": "movie",
+  "fresh": true
+ },
+ "Pulp Fiction": {
+  "year": 1994,
+  "rating": 8.48,
+  "poster": "/vQWk5YBFWF4bZaofAbv0tShwBvQ.jpg",
+  "type": "movie",
+  "fresh": true
+ },
+ "_long": "Borat: Cultural Learnings of America for Make Benefit Glorious Nation of Kazakhstan",
+ "Borat: Cultural Learnings of America for Make Benefit Glorious Nation of Kazakhstan": {
+  "year": 2006,
+  "rating": 6.791,
+  "poster": "/7g9kBHMN2KTr5KUf8aen187Mdn.jpg",
+  "type": "movie",
+  "fresh": true
+ }
+}

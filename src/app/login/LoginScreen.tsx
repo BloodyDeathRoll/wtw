@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/client";
 import AppShell from "@/modules/session/components/AppShell";
 import styles from "@/modules/session/components/WTWApp.module.css";
 
-export default function LoginScreen() {
+export default function LoginScreen({ notApproved = false }: { notApproved?: boolean }) {
   const [busy, setBusy] = useState(false);
 
   async function signInWithGoogle() {
@@ -54,16 +54,27 @@ export default function LoginScreen() {
               />
               <span className={styles.welcomeLogoName}>WTW</span>
             </div>
-            <h1 className={styles.heroTitle}>
-              Recommendations for you, not the average Joe
-            </h1>
-            <p className={styles.onboardHint}>Sign in to calibrate your taste.</p>
+            {/* Refused (not on the closed beta list): only the logo, the reason and the button. */}
+            {notApproved ? (
+              <>
+                <h1 className="sr-only">WTW closed beta</h1>
+                <p className={styles.onboardHint} role="alert">
+                  This Google account isn&apos;t on the closed beta list yet.
+                </p>
+              </>
+            ) : (
+              <>
+                <h1 className={styles.heroTitle}>
+                  Recommendations for you, not the average Joe
+                </h1>
+                <p className={styles.onboardHint}>Closed Beta test</p>
+              </>
+            )}
             <button
               type="button"
               className={styles.googleBtn}
               onClick={signInWithGoogle}
               disabled={busy}
-              aria-label="Sign in with Google"
             >
               <GoogleGlyph />
               <span>{busy ? "Redirecting…" : "Continue with Google"}</span>

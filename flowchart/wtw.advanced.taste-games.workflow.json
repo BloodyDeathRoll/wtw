@@ -1,0 +1,721 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Taste games, every step",
+    "subtitle": "How the games run in code: the offline scripts that build each game's data, the phone screens, the save routes, the taste profile sync, and each failure the code handles. Not drawn: the plot check for the shelved Blind Taste Test.",
+    "output": "wtw.advanced.taste-games.html",
+    "repository": {
+      "url": "https://github.com/BloodyDeathRoll/wtw",
+      "revision": "f95d277da5bcc73473e0733690c28ca8885e1301",
+      "provider": "github"
+    }
+  },
+  "lanes": [
+    {
+      "id": "team",
+      "label": "Team, by hand"
+    },
+    {
+      "id": "build",
+      "label": "Offline build scripts"
+    },
+    {
+      "id": "bfail",
+      "label": "Build failures",
+      "variant": "exception"
+    },
+    {
+      "id": "games",
+      "label": "Phone, arcade"
+    },
+    {
+      "id": "player",
+      "label": "Player"
+    },
+    {
+      "id": "phone",
+      "label": "Phone, training"
+    },
+    {
+      "id": "server",
+      "label": "Server and Supabase"
+    },
+    {
+      "id": "sfail",
+      "label": "Save failures",
+      "variant": "exception"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "g-run",
+      "lane": "team",
+      "col": 0,
+      "type": "frontend",
+      "icon": "person",
+      "tag": "human",
+      "label": "◆ Gate · Run a build",
+      "sublabel": "By hand, after the title set changes",
+      "explanation": "None of these scripts runs on a schedule: each is an npm script run from a laptop with .env.local. build-genres16 must be re-run after build-play-titles changes the set.",
+      "sources": [
+        {
+          "path": "scripts/build-genres16.mts",
+          "line": 9
+        },
+        {
+          "path": "scripts/build-play-titles.mts",
+          "line": 9,
+          "end_line": 14
+        }
+      ]
+    },
+    {
+      "id": "g-fix",
+      "lane": "team",
+      "col": 2,
+      "type": "frontend",
+      "icon": "person",
+      "tag": "human",
+      "label": "◆ Gate · Hand fixes",
+      "sublabel": "Title fixes, faces to skip",
+      "explanation": "title-fixes.json corrects a title's genres and scales; SKIP sets in build-six-chains and build-cast-call drop faces too few players would know, found by playing.",
+      "sources": [
+        {
+          "path": "scripts/build-play-titles.mts",
+          "line": 84
+        },
+        {
+          "path": "scripts/build-six-chains.mts",
+          "line": 36
+        },
+        {
+          "path": "scripts/build-cast-call.mts",
+          "line": 43
+        }
+      ]
+    },
+    {
+      "id": "b-titles",
+      "lane": "build",
+      "col": 0,
+      "type": "external",
+      "tag": "npm run · build-play-titles",
+      "label": "Game titles",
+      "sublabel": "Supabase, TMDB, Gemini 3.1 Flash-Lite",
+      "explanation": "Reads public.titles (read-only), TMDB details per series, and scores scales with MODELS.enrichment (gemini-3.1-flash-lite), 10 titles a call (BATCH_SIZE), 8 s apart, at most 70 calls a run by default (MAX_CALLS). Scores are cached in ai-scores.json; writes src/app/play/data/titles.json.",
+      "sources": [
+        {
+          "path": "scripts/build-play-titles.mts",
+          "line": 76,
+          "end_line": 78
+        },
+        {
+          "path": "scripts/build-play-titles.mts",
+          "line": 214
+        },
+        {
+          "path": "package.json",
+          "line": 26
+        }
+      ]
+    },
+    {
+      "id": "b-onb",
+      "lane": "build",
+      "col": 1,
+      "type": "external",
+      "tag": "npm run build-genres16 · npx tsx",
+      "label": "First-run card data",
+      "sublabel": "16 genres each, 120 cards in order",
+      "explanation": "build-genres16 reads each game title's TMDB genres and keywords from public.titles and writes onboarding/data/genres16.json. build-learner-cards (npx tsx, no npm script) orders 80 movies and 40 series from titles.json into learner-cards.json. Both are read by the onboarding.",
+      "sources": [
+        {
+          "path": "scripts/build-genres16.mts",
+          "line": 32
+        },
+        {
+          "path": "scripts/build-learner-cards.mts",
+          "line": 38
+        },
+        {
+          "path": "package.json",
+          "line": 41
+        }
+      ]
+    },
+    {
+      "id": "b-six",
+      "lane": "build",
+      "col": 2,
+      "type": "external",
+      "tag": "npm run · build-six-chains",
+      "label": "Six Degrees chains",
+      "sublabel": "TMDB casts, one right order",
+      "explanation": "From the game titles' main casts on TMDB: random walks through worked-with links, kept only when exactly one of the 24 middle orders connects. Writes six-chains.json; TMDB answers cached in the OS temp folder.",
+      "sources": [
+        {
+          "path": "scripts/build-six-chains.mts",
+          "line": 60
+        },
+        {
+          "path": "scripts/build-six-chains.mts",
+          "line": 184
+        },
+        {
+          "path": "package.json",
+          "line": 37
+        }
+      ]
+    },
+    {
+      "id": "b-cast",
+      "lane": "build",
+      "col": 3,
+      "type": "external",
+      "tag": "npm run · build-cast-call",
+      "label": "Cast Call grids",
+      "sublabel": "1,000+ votes, top 6 billed",
+      "explanation": "From public.titles and TMDB credits: known titles (1,000+ votes), faces billed in the top 6 of 4+ titles, 4 right posters, at most 2 per franchise, up to 3 grids a face. Writes cast-call.json.",
+      "sources": [
+        {
+          "path": "scripts/build-cast-call.mts",
+          "line": 41
+        },
+        {
+          "path": "scripts/build-cast-call.mts",
+          "line": 229
+        },
+        {
+          "path": "package.json",
+          "line": 38
+        }
+      ]
+    },
+    {
+      "id": "b-lineup",
+      "lane": "build",
+      "col": 4,
+      "type": "external",
+      "tag": "npm run · build-line-up",
+      "label": "Line-up grids",
+      "sublabel": "Posters with 4,500+ votes",
+      "explanation": "Cast Call reversed, using cast-call.json's faces (run build-cast-call first) and its TMDB cache: a poster with 4 faces from the top 8 billed and 5 believable wrong ones. Writes line-up.json.",
+      "sources": [
+        {
+          "path": "scripts/build-line-up.mts",
+          "line": 36
+        },
+        {
+          "path": "scripts/build-line-up.mts",
+          "line": 41
+        },
+        {
+          "path": "package.json",
+          "line": 39
+        }
+      ]
+    },
+    {
+      "id": "b-hilo",
+      "lane": "build",
+      "col": 5,
+      "type": "external",
+      "tag": "npm run · build-higher-or-lower",
+      "label": "Higher or Lower levels",
+      "sublabel": "Up to 220 titles a level",
+      "explanation": "From public.titles with fresh TMDB numbers: known titles only, box office 10M dollars and up. Up to CAP titles per level. Writes higher-or-lower.json.",
+      "sources": [
+        {
+          "path": "scripts/build-higher-or-lower.mts",
+          "line": 34
+        },
+        {
+          "path": "scripts/build-higher-or-lower.mts",
+          "line": 46
+        },
+        {
+          "path": "package.json",
+          "line": 40
+        }
+      ]
+    },
+    {
+      "id": "f-titles",
+      "lane": "bfail",
+      "col": 0,
+      "type": "security",
+      "tag": "rate limit · cached scores",
+      "label": "Stopped by rate limits",
+      "sublabel": "Three 429s in a row; a rerun resumes",
+      "explanation": "A 429 cools down for retry-after (else 60 s); three in a row stops the run. Scores already made stay cached in ai-scores.json, so a rerun only scores what is missing.",
+      "sources": [
+        {
+          "path": "scripts/build-play-titles.mts",
+          "line": 26,
+          "end_line": 33
+        }
+      ]
+    },
+    {
+      "id": "f-g16",
+      "lane": "bfail",
+      "col": 1,
+      "type": "security",
+      "tag": "exit code 1",
+      "label": "Title not in catalogue",
+      "sublabel": "Listed, exit code 1",
+      "explanation": "build-genres16 prints the game titles it could not find in public.titles and sets exit code 1; the rest are written.",
+      "sources": [
+        {
+          "path": "scripts/build-genres16.mts",
+          "line": 36
+        }
+      ]
+    },
+    {
+      "id": "p-arcade",
+      "lane": "games",
+      "col": 4,
+      "type": "frontend",
+      "tag": "React · client · lazy data",
+      "label": "Arcade games",
+      "sublabel": "Six Degrees, Cast Call, Line-up, Higher or Lower",
+      "explanation": "The Games tab. Six Degrees data is bundled; Cast Call, Line-up and Higher or Lower load their JSON the first time the game starts. Higher or Lower and The Other Side of the Story are also season steps.",
+      "sources": [
+        {
+          "path": "src/app/play/components/games.tsx",
+          "line": 58
+        },
+        {
+          "path": "src/app/play/components/PlayApp.tsx",
+          "line": 438
+        },
+        {
+          "path": "src/app/play/components/PlayApp.tsx",
+          "line": 393
+        }
+      ]
+    },
+    {
+      "id": "g-pick",
+      "lane": "player",
+      "col": 3,
+      "type": "frontend",
+      "icon": "person",
+      "tag": "human",
+      "label": "◆ Gate · Pick one of two",
+      "sublabel": "Or Haven't seen, both, or neither",
+      "explanation": "Each pair: pick a side, swap a side you haven't seen, love both, or neither. Each is a duel-style event.",
+      "sources": [
+        {
+          "path": "src/app/play/components/PlayApp.tsx",
+          "line": 567
+        },
+        {
+          "path": "src/app/play/components/PlayApp.tsx",
+          "line": 586
+        },
+        {
+          "path": "src/app/play/components/PlayApp.tsx",
+          "line": 591
+        }
+      ]
+    },
+    {
+      "id": "p-open",
+      "lane": "phone",
+      "col": 1,
+      "type": "frontend",
+      "tag": "Next.js page · server render",
+      "label": "Games page",
+      "sublabel": "Signed in; game titles and saved state",
+      "explanation": "/play loads titles.json with blind covers and side clues, and the saved play_state and signal count in one round trip (loadHomeBootstrap). Signed out it redirects to /.",
+      "sources": [
+        {
+          "path": "src/app/play/page.tsx",
+          "line": 24
+        },
+        {
+          "path": "src/app/play/page.tsx",
+          "line": 58
+        },
+        {
+          "path": "src/app/play/page.tsx",
+          "line": 64
+        }
+      ]
+    },
+    {
+      "id": "p-setup",
+      "lane": "phone",
+      "col": 2,
+      "type": "frontend",
+      "tag": "React · client",
+      "label": "Genre setup",
+      "sublabel": "Love, Like or Never on 13 genres",
+      "explanation": "Step 1 of the season. Love 2, Like 1, Never -9 per game genre. Nothing else opens before it (progressOf.genresDone).",
+      "sources": [
+        {
+          "path": "src/app/play/components/PlayApp.tsx",
+          "line": 549
+        },
+        {
+          "path": "src/app/play/components/PlayApp.tsx",
+          "line": 564
+        },
+        {
+          "path": "src/app/play/lib/server.ts",
+          "line": 44
+        }
+      ]
+    },
+    {
+      "id": "p-season",
+      "lane": "phone",
+      "col": 3,
+      "type": "frontend",
+      "tag": "React · client · brain",
+      "label": "Season of 15 steps",
+      "sublabel": "Pairs, specials, three games, a finale",
+      "explanation": "SEASON: setup, plain blocks of 6 pairs, Knockout, Blind, Lightning, Other Side, Deep dive, Higher or Lower, Directors, Showdown, finale. The brain picks each pair to test what it is least sure about.",
+      "sources": [
+        {
+          "path": "src/app/play/lib/blocks.ts",
+          "line": 26
+        },
+        {
+          "path": "src/app/play/lib/blocks.ts",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "id": "p-save",
+      "lane": "phone",
+      "col": 4,
+      "type": "frontend",
+      "tag": "React hook · usePersistence",
+      "label": "Save soon",
+      "sublabel": "Within 4 s; sent on leaving",
+      "explanation": "save() debounces a burst of taps into one write but never past 4 s (MAX_WAIT_MS). Events go first, 50 a request, then the state with its version. On pagehide both go with keepalive.",
+      "sources": [
+        {
+          "path": "src/app/play/components/persist.ts",
+          "line": 17
+        },
+        {
+          "path": "src/app/play/components/persist.ts",
+          "line": 87
+        },
+        {
+          "path": "src/app/play/components/persist.ts",
+          "line": 126
+        }
+      ]
+    },
+    {
+      "id": "r-events",
+      "lane": "server",
+      "col": 3,
+      "type": "database",
+      "tag": "Next.js route · POST · Supabase",
+      "label": "Append the answers",
+      "sublabel": "Supabase play events, insert only",
+      "explanation": "POST /api/play/events: up to 50 events, 64 KB body. RLS allows a player only select and insert on their own rows (migration 0024).",
+      "sources": [
+        {
+          "path": "src/app/api/play/events/route.ts",
+          "line": 48
+        },
+        {
+          "path": "src/app/api/play/events/route.ts",
+          "line": 17
+        },
+        {
+          "path": "supabase/migrations/0024_play_progress.sql",
+          "line": 71
+        }
+      ]
+    },
+    {
+      "id": "r-state",
+      "lane": "server",
+      "col": 4,
+      "type": "database",
+      "tag": "Next.js route · PUT · Supabase",
+      "label": "Save progress",
+      "sublabel": "One row per player, version checked",
+      "explanation": "PUT /api/play/state {state, version}: version 0 inserts, otherwise update where version matches. After the response, the sync runs.",
+      "sources": [
+        {
+          "path": "src/app/api/play/state/route.ts",
+          "line": 46
+        },
+        {
+          "path": "src/app/api/play/state/route.ts",
+          "line": 86
+        },
+        {
+          "path": "src/app/api/play/state/route.ts",
+          "line": 37
+        }
+      ]
+    },
+    {
+      "id": "b-sync",
+      "lane": "server",
+      "col": 5,
+      "type": "backend",
+      "tag": "Next.js after · syncPlayToDNA",
+      "label": "Update taste profile",
+      "sublabel": "Milestones or every 6 rounds; gemini-embedding-001",
+      "explanation": "needsSync: genres set, a block finished, Skip, season done, or 6 rounds since the last sync. Retract-then-apply via the play_sync marker in one compare-and-set; genres, scales and trusted creators. Bumps taste_version and regenerates the embedding with gemini-embedding-001.",
+      "sources": [
+        {
+          "path": "src/modules/dna/update-from-play.ts",
+          "line": 363
+        },
+        {
+          "path": "src/modules/dna/update-from-play.ts",
+          "line": 354
+        },
+        {
+          "path": "src/modules/dna/update-from-play.ts",
+          "line": 454
+        }
+      ]
+    },
+    {
+      "id": "f-events",
+      "lane": "sfail",
+      "col": 3,
+      "type": "security",
+      "tag": "HTTP 503 · not set up",
+      "label": "Tables not set up",
+      "sublabel": "Progress kept in this browser",
+      "explanation": "Before migration 0024, both routes answer 503 not_set_up and the client switches to localStorage.",
+      "sources": [
+        {
+          "path": "src/app/api/play/events/route.ts",
+          "line": 49
+        },
+        {
+          "path": "src/app/play/components/persist.ts",
+          "line": 59
+        }
+      ]
+    },
+    {
+      "id": "f-state",
+      "lane": "sfail",
+      "col": 4,
+      "type": "security",
+      "tag": "HTTP 409 · version",
+      "label": "Another tab saved first",
+      "sublabel": "Older version refused",
+      "explanation": "A save with an older version gets 409 conflict; the client shows the conflict status instead of overwriting.",
+      "sources": [
+        {
+          "path": "src/app/api/play/state/route.ts",
+          "line": 86
+        },
+        {
+          "path": "src/app/play/components/persist.ts",
+          "line": 68
+        }
+      ]
+    },
+    {
+      "id": "f-sync",
+      "lane": "sfail",
+      "col": 5,
+      "type": "security",
+      "tag": "logged · retried next save",
+      "label": "Sync not done",
+      "sublabel": "Logged; the next save retries",
+      "explanation": "A failed catalog lookup aborts the sync without a marker; a missing profile or a lost compare-and-set is logged. The save itself never waits on or fails because of the sync.",
+      "sources": [
+        {
+          "path": "src/app/api/play/state/route.ts",
+          "line": 40
+        },
+        {
+          "path": "src/modules/dna/update-from-play.ts",
+          "line": 428,
+          "end_line": 431
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "g-run",
+      "to": "b-titles",
+      "role": "branch"
+    },
+    {
+      "from": "g-fix",
+      "to": "b-six",
+      "role": "branch"
+    },
+    {
+      "from": "b-titles",
+      "to": "b-onb",
+      "role": "branch",
+      "label": "game titles"
+    },
+    {
+      "from": "b-cast",
+      "to": "b-lineup",
+      "role": "branch",
+      "label": "faces"
+    },
+    {
+      "from": "b-titles",
+      "to": "f-titles",
+      "role": "error",
+      "label": "429 three times"
+    },
+    {
+      "from": "b-onb",
+      "to": "f-g16",
+      "role": "error",
+      "label": "missing title"
+    },
+    {
+      "from": "b-titles",
+      "to": "p-open",
+      "role": "branch",
+      "label": "game titles"
+    },
+    {
+      "from": "b-six",
+      "to": "p-arcade",
+      "role": "branch",
+      "label": "chains"
+    },
+    {
+      "from": "b-cast",
+      "to": "p-arcade",
+      "role": "branch"
+    },
+    {
+      "from": "b-lineup",
+      "to": "p-arcade",
+      "role": "branch",
+      "label": "grids"
+    },
+    {
+      "from": "b-hilo",
+      "to": "p-arcade",
+      "role": "branch",
+      "label": "levels"
+    },
+    {
+      "from": "g-pick",
+      "to": "p-season",
+      "role": "branch"
+    },
+    {
+      "from": "p-open",
+      "to": "p-setup",
+      "role": "main",
+      "label": "first visit"
+    },
+    {
+      "from": "p-setup",
+      "to": "p-season",
+      "role": "main",
+      "label": "genres set"
+    },
+    {
+      "from": "p-season",
+      "to": "p-save",
+      "role": "main",
+      "label": "answers"
+    },
+    {
+      "from": "p-arcade",
+      "to": "p-save",
+      "role": "branch",
+      "label": "game answers"
+    },
+    {
+      "from": "p-save",
+      "to": "r-events",
+      "role": "branch",
+      "label": "events"
+    },
+    {
+      "from": "p-save",
+      "to": "r-state",
+      "role": "branch",
+      "label": "state and version"
+    },
+    {
+      "from": "r-state",
+      "to": "b-sync",
+      "role": "async",
+      "label": "after response"
+    },
+    {
+      "from": "r-events",
+      "to": "f-events",
+      "role": "error",
+      "label": "503"
+    },
+    {
+      "from": "r-state",
+      "to": "f-state",
+      "role": "error",
+      "label": "409"
+    },
+    {
+      "from": "b-sync",
+      "to": "f-sync",
+      "role": "error",
+      "label": "missing or conflict"
+    }
+  ],
+  "mainPath": [
+    "p-open",
+    "p-setup",
+    "p-season",
+    "p-save"
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Answers are not lost",
+      "items": [
+        "Saved within 4 seconds of the first answer",
+        "Leaving the page sends what is waiting"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Two tabs can't overwrite",
+      "items": [
+        "A save with an older version is refused",
+        "Answers are insert only: no edit or delete"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Taste profile is set, not added",
+      "items": [
+        "Each sync takes back what the last one put in",
+        "Runs at milestones or every 6 rounds"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Game data is built offline",
+      "items": [
+        "Scripts only read Supabase and TMDB",
+        "Title scoring: 10 titles a Gemini call, 70 calls a run by default"
+      ]
+    }
+  ]
+}

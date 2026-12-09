@@ -69,25 +69,27 @@ describe('flag off: today', () => {
 describe('FAST_TABS on', () => {
   beforeEach(() => { process.env.FAST_TABS = 'true' })
 
-  it('coming back paints the 20 at once, with your chip and your Hide note, and no loader', async () => {
+  it('coming back paints the 20 at once, less the cards you acted on (no notes), and no loader', async () => {
     const first = render(view())
     await screen.findByText('Title 20')
     fireEvent.click(screen.getAllByRole('button', { name: /^Loved/ })[0])
-    fireEvent.click(screen.getAllByRole('button', { name: 'Hide' })[1])
-    await screen.findByText('Undo')
+    fireEvent.click(screen.getAllByRole('button', { name: 'Hide' })[0]) // Title 2: Title 1 is a note now
+    expect(screen.getAllByText('Undo')).toHaveLength(2)
     first.unmount()
     expect(heldTwenty('u1', 'all')?.hidden).toEqual({ 'movie:2': 0 })
 
     render(view())
-    // At once: the first render, before any read lands.
+    // At once: the first render, before any read lands. v3.1: what you acted on is gone, and so are the notes.
     expect(screen.queryByText('Finding matches')).toBeNull()
-    expect(screen.getByText('Title 1')).toBeTruthy()
+    expect(screen.queryByText('Title 1')).toBeNull()
+    expect(screen.queryByText('Title 2')).toBeNull()
+    expect(screen.getByText('Title 3')).toBeTruthy()
     expect(screen.getByText('Title 20')).toBeTruthy()
-    expect(screen.getByText('Undo')).toBeTruthy()
-    expect(screen.getAllByRole('button', { name: /^Loved/ })[0].getAttribute('aria-pressed')).toBe('true')
+    expect(screen.queryByText('Undo')).toBeNull()
+    expect(screen.getByText('18 picks left')).toBeTruthy()
     // The quiet read behind them: the same 20, so nothing moves.
     await waitFor(() => expect(reads()).toBe(2))
-    expect(screen.getByText('Title 1')).toBeTruthy()
+    expect(screen.getByText('Title 3')).toBeTruthy()
   })
 
   it('a new 20 on the server (a Refresh on another device) takes their place', async () => {
@@ -101,13 +103,15 @@ describe('FAST_TABS on', () => {
     expect(screen.queryByText('Title 1')).toBeNull()
   })
 
-  it('a rating made elsewhere while For you was closed shows on its card', async () => {
+  it('a card rated elsewhere while For you was closed is gone when you come back (v3.1)', async () => {
     const first = render(view())
     await screen.findByText('Title 20')
     first.unmount()
     announceRated('movie:3', 'loved')
     render(view())
-    expect(screen.getAllByRole('button', { name: /^Loved/ })[2].getAttribute('aria-pressed')).toBe('true')
+    expect(screen.queryByText('Title 3')).toBeNull()
+    expect(screen.getByText('Title 4')).toBeTruthy()
+    expect(screen.getByText('19 picks left')).toBeTruthy()
   })
 
   it('a failed quiet read leaves the kept 20 on screen', async () => {
@@ -143,7 +147,7 @@ describe('Refresh opens the new 20 at the top (v3 F1, found by Eran 2026-11-22)'
     before.scrollTop = 4000
     const scrolls: number[] = []
     document.addEventListener('scroll', (e) => { if ((e.target as HTMLElement).hasAttribute?.('data-tab-scroll')) scrolls.push((e.target as HTMLElement).scrollTop) }, true)
-    fireEvent.click(screen.getAllByRole('button', { name: 'Refresh' })[1])
+    fireEvent.click(screen.getAllByRole('button', { name: 'Get 20 new picks' })[1])
     await screen.findByText('Title 101')
     const after = document.querySelector('[data-tab-scroll]') as HTMLElement
     expect(after).not.toBe(before)

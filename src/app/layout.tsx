@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import Analytics from "./Analytics";
+import { installPromptEnabled } from "@/lib/flags";
+import { InstallPrompt } from "@/modules/session/components/InstallPrompt";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -50,6 +53,16 @@ export default function RootLayout({
             __html: `document.cookie='tz_offset='+new Date().getTimezoneOffset()+'; path=/; max-age=31536000; samesite=lax';`,
           }}
         />
+        {/* INSTALL_PROMPT: hold Chrome's install offer for our own sheet
+            (src/modules/session/install.ts). It can fire before the app
+            hydrates, so it is caught here. Hashed in middleware.ts. */}
+        {installPromptEnabled() && (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `window.__WTW_BIP=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__WTW_BIP=e;dispatchEvent(new Event("wtw:installable"))});`,
+            }}
+          />
+        )}
         {/* next-pwa is disabled in dev, but a SW from a prior production build
             can linger in the browser and serve stale HTML. Tear it down on
             every dev page load. */}
@@ -61,6 +74,9 @@ export default function RootLayout({
           />
         )}
         {children}
+        {/* Every page, signed in or not: a new visitor lands on the public home page. */}
+        {installPromptEnabled() && <InstallPrompt />}
+        <Analytics />
       </body>
     </html>
   );

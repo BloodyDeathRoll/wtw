@@ -1,0 +1,56 @@
+name: Bug
+description: Something in WTW is broken or does the wrong thing.
+title: "<screen>: <what went wrong>"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Keep it short, and add what you have. **No names or emails:** this repo is public.
+        Easier still: tell your Claude in the WTW folder "bug: …" and it files this for you.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      placeholder: I removed Severance from my Watchlist, tapped Undo, and it didn't come back.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen
+      placeholder: Undo brings the title back where it was.
+    validations:
+      required: false
+  - type: textarea
+    id: where
+    attributes:
+      label: Where (screen and steps)
+      placeholder: Watchlist tab → remove a title → Undo
+    validations:
+      required: false
+  - type: input
+    id: device
+    attributes:
+      label: Phone and browser
+      placeholder: Pixel, Chrome (installed app)
+    validations:
+      required: false
+  - type: dropdown
+    id: severity
+    attributes:
+      label: How bad is it
+      options:
+        - "Blocks use: can't sign in, a screen won't load, data lost"
+        - "Wrong: something shows or does the wrong thing"
+        - "Polish: looks off or reads awkwardly"
+        - "Not sure"
+    validations:
+      required: false
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot (optional)
+      description: Drag an image in, or paste it.
+    validations:
+      required: false

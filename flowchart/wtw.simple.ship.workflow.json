@@ -1,0 +1,370 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "How a change reaches users",
+    "subtitle": "A change goes from a pull request through automatic checks and a Claude review to a teammate's merge, and every merge to main deploys to Vercel production. A weekly scan and a few checks run by hand watch quality and free-tier budgets.",
+    "output": "wtw.simple.ship.html",
+    "parentHref": "wtw.simple.html",
+    "repository": {
+      "url": "https://github.com/BloodyDeathRoll/wtw",
+      "revision": "f95d277da5bcc73473e0733690c28ca8885e1301",
+      "provider": "github"
+    }
+  },
+  "lanes": [
+    {
+      "id": "side",
+      "label": "On request or on a schedule"
+    },
+    {
+      "id": "pr",
+      "label": "Pull request to production"
+    },
+    {
+      "id": "hand",
+      "label": "Checks people run by hand"
+    }
+  ],
+  "mainPath": [
+    "pr",
+    "review",
+    "merge",
+    "deploy",
+    "build"
+  ],
+  "nodes": [
+    {
+      "id": "osv",
+      "lane": "side",
+      "col": 0,
+      "type": "security",
+      "label": "Weekly vulnerability scan",
+      "sublabel": "OSV-Scanner on the lockfile, Mondays",
+      "explanation": "Every Monday at 06:00 UTC a GitHub Action scans package-lock.json for known vulnerabilities with Google's OSV-Scanner. It is not a pull-request gate: it fails while any advisory is open.",
+      "sources": [
+        {
+          "path": ".github/workflows/osv-scan.yml",
+          "line": 8,
+          "end_line": 10,
+          "label": "weekly schedule"
+        },
+        {
+          "path": ".github/workflows/osv-scan.yml",
+          "line": 23,
+          "end_line": 26,
+          "label": "OSV-Scanner"
+        }
+      ]
+    },
+    {
+      "id": "ask",
+      "lane": "side",
+      "col": 2,
+      "type": "external",
+      "label": "Ask Claude in a comment",
+      "sublabel": "any comment that mentions @claude",
+      "explanation": "A comment, review or issue that mentions @claude starts Claude Code in a GitHub Action, which does what the comment asks, for example a fresh review with @claude review.",
+      "sources": [
+        {
+          "path": ".github/workflows/claude.yml",
+          "line": 15,
+          "end_line": 19,
+          "label": "runs on @claude"
+        },
+        {
+          "path": ".github/workflows/claude-code-review.yml",
+          "line": 15,
+          "end_line": 17,
+          "label": "review on request"
+        }
+      ]
+    },
+    {
+      "id": "screens",
+      "lane": "side",
+      "col": 3,
+      "type": "frontend",
+      "label": "Eran approves screen changes",
+      "sublabel": "the approved JPEG is the spec",
+      "explanation": "A pull request that changes a screen carries the ui-signoff label and waits for Eran's approval. The PR shows a phone-width screenshot of each state next to its approved JPEG.",
+      "sources": [
+        {
+          "path": "docs/plan/v3/PLAN.md",
+          "line": 75,
+          "end_line": 83,
+          "label": "screen sign-off rule"
+        },
+        {
+          "path": "CLAUDE.md",
+          "line": 57,
+          "label": "ui-signoff label"
+        }
+      ]
+    },
+    {
+      "id": "pr",
+      "lane": "pr",
+      "col": 0,
+      "type": "frontend",
+      "label": "Open a pull request",
+      "sublabel": "one short branch off main per task",
+      "explanation": "Nobody commits to main directly. Each task is a short-lived branch off main and one small pull request.",
+      "sources": [
+        {
+          "path": "GITGUIDE.md",
+          "line": 62,
+          "end_line": 63,
+          "label": "everything lands via a PR"
+        }
+      ]
+    },
+    {
+      "id": "ci",
+      "lane": "pr",
+      "col": 1,
+      "type": "backend",
+      "label": "Automatic checks",
+      "sublabel": "type check, lint, unit tests",
+      "explanation": "A GitHub Action runs the same three commands a developer runs locally: npm run type-check, npm run lint and npm test. It needs no secrets.",
+      "sources": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "line": 49,
+          "end_line": 59,
+          "label": "the three checks"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "lane": "pr",
+      "col": 2,
+      "type": "external",
+      "label": "Claude reviews the change",
+      "sublabel": "on open and on every push",
+      "explanation": "A GitHub Action runs Claude Code's code-review plugin on the pull request each time it is opened, pushed to, reopened or marked ready.",
+      "sources": [
+        {
+          "path": ".github/workflows/claude-code-review.yml",
+          "line": 3,
+          "end_line": 5,
+          "label": "when it runs"
+        },
+        {
+          "path": ".github/workflows/claude-code-review.yml",
+          "line": 32,
+          "end_line": 39,
+          "label": "the review"
+        }
+      ]
+    },
+    {
+      "id": "merge",
+      "lane": "pr",
+      "col": 3,
+      "type": "frontend",
+      "label": "A teammate merges",
+      "sublabel": "fix what's real, squash into main",
+      "explanation": "The author reads the review, fixes what is real and resolves the threads. No teammate approval is needed: any of the three can squash and merge, then delete the branch.",
+      "sources": [
+        {
+          "path": "GITGUIDE.md",
+          "line": 144,
+          "end_line": 146,
+          "label": "review, fix, merge"
+        }
+      ]
+    },
+    {
+      "id": "deploy",
+      "lane": "pr",
+      "col": 4,
+      "type": "cloud",
+      "label": "Deploy to production",
+      "sublabel": "GitHub Action uploads main to Vercel",
+      "explanation": "Every push to main runs a GitHub Action that uploads main's files to Vercel production with the Vercel CLI. Git deploys are turned off, so this is the only way production changes.",
+      "sources": [
+        {
+          "path": ".github/workflows/deploy-production.yml",
+          "line": 49,
+          "end_line": 61,
+          "label": "upload to Vercel"
+        },
+        {
+          "path": "vercel.json",
+          "line": 3,
+          "end_line": 5,
+          "label": "git deploys off"
+        }
+      ]
+    },
+    {
+      "id": "build",
+      "lane": "pr",
+      "col": 5,
+      "type": "cloud",
+      "label": "Vercel builds and serves it",
+      "sublabel": "the app as an installable web app",
+      "explanation": "Vercel builds the upload with the project's build script (next build with webpack, which next-pwa needs) and serves it as production.",
+      "sources": [
+        {
+          "path": "package.json",
+          "line": 10,
+          "label": "build script"
+        },
+        {
+          "path": "next.config.ts",
+          "line": 45,
+          "end_line": 47,
+          "label": "next-pwa"
+        }
+      ]
+    },
+    {
+      "id": "eval",
+      "lane": "hand",
+      "col": 1,
+      "type": "backend",
+      "label": "Eval on testers' answers",
+      "sublabel": "numbers for every ranking change",
+      "explanation": "npm run eval scores one tester's own answers against the ranking, so every ranking change comes with numbers. The answer sheets stay on each person's computer.",
+      "sources": [
+        {
+          "path": "package.json",
+          "line": 29,
+          "label": "eval script"
+        },
+        {
+          "path": "scripts/eval/harness.mts",
+          "line": 1,
+          "end_line": 34,
+          "label": "eval harness"
+        }
+      ]
+    },
+    {
+      "id": "live",
+      "lane": "hand",
+      "col": 2,
+      "type": "backend",
+      "label": "Live score on real use",
+      "sublabel": "match score against reactions, last 7 days",
+      "explanation": "npm run live-score compares the score each feed card was served with to the reaction it got, per user and per formula. 50 is a coin flip. Read-only.",
+      "sources": [
+        {
+          "path": "package.json",
+          "line": 30,
+          "label": "live-score script"
+        },
+        {
+          "path": "scripts/live-score.mts",
+          "line": 1,
+          "end_line": 21,
+          "label": "what it measures"
+        }
+      ]
+    },
+    {
+      "id": "budget",
+      "lane": "hand",
+      "col": 3,
+      "type": "database",
+      "label": "Free-tier budget check",
+      "sublabel": "reads Supabase and Upstash Redis",
+      "explanation": "npm run budget-check reads the database size and the marks the app leaves in Redis when a free budget runs out. It costs nothing and writes nothing.",
+      "sources": [
+        {
+          "path": "package.json",
+          "line": 32,
+          "label": "budget-check script"
+        },
+        {
+          "path": "scripts/budget-check.mts",
+          "line": 1,
+          "end_line": 16,
+          "label": "what it reads"
+        }
+      ]
+    },
+    {
+      "id": "jev",
+      "lane": "hand",
+      "col": 4,
+      "type": "external",
+      "label": "Jev threshold probe",
+      "sublabel": "run before changing the dislike cut-off",
+      "explanation": "Asks Jev whether one made-up viewer would dislike 8 titles, 4 that fit and 4 they avoid, and checks the dislike threshold sits between them.",
+      "sources": [
+        {
+          "path": "scripts/jev-threshold-probe.mts",
+          "line": 1,
+          "end_line": 25,
+          "label": "what it checks"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "pr",
+      "to": "ci",
+      "label": "each push",
+      "role": "branch"
+    },
+    {
+      "from": "pr",
+      "to": "review",
+      "label": "the change",
+      "role": "main"
+    },
+    {
+      "from": "review",
+      "to": "merge",
+      "label": "review comments",
+      "role": "main"
+    },
+    {
+      "from": "ask",
+      "to": "review",
+      "label": "review on request",
+      "role": "branch"
+    },
+    {
+      "from": "screens",
+      "to": "merge",
+      "label": "approval",
+      "role": "branch"
+    },
+    {
+      "from": "merge",
+      "to": "deploy",
+      "label": "push to main",
+      "role": "main"
+    },
+    {
+      "from": "deploy",
+      "to": "build",
+      "label": "main's files",
+      "role": "main"
+    },
+    {
+      "from": "eval",
+      "to": "merge",
+      "label": "ranking numbers",
+      "role": "branch"
+    },
+    {
+      "from": "build",
+      "to": "live",
+      "label": "served cards and reactions",
+      "role": "branch"
+    },
+    {
+      "from": "osv",
+      "to": "pr",
+      "label": "advisories",
+      "role": "branch"
+    }
+  ]
+}

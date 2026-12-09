@@ -1,0 +1,591 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Watchlist and Seen, every step",
+    "subtitle": "How a saved title travels: kept on the phone, synced to Supabase, marked in the taste profile so For you stops showing it, shown on the Watchlist tab with today's match and a fresh why line, rated once watched, checked 48 hours later, and listed in Seen where a rating can be changed or a hidden title brought back.",
+    "output": "wtw.advanced.watchlist.html",
+    "repository": {
+      "url": "https://github.com/BloodyDeathRoll/wtw",
+      "revision": "f95d277da5bcc73473e0733690c28ca8885e1301",
+      "provider": "github"
+    }
+  },
+  "lanes": [
+    {
+      "id": "now",
+      "label": "You decide"
+    },
+    {
+      "id": "save",
+      "label": "Save and watch"
+    },
+    {
+      "id": "savex",
+      "label": "Save failures",
+      "variant": "exception"
+    },
+    {
+      "id": "later",
+      "label": "Profile and Seen"
+    },
+    {
+      "id": "laterx",
+      "label": "Profile failures",
+      "variant": "exception"
+    },
+    {
+      "id": "after",
+      "label": "You decide later"
+    }
+  ],
+  "mainPath": [
+    "link",
+    "keep",
+    "sync",
+    "tab",
+    "page",
+    "rate"
+  ],
+  "nodes": [
+    {
+      "id": "gatesave",
+      "lane": "now",
+      "col": 1,
+      "type": "frontend",
+      "icon": "person",
+      "label": "◆ Gate · Save this title",
+      "sublabel": "From a card, a search or a link",
+      "tag": "human",
+      "explanation": "The person taps Save on a For you card (toggleWatchlist, which also snapshots the Why breakdown while the batch is still cached) or on a friend's shared link.",
+      "sources": [
+        {
+          "path": "src/modules/session/recommendations/RecommendationsView.tsx",
+          "line": 754,
+          "end_line": 805,
+          "label": "save on a card"
+        },
+        {
+          "path": "src/app/t/[key]/SharedTitleView.tsx",
+          "line": 96,
+          "end_line": 100,
+          "label": "save on a link"
+        }
+      ]
+    },
+    {
+      "id": "gaterate",
+      "lane": "now",
+      "col": 5,
+      "type": "frontend",
+      "icon": "person",
+      "label": "◆ Gate · Rate it once watched",
+      "sublabel": "Loved, liked or disliked",
+      "tag": "human",
+      "explanation": "On the Watchlist a rating means the person watched it. Rating keeps the title on the list, tagged; only its own Remove takes it off.",
+      "sources": [
+        {
+          "path": "src/modules/session/recommendations/RecommendationsView.tsx",
+          "line": 941,
+          "end_line": 957,
+          "label": "rating on the Watchlist"
+        }
+      ]
+    },
+    {
+      "id": "link",
+      "lane": "save",
+      "col": 0,
+      "type": "frontend",
+      "label": "A friend's link",
+      "sublabel": "Title page, signed in or not",
+      "tag": "Next.js page · server",
+      "explanation": "/t/[key] (for example /t/movie-9909?by=Eran) shows one title from the Supabase catalogue, or TMDB when it is not there, with a poster preview for WhatsApp. Signed out, Save starts Google sign-in and comes back with ?save=1 to finish the save; a brand-new account then goes on to the taste games.",
+      "sources": [
+        {
+          "path": "src/app/t/[key]/page.tsx",
+          "line": 61,
+          "end_line": 84,
+          "label": "the page"
+        },
+        {
+          "path": "src/app/t/[key]/data.ts",
+          "line": 31,
+          "end_line": 44,
+          "label": "catalogue, else TMDB"
+        },
+        {
+          "path": "src/app/t/[key]/SharedTitleView.tsx",
+          "line": 57,
+          "end_line": 94,
+          "label": "save after sign-in"
+        }
+      ]
+    },
+    {
+      "id": "keep",
+      "lane": "save",
+      "col": 1,
+      "type": "frontend",
+      "label": "Keep it on the phone",
+      "sublabel": "Whole card, up to 200, queued",
+      "tag": "browser · local storage",
+      "explanation": "addToWatchlist stores the whole Recommendation (and its Why breakdown) newest first in localStorage (wtw_watchlist), trims past MAX_ENTRIES 200, queues an upsert for the account and marks the save as not yet reported to the profile.",
+      "sources": [
+        {
+          "path": "src/lib/watchlist.ts",
+          "line": 121,
+          "end_line": 150,
+          "label": "add"
+        },
+        {
+          "path": "src/lib/watchlist.ts",
+          "line": 44,
+          "label": "200 titles"
+        }
+      ]
+    },
+    {
+      "id": "sync",
+      "lane": "save",
+      "col": 2,
+      "type": "database",
+      "label": "Sync to the account",
+      "sublabel": "Supabase; Israeli service from TMDB",
+      "tag": "Next.js route · GET and POST",
+      "explanation": "The phone pushes queued changes to POST /api/watchlist (upserts and deletes, at most 200 a request; malformed ones are named back) and gets the list back; on app load hydrateWatchlist uploads a device's first list and takes the server's as the truth. Each read fills the Israeli streaming service for up to 10 rows straight from TMDB (IL_FILL_PER_READ) and stores it on the row in watchlist_entries.",
+      "sources": [
+        {
+          "path": "src/app/api/watchlist/route.ts",
+          "line": 126,
+          "end_line": 200,
+          "label": "GET and POST"
+        },
+        {
+          "path": "src/app/api/watchlist/route.ts",
+          "line": 33,
+          "label": "10 lookups a read"
+        },
+        {
+          "path": "src/lib/watchlist.ts",
+          "line": 508,
+          "end_line": 534,
+          "label": "load on start"
+        }
+      ]
+    },
+    {
+      "id": "tab",
+      "lane": "save",
+      "col": 3,
+      "type": "frontend",
+      "label": "Watchlist tab",
+      "sublabel": "Fresh why lines, today's match",
+      "tag": "Next.js route · POST",
+      "explanation": "The Watchlist is RecommendationsView in watchlist mode. On open it asks POST /api/recommendations/why-lines (up to 200 ids, 30 per 10 minutes, built from facts with no model) for fresh short lines, and POST /api/recommendations/score for today's match in chunks of 60 (MAX_TITLES).",
+      "sources": [
+        {
+          "path": "src/app/api/recommendations/why-lines/route.ts",
+          "line": 22,
+          "end_line": 52,
+          "label": "why lines"
+        },
+        {
+          "path": "src/app/api/recommendations/score/route.ts",
+          "line": 52,
+          "end_line": 82,
+          "label": "today's match"
+        },
+        {
+          "path": "src/modules/session/components/WTWApp.tsx",
+          "line": 1205,
+          "end_line": 1218,
+          "label": "the tab"
+        }
+      ]
+    },
+    {
+      "id": "page",
+      "lane": "save",
+      "col": 4,
+      "type": "external",
+      "label": "Saved title page",
+      "sublabel": "Today's breakdown; why by Groq qwen3.8-27b",
+      "tag": "Next.js route · GET",
+      "explanation": "Opening a saved title shows the card page. GET /api/recommendations/score scores the title now against today's profile (score-one.ts: the same pool stats the last batch saved); without an answer the breakdown saved at add time shows, without old guessed bars. The written why comes from GET /api/recommendations/why, as on For you.",
+      "sources": [
+        {
+          "path": "src/app/api/recommendations/score/route.ts",
+          "line": 27,
+          "end_line": 50,
+          "label": "score one title"
+        },
+        {
+          "path": "src/modules/session/recommendations/RecommendationsView.tsx",
+          "line": 2910,
+          "end_line": 2928,
+          "label": "card page"
+        },
+        {
+          "path": "src/app/api/recommendations/why/route.ts",
+          "line": 28,
+          "label": "why text"
+        }
+      ]
+    },
+    {
+      "id": "rate",
+      "lane": "save",
+      "col": 5,
+      "type": "database",
+      "label": "Rate a watched title",
+      "sublabel": "Into the taste profile, check-in queued",
+      "tag": "Next.js route · POST",
+      "explanation": "The rating goes through POST /api/recommendations/feedback, the same write as a For you card (Supabase users.dna and recommendation_feedback). Loved or liked from the Watchlist also queues the 48-hour check-in on the phone (addToRegretQueue); clearing the rating takes it out again.",
+      "sources": [
+        {
+          "path": "src/modules/session/recommendations/RecommendationsView.tsx",
+          "line": 946,
+          "end_line": 965,
+          "label": "rate and queue"
+        },
+        {
+          "path": "src/modules/session/recommendations/rate.ts",
+          "line": 34,
+          "end_line": 52,
+          "label": "the write"
+        },
+        {
+          "path": "src/lib/regret-queue.ts",
+          "line": 48,
+          "label": "check-in queue"
+        }
+      ]
+    },
+    {
+      "id": "syncfail",
+      "lane": "savex",
+      "col": 2,
+      "type": "security",
+      "label": "Sync failed",
+      "sublabel": "Stays queued for the next push",
+      "tag": "phone queue",
+      "explanation": "A network error or a non-2xx answer leaves the change queued in localStorage (wtw_watchlist_pending) for the next push; a 400 or 413 splits the batch or drops a lone malformed change.",
+      "sources": [
+        {
+          "path": "src/lib/watchlist.ts",
+          "line": 468,
+          "end_line": 498,
+          "label": "push and its failures"
+        }
+      ]
+    },
+    {
+      "id": "regret",
+      "lane": "later",
+      "col": 5,
+      "type": "database",
+      "label": "Glad or regret check-in",
+      "sublabel": "48 hours on; a small nudge",
+      "tag": "Next.js route · POST",
+      "explanation": "On app start WTWApp loads check-ins at least 48 hours old (getPendingRegretChecks). RegretPrompt posts action glad_watched or regret to /api/recommendations/feedback, which calls updateSchemaFromRegret: the signal is stamped, the title's crew moves by 0.05 either way, and taste_version is bumped.",
+      "sources": [
+        {
+          "path": "src/app/components/RegretPrompt.tsx",
+          "line": 62,
+          "end_line": 84,
+          "label": "the prompt"
+        },
+        {
+          "path": "src/lib/regret-queue.ts",
+          "line": 13,
+          "label": "48 hours"
+        },
+        {
+          "path": "src/modules/dna/update-from-regret.ts",
+          "line": 6,
+          "end_line": 45,
+          "label": "profile nudge"
+        }
+      ]
+    },
+    {
+      "id": "seen",
+      "lane": "later",
+      "col": 4,
+      "type": "database",
+      "label": "Seen",
+      "sublabel": "Every rating and hidden title",
+      "tag": "Next.js route · GET",
+      "explanation": "Seen (one of You's pages; SeenView with SEEN_V3, else the older Ratings screen) reads GET /api/recommendations/ratings: recommendation_feedback rows deduped to each title's latest rating, removed_titles, and year, length, star and poster from the titles table, a page of 1,000 rows at a time.",
+      "sources": [
+        {
+          "path": "src/app/api/recommendations/ratings/route.ts",
+          "line": 94,
+          "end_line": 127,
+          "label": "ratings and hidden"
+        },
+        {
+          "path": "src/modules/session/ratings/RatingsView.tsx",
+          "line": 81,
+          "end_line": 82,
+          "label": "Seen or Ratings"
+        },
+        {
+          "path": "src/modules/session/ratings/SeenView.tsx",
+          "line": 228,
+          "end_line": 234,
+          "label": "the read"
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "lane": "later",
+      "col": 3,
+      "type": "database",
+      "label": "Change, clear or restore",
+      "sublabel": "Rating rewritten, or the title returns",
+      "tag": "Next.js route · POST and DELETE",
+      "explanation": "A new rating posts to /api/recommendations/feedback; Restore sends DELETE /api/recommendations/removed so For you may show the title again (Undo posts it back). A failed write puts the row back where it was.",
+      "sources": [
+        {
+          "path": "src/modules/session/ratings/SeenView.tsx",
+          "line": 372,
+          "end_line": 385,
+          "label": "re-rate"
+        },
+        {
+          "path": "src/app/api/recommendations/removed/route.ts",
+          "line": 89,
+          "end_line": 122,
+          "label": "restore"
+        },
+        {
+          "path": "src/modules/session/ratings/SeenView.tsx",
+          "line": 460,
+          "end_line": 481,
+          "label": "restore on the phone"
+        }
+      ]
+    },
+    {
+      "id": "mark",
+      "lane": "later",
+      "col": 1,
+      "type": "database",
+      "label": "Mark saved in the profile",
+      "sublabel": "For you stops showing it; no new version",
+      "tag": "Next.js route · POST",
+      "explanation": "The save is written into learning_loop.recommendation_history as accepted with no rating, so the feed leaves the title out; an unsave clears it. From For you it rides on the next POST /api/session/end; from Search it goes at once to POST /api/watchlist/saved (60 ids, 120 per 10 minutes, compare-and-set, 4 attempts). Neither bumps taste_version.",
+      "sources": [
+        {
+          "path": "src/app/api/watchlist/saved/route.ts",
+          "line": 26,
+          "end_line": 68,
+          "label": "saved now"
+        },
+        {
+          "path": "src/app/api/session/end/route.ts",
+          "line": 176,
+          "end_line": 205,
+          "label": "with Find more"
+        },
+        {
+          "path": "src/lib/report-saves.ts",
+          "line": 18,
+          "end_line": 40,
+          "label": "the phone's report"
+        }
+      ]
+    },
+    {
+      "id": "markfail",
+      "lane": "laterx",
+      "col": 1,
+      "type": "security",
+      "label": "Save not recorded",
+      "sublabel": "Kept for the next Find more",
+      "tag": "HTTP 409 · unconfirmed",
+      "explanation": "Lost write races answer 409 (POST /api/watchlist/saved); a session end whose write failed answers watchlist_synced false. Either way the phone keeps the ids queued and sends them again at the next session end.",
+      "sources": [
+        {
+          "path": "src/app/api/watchlist/saved/route.ts",
+          "line": 69,
+          "end_line": 73,
+          "label": "409"
+        },
+        {
+          "path": "src/modules/session/components/WTWApp.tsx",
+          "line": 858,
+          "end_line": 868,
+          "label": "kept queued"
+        }
+      ]
+    },
+    {
+      "id": "gateregret",
+      "lane": "after",
+      "col": 5,
+      "type": "frontend",
+      "icon": "person",
+      "label": "◆ Gate · Glad or regret?",
+      "sublabel": "Two days after watching",
+      "tag": "human",
+      "explanation": "The check-in card asks whether the person is glad they watched it or regrets it; one answer per title.",
+      "sources": [
+        {
+          "path": "src/app/components/RegretPrompt.tsx",
+          "line": 107,
+          "end_line": 120,
+          "label": "the two answers"
+        }
+      ]
+    },
+    {
+      "id": "gatechange",
+      "lane": "after",
+      "col": 3,
+      "type": "frontend",
+      "icon": "person",
+      "label": "◆ Gate · Change your mind",
+      "sublabel": "Re-rate, or bring a title back",
+      "tag": "human",
+      "explanation": "In Seen the person picks a different rating chip or restores a hidden title.",
+      "sources": [
+        {
+          "path": "src/modules/session/ratings/SeenView.tsx",
+          "line": 720,
+          "end_line": 750,
+          "label": "rating chips and Restore"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "link",
+      "to": "keep",
+      "label": "Save",
+      "role": "main"
+    },
+    {
+      "from": "keep",
+      "to": "sync",
+      "label": "queued change",
+      "role": "main"
+    },
+    {
+      "from": "sync",
+      "to": "tab",
+      "label": "your list",
+      "role": "main"
+    },
+    {
+      "from": "tab",
+      "to": "page",
+      "label": "open a title",
+      "role": "main"
+    },
+    {
+      "from": "page",
+      "to": "rate",
+      "label": "watched",
+      "role": "main"
+    },
+    {
+      "from": "gatesave",
+      "to": "keep",
+      "label": "save",
+      "role": "branch"
+    },
+    {
+      "from": "gaterate",
+      "to": "rate",
+      "label": "rating",
+      "role": "branch"
+    },
+    {
+      "from": "keep",
+      "to": "mark",
+      "label": "saved ids",
+      "role": "branch"
+    },
+    {
+      "from": "rate",
+      "to": "regret",
+      "label": "48 hours later",
+      "role": "main"
+    },
+    {
+      "from": "rate",
+      "to": "seen",
+      "label": "listed",
+      "role": "main"
+    },
+    {
+      "from": "seen",
+      "to": "change",
+      "label": "a row",
+      "role": "main"
+    },
+    {
+      "from": "gateregret",
+      "to": "regret",
+      "label": "answer",
+      "role": "branch"
+    },
+    {
+      "from": "gatechange",
+      "to": "change",
+      "label": "tap",
+      "role": "branch"
+    },
+    {
+      "from": "sync",
+      "to": "syncfail",
+      "label": "error",
+      "role": "error"
+    },
+    {
+      "from": "mark",
+      "to": "markfail",
+      "label": "409",
+      "role": "error"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "The list follows your account",
+      "items": [
+        "Saved on the phone first, then synced to Supabase; a failed sync stays queued.",
+        "Up to 200 titles; past that the oldest drop off."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "A save is interest, not taste",
+      "items": [
+        "A saved title leaves For you, and the taste profile gets no new version.",
+        "From For you the save rides on the next Find more; from Search it is sent at once."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Rows stay current",
+      "items": [
+        "Each visit rebuilds the why lines from facts, with no model, and asks today's match.",
+        "Each read asks TMDB for the Israeli service of up to 10 rows that lack it."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "After you watch",
+      "items": [
+        "Loved or liked on the Watchlist brings a glad or regret check-in 48 hours later.",
+        "Seen lists every rating and hidden title; a hidden one can be brought back."
+      ]
+    }
+  ]
+}

@@ -8,6 +8,9 @@ import type { Recommendation, RecPage } from '@/types/recommendation'
 // rated stays where it is and shows what you did, until Refresh. Coming back (a tab hop remounts the view) the server
 // sends the same 20, a rated card carrying `rated`; a saved one is on the Watchlist. Today's feed (no `set`) still
 // drops a saved title, and says "Saved to Ratings".
+//
+// Flag off only: under FOR_YOU_V3 this is superseded (v3.1, Eran 2026-12-01): a card you act on folds into a note
+// and is gone once you come back (RecommendationsView-fold.test.tsx).
 
 const card = (n: number, rated?: Recommendation['rated']): Recommendation => ({
   id: `movie:${n}`, title: `Title ${n}`, type: 'movie', year: 2020, poster_url: null, meta: '1h 40m',
@@ -85,7 +88,7 @@ describe('<RecommendationsView /> what you did stays on the card (F2)', () => {
     const onRefresh = vi.fn(async () => setOf([card(3), ...range(101, 19).map((n) => card(n))]))
     render(<RecommendationsView onBack={() => {}} contentType="all" onRefresh={onRefresh} />)
     await screen.findByText('Title 5')
-    fireEvent.click(screen.getAllByRole('button', { name: 'Refresh' })[0])
+    fireEvent.click(screen.getAllByRole('button', { name: 'Get 20 new picks' })[0])
     await screen.findByText('Title 101')
     expect(screen.queryByText('Title 3')).toBeNull()
     expect(screen.queryByText('Title 5')).toBeNull()
