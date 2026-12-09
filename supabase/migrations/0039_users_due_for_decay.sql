@@ -9,7 +9,8 @@
 -- marked yet (`decayed_at`, set per signal), and reads only those. A night with nothing to do reads
 -- a few bytes. `watched_at` values that don't start with a date are ignored (none in production, 2026-11-26).
 -- The dates compare as ISO text, never cast: one malformed value (`2020-13-45`) can't make the function
--- throw and stop the decay for everyone (#460 review). Such a value is passed over by the decay itself.
+-- throw and stop the decay for everyone (#460 review). Such a value is passed over by the decay itself, so
+-- its user is returned (and that DNA read) again each night: none in production; a stricter regex if it shows up.
 --
 -- Server only: the cron calls it with the service role; anon and signed-in users can't (it lists user ids).
 -- Additive and idempotent: safe to re-run. Rollback:
