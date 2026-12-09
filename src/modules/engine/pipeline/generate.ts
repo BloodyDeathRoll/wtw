@@ -30,7 +30,6 @@
  */
 
 import { after } from 'next/server'
-import { createServiceClient } from '@/lib/supabase/service'
 import { startTimer, type StepTimer } from '@/lib/timing'
 import { ensureWatchProviders }     from '../enrichment/ensure-watch-providers'
 import { isColdStart, coldStartBatch } from './cold-start'
@@ -55,6 +54,7 @@ import {
 } from './step8-cache'
 import type { DNASchema, SessionContext, RecommendationResult } from '@/types/dna'
 import type { ContentType } from '@/lib/content-type'
+import { readDNA } from '../dna-read'
 
 export interface GenerateOptions {
   /**
@@ -87,18 +87,6 @@ export interface GenerateOptions {
 // ─────────────────────────────────────────────
 // DNA loader
 // ─────────────────────────────────────────────
-
-async function loadDNA(userId: string): Promise<DNASchema | null> {
-  const supabase = createServiceClient()
-  const { data, error } = await supabase
-    .from('users')
-    .select('dna')
-    .eq('id', userId)
-    .single<{ dna: DNASchema | null }>()
-
-  if (error || !data?.dna) return null
-  return data.dna
-}
 
 /**
  * Streaming availability for a whole batch (decided 2026-08-28: checked on
@@ -235,7 +223,7 @@ export async function generateRecommendations(
   const t = startTimer(opts.precompute ? 'generate/precompute' : 'generate')
 
   // ── Load DNA ──────────────────────────────────────────────
-  const dna = opts.dna ?? await loadDNA(userId)
+  const dna = opts.dna ?? await readDNA(userId)
   if (!dna) throw new Error(`No DNA found for user ${userId}`)
 
   // ── Step 8 (read): check cache — BEST-EFFORT ─────────────

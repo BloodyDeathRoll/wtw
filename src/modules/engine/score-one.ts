@@ -21,7 +21,6 @@
  */
 import 'server-only'
 
-import { createServiceClient } from '@/lib/supabase/service'
 import { formulaV2Enabled } from '@/lib/flags'
 import type { ContentType } from '@/lib/content-type'
 import type { DNASchema, ReasonPayload } from '@/types/dna'
@@ -37,6 +36,7 @@ import { poolStatsOf, readPoolStats, savePoolStats, v2PartsOf, type SavedPoolSta
 import { userTasteWeights } from './scoring/taste-weights'
 import { displayMatch } from './match-display'
 import { loadTitleRows, type TitleKey } from './why/score-titles'
+import { readDNA } from './dna-read'
 
 export type NotScoredReason = 'no_profile' | 'cold_start' | 'formula_v1' | 'not_in_catalogue' | 'no_pool'
 
@@ -67,13 +67,6 @@ function poolLists(type: 'movie' | 'tv'): ContentType[] {
   return [type === 'tv' ? 'series' : 'movies', 'all']
 }
 
-async function loadDNA(userId: string): Promise<DNASchema | null> {
-  const { data } = await createServiceClient()
-    .from('users').select('dna').eq('id', userId)
-    .maybeSingle<{ dna: DNASchema | null }>()
-  return data?.dna ?? null
-}
-
 /** No pool saved in the last week: build the Both pool once (read-only, ~1 s) and save its stats. */
 async function buildPool(userId: string, dna: DNASchema): Promise<SavedPoolStats | null> {
   const candidates = await getCandidates(dna, undefined, 'all')
@@ -90,7 +83,7 @@ export async function scoreOneTitle(
   given?: { dna?: DNASchema },
 ): Promise<ScoreOneResult> {
   if (!formulaV2Enabled()) return { scored: false, reason: 'formula_v1' }
-  const dna = given?.dna ?? await loadDNA(userId)
+  const dna = given?.dna ?? await readDNA(userId)
   if (!dna) return { scored: false, reason: 'no_profile' }
   // A cold-start feed is popular titles with no match claim (composite 0):
   // claiming one here would be the guess DEC-5 rules out.
@@ -161,7 +154,7 @@ export async function scoreMatches(
   given?: { dna?: DNASchema },
 ): Promise<Record<string, number>> {
   if (!keys.length || !formulaV2Enabled()) return {}
-  const dna = given?.dna ?? await loadDNA(userId)
+  const dna = given?.dna ?? await readDNA(userId)
   if (!dna || isColdStart(dna)) return {}
 
   const types = [...new Set(keys.map(k => k.type))]

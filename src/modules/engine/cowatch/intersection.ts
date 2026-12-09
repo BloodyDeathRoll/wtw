@@ -9,7 +9,6 @@
  * a title scoring 0.9 for user A and 0.1 for user B gets 0.30, not 0.50.
  */
 
-import { createServiceClient }  from '@/lib/supabase/service'
 import { getCandidates }        from '../pipeline/step1-candidate-gen'
 import { scoreCandidates }      from '../pipeline/step2-composite-score'
 import { applySoftModifiers }   from '../pipeline/step3-soft-modifiers'
@@ -22,17 +21,8 @@ import {
   getCachedCowatch,
   cacheCowatchResults,
 } from '../pipeline/step8-cache'
-import type { DNASchema, CowatchResult } from '@/types/dna'
-
-async function loadDNA(userId: string): Promise<DNASchema | null> {
-  const supabase = createServiceClient()
-  const { data } = await supabase
-    .from('users')
-    .select('dna')
-    .eq('id', userId)
-    .single<{ dna: DNASchema | null }>()
-  return data?.dna ?? null
-}
+import type { CowatchResult } from '@/types/dna'
+import { readDNA } from '../dna-read'
 
 const cowatchExplanationSchema = z.object({
   explanations: z.array(z.object({
@@ -48,7 +38,7 @@ export async function generateCowatchRecommendations(
   roomCode: string
 ): Promise<CowatchResult[]> {
   // ── Load both DNA schemas in parallel ─────────────────────
-  const [dnaA, dnaB] = await Promise.all([loadDNA(userIdA), loadDNA(userIdB)])
+  const [dnaA, dnaB] = await Promise.all([readDNA(userIdA), readDNA(userIdB)])
   if (!dnaA || !dnaB) throw new Error('Could not load DNA for one or both co-watch users')
 
   // ── Cache check ───────────────────────────────────────────
