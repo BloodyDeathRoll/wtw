@@ -46,6 +46,7 @@ import { hasMaterialChange, ratedTmdbIds, cacheServableUnchanged } from '@/modul
 import { markSavedInHistory, unmarkSavedInHistory } from '@/modules/session/watchlist-intent'
 import type { DNASchema, RecommendationResult, SessionSummary } from '@/types/dna'
 import type { RecPage } from '@/types/recommendation'
+import { readUserDNA } from '@/modules/engine/dna-read'
 
 export const runtime = 'nodejs'
 
@@ -133,26 +134,31 @@ export async function POST(req: NextRequest) {
 
   // ── 1. Load conversation (ownership check) ───────────────────
   // The two reads are independent — one round trip, not two.
-  const [{ data: convo }, { data: userRow }] = await Promise.all([
+  const [{ data: convo }, userRow] = await Promise.all([
     db
       .from('conversations')
       .select('id, user_id')
       .eq('id', conversationId)
       .single<{ id: string; user_id: string }>(),
     // ── 2. Ensure a DNA fingerprint exists (idempotent bootstrap) ─
-    db
-      .from('users')
-      .select('dna')
-      .eq('id', user.id)
-      .single<{ dna: DNASchema | null }>(),
+    // #457: the whole DNA only when it changed. A failed read is a 503 below and never falls
+    // through to the blank-DNA write (before #459 it wrote a blank DNA over the real one).
+    readUserDNA(user.id).then(
+      (r) => ({ ok: true as const, dna: r.dna }),
+      (err: unknown) => ({ ok: false as const, err }),
+    ),
   ])
 
   if (!convo || convo.user_id !== user.id) {
     return NextResponse.json({ error: 'Conversation not found' }, { status: 404 })
   }
+  if (!userRow.ok) {
+    console.error('[session/end] DNA read failed:', userRow.err instanceof Error ? userRow.err.message : userRow.err)
+    return NextResponse.json({ error: "Couldn't load your profile right now" }, { status: 503 })
+  }
   t.mark('reads')
 
-  let dna = userRow?.dna ?? null
+  let dna = userRow.dna
   if (!dna) {
     dna = createBlankDNA(user.id)
     await db

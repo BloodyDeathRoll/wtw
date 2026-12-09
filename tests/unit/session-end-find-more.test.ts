@@ -6,18 +6,25 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 //     taste_version — the fingerprint update (version bump) is skipped.
 
 const dnaRow = { metadata: { taste_version: 7, total_sessions: 3 }, learning_loop: { recommendation_history: [] } }
+// #459: a failed DNA read must write nothing (it used to write a blank DNA over the real one).
+const dnaIO = { readFails: false, writes: [] as string[] }
 const table = (name: string) => {
   const rows: Record<string, unknown> = {
     conversations: { id: 'c1', user_id: 'u1' },
     users: { dna: dnaRow },
   }
   const chain: Record<string, unknown> = {}
-  for (const m of ['select', 'eq', 'order', 'update']) chain[m] = () => chain
+  for (const m of ['select', 'eq', 'order']) chain[m] = () => chain
+  chain.update = () => { dnaIO.writes.push(name); return chain }
   chain.single = async () => ({ data: rows[name] ?? null })
   chain.then = (res: (v: unknown) => void) => res({ data: [] })
   return chain
 }
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ from: table }) }))
+// The route reads the DNA through dna-read.ts (#457); dna-read.test.ts covers that read itself.
+vi.mock('@/modules/engine/dna-read', () => ({
+  readUserDNA: async () => { if (dnaIO.readFails) throw new Error('readUserDNA: connection lost'); return { row: true, dna: dnaRow } },
+}))
 vi.mock('@/lib/supabase/service', () => ({ createServiceClient: () => ({ from: table }) }))
 vi.mock('@/lib/supabase/auth-user', () => ({ getAuthUser: async () => ({ id: 'u1', email: 'a@b.c' }) }))
 vi.mock('@/lib/auth-guard', () => ({ logAuthFailure: () => {} }))
@@ -52,7 +59,7 @@ const { NextRequest } = await import('next/server')
 const post = (body: Record<string, unknown>) =>
   POST(new NextRequest('http://t/api/session/end', { method: 'POST', body: JSON.stringify({ conversation_id: 'c1', skip_transcript: true, ...body }) }))
 
-beforeEach(() => vi.clearAllMocks())
+beforeEach(() => { vi.clearAllMocks(); dnaIO.readFails = false; dnaIO.writes = [] })
 
 describe('session/end with nothing to merge', () => {
   it('without `more`: unchanged, nothing generated, no fingerprint update', async () => {
@@ -203,5 +210,15 @@ describe('session/end `refresh` (For you\'s Refresh)', () => {
     const body = await (await post({ more: true, refresh: true })).json()
     expect(body.page).toEqual(firstPage)
     expect(makeTheTwenty).not.toHaveBeenCalled()
+  })
+})
+
+describe('session/end when the DNA read fails (#459)', () => {
+  it('answers 503 and writes nothing: no blank DNA over the real one', async () => {
+    dnaIO.readFails = true
+    const res = await post({})
+    expect(res.status).toBe(503)
+    expect(dnaIO.writes).toEqual([])
+    expect(updateSchemaFromSession).not.toHaveBeenCalled()
   })
 })
