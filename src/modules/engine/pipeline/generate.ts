@@ -88,7 +88,6 @@ export interface GenerateOptions {
 // DNA loader
 // ─────────────────────────────────────────────
 
-
 /**
  * Streaming availability for a whole batch (decided 2026-08-28: checked on
  * demand per batch, not just by the nightly 150/night job). Best-effort —

@@ -67,7 +67,6 @@ function poolLists(type: 'movie' | 'tv'): ContentType[] {
   return [type === 'tv' ? 'series' : 'movies', 'all']
 }
 
-
 /** No pool saved in the last week: build the Both pool once (read-only, ~1 s) and save its stats. */
 async function buildPool(userId: string, dna: DNASchema): Promise<SavedPoolStats | null> {
   const candidates = await getCandidates(dna, undefined, 'all')

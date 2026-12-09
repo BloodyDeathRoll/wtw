@@ -24,7 +24,6 @@ import {
 import type { CowatchResult } from '@/types/dna'
 import { readDNA } from '../dna-read'
 
-
 const cowatchExplanationSchema = z.object({
   explanations: z.array(z.object({
     tmdb_id:              z.string(),

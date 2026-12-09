@@ -131,7 +131,6 @@ export async function precomputeRunning(userId: string): Promise<boolean> {
   }
 }
 
-
 /**
  * Build and park the next batch for this user. Safe to call on every rating:
  * it coalesces concurrent calls and never throws.

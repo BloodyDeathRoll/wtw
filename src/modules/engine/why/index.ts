@@ -32,7 +32,7 @@ export async function whyForTitle(userId: string, key: TitleKey): Promise<WhyTex
   const item = items[0]
   if (!item) return null
 
-  const why = await writeWhyFromFacts(item, rated, isColdStart(dna), { dna: dna, ratedTitles, skipTasteCatch })
+  const why = await writeWhyFromFacts(item, rated, isColdStart(dna), { dna, ratedTitles, skipTasteCatch })
   if (why.rejected?.length) {
     console.warn(`[why] ${key.type}:${key.tmdb_id} ${why.source}: ${why.rejected.join(' | ').slice(0, 400)}`)
   }
