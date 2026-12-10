@@ -7,7 +7,7 @@
     "output": "wtw.advanced.for-you.html",
     "repository": {
       "url": "https://github.com/BloodyDeathRoll/wtw",
-      "revision": "f95d277da5bcc73473e0733690c28ca8885e1301",
+      "revision": "e7cac4eccb7a7c729baaacbe707264f297a12630",
       "provider": "github"
     }
   },
@@ -91,8 +91,8 @@
         },
         {
           "path": "src/app/api/recommendations/generate/route.ts",
-          "line": 239,
-          "end_line": 270,
+          "line": 229,
+          "end_line": 260,
           "label": "POST generate"
         }
       ]
@@ -109,8 +109,8 @@
       "sources": [
         {
           "path": "src/modules/engine/pipeline/generate.ts",
-          "line": 149,
-          "end_line": 183,
+          "line": 137,
+          "end_line": 171,
           "label": "steps 1 to 3b"
         },
         {
@@ -165,8 +165,8 @@
       "sources": [
         {
           "path": "src/modules/engine/pipeline/generate.ts",
-          "line": 196,
-          "end_line": 223,
+          "line": 184,
+          "end_line": 211,
           "label": "steps 5 to 7"
         },
         {
@@ -198,8 +198,8 @@
         },
         {
           "path": "src/modules/engine/pipeline/generate.ts",
-          "line": 283,
-          "end_line": 307,
+          "line": 271,
+          "end_line": 295,
           "label": "write and providers"
         }
       ]
@@ -298,12 +298,12 @@
       "label": "Serve a page",
       "sublabel": "6 cards a page, or the kept 20",
       "tag": "Next.js route · GET",
-      "explanation": "GET /api/recommendations/generate reads users.dna, the removed list and (FOR_YOU_V3) the stored 20 together. A stored 20 is served as it is; else the cached batch is paged 6 at a time (rec-page.ts), or the first 20 are made from it. A missing profile gets a blank one; a cold cache regenerates on the spot. A moved taste version restarts paging at 0.",
+      "explanation": "GET /api/recommendations/generate reads the taste profile (readUserDNA, dna-read.ts: the whole users.dna only when users.updated_at moved, else the copy kept in memory or Upstash Redis), the removed list and (FOR_YOU_V3) the stored 20 together. A stored 20 is served as it is; else the cached batch is paged 6 at a time (rec-page.ts), or the first 20 are made from it. A missing profile gets a blank one; a cold cache regenerates on the spot. A moved taste version restarts paging at 0.",
       "sources": [
         {
           "path": "src/app/api/recommendations/generate/route.ts",
-          "line": 26,
-          "end_line": 150,
+          "line": 27,
+          "end_line": 140,
           "label": "GET generate"
         },
         {
@@ -365,7 +365,7 @@
         },
         {
           "path": "src/modules/engine/pipeline/precompute.ts",
-          "line": 54,
+          "line": 55,
           "label": "4 seconds"
         },
         {
@@ -387,8 +387,8 @@
       "sources": [
         {
           "path": "src/app/api/session/end/route.ts",
-          "line": 334,
-          "end_line": 365,
+          "line": 340,
+          "end_line": 371,
           "label": "update and adopt"
         },
         {
@@ -417,8 +417,8 @@
       "sources": [
         {
           "path": "src/app/api/recommendations/explain/route.ts",
-          "line": 79,
-          "end_line": 112,
+          "line": 80,
+          "end_line": 113,
           "label": "breakdown"
         },
         {
@@ -476,14 +476,14 @@
       "sources": [
         {
           "path": "src/app/api/recommendations/generate/route.ts",
-          "line": 152,
-          "end_line": 159,
+          "line": 142,
+          "end_line": 149,
           "label": "profile unreadable"
         },
         {
           "path": "src/app/api/recommendations/generate/route.ts",
-          "line": 224,
-          "end_line": 233,
+          "line": 214,
+          "end_line": 223,
           "label": "regeneration failed"
         }
       ]
@@ -519,20 +519,20 @@
       "type": "security",
       "label": "Next batch not built",
       "sublabel": "The app fetches a page itself",
-      "tag": "warning in reply · HTTP 500",
-      "explanation": "A failed profile update answers 500; a failed build answers 200 with a warning and no page. The phone logs it and the feed fetches its own page; on Refresh it keeps the 20 it has. Unconfirmed Watchlist saves stay queued for the next call.",
+      "tag": "warning in reply · HTTP 500 · HTTP 503",
+      "explanation": "A profile that can't be read answers 503 before anything is written, so a real profile is never replaced by a blank one. A failed profile update answers 500; a failed build answers 200 with a warning and no page. The phone logs it and the feed fetches its own page; on Refresh it keeps the 20 it has. Unconfirmed Watchlist saves stay queued for the next call.",
       "sources": [
         {
           "path": "src/app/api/session/end/route.ts",
-          "line": 347,
-          "end_line": 350,
-          "label": "update failed"
+          "line": 155,
+          "end_line": 158,
+          "label": "profile unreadable"
         },
         {
           "path": "src/app/api/session/end/route.ts",
-          "line": 366,
-          "end_line": 377,
-          "label": "build failed"
+          "line": 353,
+          "end_line": 383,
+          "label": "update or build failed"
         },
         {
           "path": "src/modules/session/components/WTWApp.tsx",

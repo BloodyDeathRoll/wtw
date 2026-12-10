@@ -8,7 +8,7 @@
     "parentHref": "wtw.simple.html",
     "repository": {
       "url": "https://github.com/BloodyDeathRoll/wtw",
-      "revision": "f95d277da5bcc73473e0733690c28ca8885e1301",
+      "revision": "e7cac4eccb7a7c729baaacbe707264f297a12630",
       "provider": "github"
     }
   },
@@ -82,8 +82,8 @@
       "sources": [
         {
           "path": "src/modules/engine/pipeline/generate.ts",
-          "line": 149,
-          "end_line": 183
+          "line": 137,
+          "end_line": 171
         },
         {
           "path": "src/modules/engine/pipeline/cold-start.ts",
@@ -118,8 +118,8 @@
       "sources": [
         {
           "path": "src/modules/engine/pipeline/generate.ts",
-          "line": 196,
-          "end_line": 223
+          "line": 184,
+          "end_line": 211
         },
         {
           "path": "src/modules/engine/pipeline/step8-cache.ts",
@@ -138,8 +138,8 @@
       "sources": [
         {
           "path": "src/app/api/recommendations/generate/route.ts",
-          "line": 26,
-          "end_line": 150
+          "line": 27,
+          "end_line": 140
         },
         {
           "path": "src/modules/session/recommendations/RecommendationsView.tsx",
@@ -211,8 +211,8 @@
       "sources": [
         {
           "path": "src/app/api/session/end/route.ts",
-          "line": 334,
-          "end_line": 365
+          "line": 340,
+          "end_line": 371
         },
         {
           "path": "src/modules/dna/update-from-session.ts",
