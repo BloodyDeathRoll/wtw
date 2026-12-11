@@ -95,6 +95,33 @@ const FRESH_BY_TASTE_MIN_VOTES_TV    = 300
 // neither FRESH nor SEEN until the window passes.
 const SEEN_COOLDOWN_MS = 6 * 60 * 60 * 1000
 const SEEN_LIMIT               = 150
+// PostgREST answers at most 1,000 rows a request.
+const SERVED_PAGE = 1000
+
+/**
+ * Every served_titles row of this user. One read while the list is under a page. A full answer is a cut one, so
+ * the list is then read again from the top, a page at a time in a stable order (the primary key's).
+ *
+ * 2026-12-11: an account with 2,214 served titles got its first 1,000 only. The rest, the titles shown that day
+ * among them, counted as never served and as not resting: they filled the batch, the 20 left every one of them
+ * out for resting, and For you was empty.
+ */
+async function readServedTitles(
+  supabase: ReturnType<typeof createServiceClient>,
+  userId: string,
+  columns: string,
+): Promise<{ data: unknown[] | null; error: { message: string } | null }> {
+  const first = await supabase.from('served_titles').select(columns).eq('user_id', userId)
+  if (first.error || (first.data ?? []).length < SERVED_PAGE) return first
+  const rows: unknown[] = []
+  for (let from = 0; ; from += SERVED_PAGE) {
+    const { data, error } = await supabase.from('served_titles').select(columns).eq('user_id', userId)
+      .order('tmdb_id').order('media_type').range(from, from + SERVED_PAGE - 1)
+    if (error) return { data: null, error }
+    rows.push(...(data ?? []))
+    if (!data || data.length < SERVED_PAGE) return { data: rows, error: null }
+  }
+}
 
 export async function getCandidates(
   dna: DNASchema,
@@ -128,7 +155,7 @@ export async function getCandidates(
   const [{ data: removedRows, error: removedError }, { data: servedData, error: servedError }] =
     await Promise.all([
       supabase.from('removed_titles').select('tmdb_id, media_type').eq('user_id', userId),
-      supabase.from('served_titles').select(servedColumns).eq('user_id', userId),
+      readServedTitles(supabase, userId, servedColumns),
     ])
   if (removedError) throw new Error(`Candidate generation failed (removed_titles): ${removedError.message}`)
   if (servedError)  throw new Error(`Candidate generation failed (served_titles): ${servedError.message}`)

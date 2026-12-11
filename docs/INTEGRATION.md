@@ -309,6 +309,11 @@ Found, not fixed (report only): chat-extracted signals duplicate per session (`m
 - DNA Writer reads from two tables: `messages` (user role) + `recommendation_feedback`.
 - "Skip calibration" maturity heuristic is `>= 10 total signals` — `MATURE_THRESHOLD` in `src/lib/welcome.ts`. Tunable.
 
+### 2026-12-11 — Fix: For you came back empty for an account with more than 1,000 served titles (`fix/step1-served-titles-paging`)
+- **What (Shahar; touches A2's step 1, Alon reviews):** Refresh showed "You've been through your 20" with no cards. Step 1 read `served_titles` in one request and PostgREST answers 1,000 rows at most: the account had 2,214, so 1,214 served titles (the ones shown that day among them) counted as never served and not resting. All 50 of the batch were resting titles, and the 20 (`pickTheTwenty`, which reads the rest state in full) left every one out. Fix: `readServedTitles` in `step1-candidate-gen.ts` reads the list again in pages of 1,000, in primary-key order, once the first answer comes back full. One account is over 1,000 today.
+- **Checked:** step 1 run read-only on that account's production data: 54 resting or retired titles among 438 candidates before, 0 among 443 after. `tests/unit/step1-served-paging.test.ts` fails without the fix; all tests and type-check pass.
+- **Not done:** step 1's `removed_titles` read has the same 1,000-row limit (no account is near it).
+
 ### 2026-12-08 — Flowchart of the whole product (`chore/flowchart`)
 - **What:** the Flowchart plugin is on for this repo (`.claude/settings.json`). `flowchart/` holds every flow, drawn from the code at `7811a8f`; Claude updates it after commits that change drawn code. Published by `.github/workflows/flowchart-pages.yml` to https://bloodydeathroll.github.io/wtw/, linked from `README.md`.
 - **Checked:** coverage 100 of 130 parts drawn, 30 not drawn with reasons (`flowchart/wtw.coverage.json`); the page works in Firefox and Chrome.
